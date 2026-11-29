@@ -35,6 +35,28 @@ await p.waitForSelector('text=נשמרו 3 משמרות');
 await p.click('.toast button, [data-testid=toast-action]').catch(()=>{});
 await p.waitForTimeout(300);
 assert.equal(await p.evaluate(()=>window.Kis.store.data.entries.length),before,'one undo removes all three');
+// Owner 2026-11-29: editing uses the same calendar; extra days add copies, the edited shift keeps its own row and amount.
+await p.evaluate(()=>{ const s=window.Kis.store, now=new Date(); now.setHours(17,0,0,0);
+  s.addEntries([{category:s.data.categories[0].name,date:now.getTime(),isTimeRange:true,startTime:'17:00',endTime:'22:30',hours:5.5,hourlyRate:52,totalEarnings:299.97,currency:'₪',notes:'edit-me',payKnown:true}]); });
+const target=await p.evaluate(()=>window.Kis.store.data.entries.find(e=>e.notes==='edit-me'));
+await p.evaluate(id=>window.KisEditor.open(window.Kis,{entry:window.Kis.store.data.entries.find(e=>e.id===id)}),target.id); await p.waitForSelector('[data-testid=edit-page]');
+assert.equal(await p.isDisabled('[data-testid=save-shift]'),true);
+await p.click('[data-testid=editor-other-date]'); await p.waitForSelector('[data-testid=days-sheet]');
+assert.match(await p.textContent('[data-testid=days-explain]'),/נשארת ביום שלה/);
+const eDays=[1,2].map(k=>((today-1+k)%last)+1);
+for(const x of eDays) await p.click(`[data-testid=month-day-${x}]`);
+await shot('web-edit-several-days-sheet');
+await p.click('[data-testid=days-done]');
+assert.match(await p.textContent('[data-testid=save-shift]'),/שמירת 3 משמרות/);
+const n0=await p.evaluate(()=>window.Kis.store.data.entries.length);
+await p.click('[data-testid=save-shift]'); await p.waitForTimeout(300);
+assert.equal(await p.evaluate(()=>window.Kis.store.data.entries.length)-n0,2,'two copies added');
+const kept=await p.evaluate(id=>window.Kis.store.data.entries.find(e=>e.id===id),target.id);
+assert.ok(kept,'edited shift kept'); assert.equal(kept.totalEarnings,299.97,'stored amount kept'); assert.equal(kept.date,target.date,'edited shift stays on its own day');
+const copies=await p.evaluate(()=>window.Kis.store.data.entries.filter(e=>e.notes==='edit-me'));
+assert.equal(copies.length,3); for(const e of copies){assert.equal(e.startTime,'17:00');assert.equal(e.endTime,'22:30');}
+assert.equal(new Set(copies.map(e=>new Date(e.date).getDate())).size,3,'three different days');
+
 // Hebrew only (Settings): Hebrew months and Hebrew day numbers.
 await p.evaluate(()=>{window.KisHebrew.setMode('HEB'); window.Kis.openNew();}); await p.waitForTimeout(300);
 await p.click('[data-testid=editor-other-date]'); await p.waitForSelector('[data-testid=days-sheet]');
