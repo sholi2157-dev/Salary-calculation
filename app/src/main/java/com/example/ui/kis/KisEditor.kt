@@ -484,13 +484,14 @@ fun KisEditorPage(
     // Several days: a month to tap days on; the shift is saved with the same times and details on each one.
     if (daysSheet) KisSheet(onDismiss = { daysSheet = false }, tag = "days_sheet") {
         Text("באילו ימים?", style = KisType.title.copy(fontSize = 20.sp), color = c.ink)
-        Text(if (d.editing) "אפשר לבחור יום אחד או כמה. המשמרת הזאת תישמר ביום הראשון, ובכל יום נוסף תיווצר עוד משמרת באותן שעות ובאותם פרטים."
+        Text(if (d.editing) "אפשר לבחור יום אחד או כמה. המשמרת הזאת נשארת ביום שלה, ובכל יום נוסף שבוחרים תיווצר עוד משמרת באותן שעות ובאותם פרטים."
             else "אפשר לבחור יום אחד או כמה. המשמרת תישמר באותן שעות ובאותם פרטים בכל יום שבוחרים.", style = KisType.body, color = c.muted,
             modifier = Modifier.testTag("days_explain"))
         val chosen = (extraDays(moreDays, d.day) + d.day)
         MonthPicker(chosen) { day ->
             val next = if (day in chosen) (chosen - day).ifEmpty { chosen } else chosen + day
-            val first = next.min()
+            // The shift keeps its own day while that day stays chosen (an edit is not moved); otherwise the earliest day.
+            val first = if (d.day in next) d.day else next.min()
             d = d.copy(day = first)
             moreDays = (next - first).sorted().joinToString(",")
             if (next.size > 1) repeat = false
