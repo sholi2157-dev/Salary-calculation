@@ -1,12 +1,12 @@
 {
-  "runId": 45929468595,
-  "sourceSha": "77f7d8e1400f957c1c4b1b2ca4e3fb7551eebbcc",
-  "artifactName": "salary-2.4.2-code57-candidate",
-  "tag": "android-v2.4.2-code57",
-  "fileName": "Salary2.4.2.apk",
-  "versionCode": 57,
-  "versionName": "2.4.2",
-  "sha256": "9e5be362d40febbdba24c75fa27338c3fa8d8a082b610fb245027e1693aaf8a1",
+  "runId": 46068089937,
+  "sourceSha": "41866b7acca315ca33aa26d5976b16761674e955",
+  "artifactName": "salary-2.4.3-code58-candidate",
+  "tag": "android-v2.4.3-code58",
+  "fileName": "Salary2.4.3.apk",
+  "versionCode": 58,
+  "versionName": "2.4.3",
+  "sha256": "53abaa2d83a05b1b217338037727678e4cc01b4f7ce8e8d9fc231e5764b73a93",
   "certificateSha256": "ebaacacf243e5f5411033654fa07e74aefb503e8173fdd87fc62986552e78220",
-  "releaseNotes": "מסך הוספת משמרת חדש: נקי וקצר יותר, ותאריך, תעריף, +, משמרת חוזרת ומטבע בשורה אחת. בונוס, החזר הוצאות, הפסקה והערה מוסיפים מה-+, ורואים בדיוק מה ההכנסה שלך ומה לקבל מהמעסיק. כל המסך נגלל יחד, גם כשהמקלדת פתוחה. כל המשמרות, הסכומים וההגדרות נשמרים."
+  "releaseNotes": "אפשר לשמור משמרת אחת בכמה ימים: בוחרים ימים בלוח, והיא נשמרת באותן שעות ובאותם פרטים בכל אחד מהם. הלוח מראה תאריך עברי, לועזי או את שניהם, לפי מה שבחרת בהגדרות. כל המשמרות, הסכומים וההגדרות נשמרים."
 }
