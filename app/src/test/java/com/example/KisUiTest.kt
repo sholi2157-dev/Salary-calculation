@@ -1604,6 +1604,7 @@ class KisUiTest {
         val others = if (dom <= 26) listOf(dom + 1, dom + 2) else listOf(dom - 1, dom - 2)
         ui.onNodeWithTag("editor_other_date").performScrollTo().performClick()
         ui.onNodeWithTag("days_sheet").assertExists()
+        ui.onNodeWithTag("days_explain").assertTextContains("נשארת ביום שלה", substring = true)
         ui.onNodeWithTag("month_day_$dom").assertIsSelected()
         others.forEach { ui.onNodeWithTag("month_day_$it").performScrollTo().performClick() }
         shot("edit-several-days-sheet")
@@ -1613,6 +1614,7 @@ class KisUiTest {
         waitFor(5_000) { rows().size == 3 }
         val saved = rows()
         assertEquals(299.97, saved.single { it.id == id }.totalEarnings, 0.0)
+        assertEquals("the edited shift stays on its own day", base.date, saved.single { it.id == id }.date)
         assertEquals((others + dom).toSet(), saved.map { java.util.Calendar.getInstance().apply { timeInMillis = it.date }.get(java.util.Calendar.DAY_OF_MONTH) }.toSet())
         saved.forEach { assertEquals("17:00", it.startTime); assertEquals("22:30", it.endTime); assertEquals("מסעדה", it.category) }
         waitFor(10_000) { closed }
