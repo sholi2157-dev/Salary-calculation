@@ -1,6 +1,5 @@
 package com.example.ui.kis
 
-import android.app.DatePickerDialog
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -234,7 +233,7 @@ fun KisEditorPage(
         if (saving || !commitBuf()) return
         val now = d.check()
         if (!now.canSave) { settings.haptic(KisSettings.Haptic.WARN); return }
-        if (d.editing && !changed) return
+        if (d.editing && !changed && extraDays(moreDays, d.day).isEmpty()) return
         saving = true
         if (repeatOn(d, repeat)) {
             if (repeatPreview?.created.isNullOrEmpty()) { saving = false; return }
@@ -260,8 +259,14 @@ fun KisEditorPage(
         }
         val entry = d.toEntry(base)
         if (d.editing && base != null) {
+            // Owner 2026-11-29: an edit can also pick more days; this shift keeps its edit and a copy is added on each extra day.
             viewModel.saveEditedEntry(base.id, entry, onSaved = {
-                settings.haptic(KisSettings.Haptic.SUCCESS); onSaved("השינויים נשמרו", null); onClose()
+                if (more.isEmpty()) { settings.haptic(KisSettings.Haptic.SUCCESS); onSaved("השינויים נשמרו", null); onClose(); return@saveEditedEntry }
+                viewModel.saveNewEntries(more.sorted().map { day -> d.copy(day = day).toEntry(null) }, onSaved = { n ->
+                    settings.haptic(KisSettings.Haptic.SUCCESS)
+                    onSaved(if (n == 1) "נשמר, ונוספה עוד משמרת אחת ✓" else "נשמר, ונוספו עוד $n משמרות ✓") { viewModel.undoLastAddedEntry() }
+                    onClose()
+                }, onFailed = { saving = false; settings.haptic(KisSettings.Haptic.WARN) })
             }, onFailed = { saving = false })
         } else {
             viewModel.saveNewEntry(entry, onSaved = {
@@ -399,11 +404,7 @@ fun KisEditorPage(
                     selected = dayCount > 1, leading = Icons.Outlined.CalendarMonth, tag = "editor_other_date", padX = 10.dp,
                     modifier = Modifier.weight(if (dayCount > 1) 1.6f else 1f).semantics { contentDescription = when { dayCount > 1 -> "$dayCount ימים נבחרו"; otherDay -> "תאריך: ${dayLabelLong(d.day)}"; else -> "בחירת יום או כמה ימים" } }, onClick = {
                     if (pad) done()
-                    if (d.editing) {
-                        val cal = Calendar.getInstance().apply { timeInMillis = d.day }
-                        DatePickerDialog(context, { _, y, m, day -> d = d.copy(day = Calendar.getInstance().apply { clear(); set(y, m, day) }.timeInMillis) },
-                            cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show()
-                    } else daysSheet = true
+                    daysSheet = true
                 })
                 if (d.mode != EntryMode.JOB) {
                     if (d.rateUnknown) KisChip("תעריף חסר", warn = true, tag = "editor_rate_known", padX = 10.dp, onClick = { d = d.copy(rateUnknown = false); open(KeyTarget.RATE) })
@@ -475,15 +476,16 @@ fun KisEditorPage(
         if (pad) TypingBar(label = keyLabel(target, d.currency), value = if (isDigits(target)) null else shown(target),
             typing = buf.isNotEmpty(), next = if (target == KeyTarget.START && d.mode != EntryMode.HOURS && !d.groupByHours) "לשעת הסיום" else null,
             onNext = { open(KeyTarget.END) }, onDone = ::done)
-        else SaveBar(check, if (repeatOn(d, repeat)) "יצירת הסדרה" else if (!d.editing && extraDays(moreDays, d.day).isNotEmpty()) "שמירת ${1 + extraDays(moreDays, d.day).size} משמרות" else saveLabel(d, changed),
-            check.canSave && (!d.editing || changed) && !saving && (!repeatOn(d, repeat) || repeatPreview?.created?.isNotEmpty() == true), ::save, refused)
+        else SaveBar(check, if (repeatOn(d, repeat)) "יצירת הסדרה" else if (extraDays(moreDays, d.day).isNotEmpty()) "שמירת ${1 + extraDays(moreDays, d.day).size} משמרות" else saveLabel(d, changed),
+            check.canSave && (!d.editing || changed || extraDays(moreDays, d.day).isNotEmpty()) && !saving && (!repeatOn(d, repeat) || repeatPreview?.created?.isNotEmpty() == true), ::save, refused)
     }
     }
 
     // Several days: a month to tap days on; the shift is saved with the same times and details on each one.
     if (daysSheet) KisSheet(onDismiss = { daysSheet = false }, tag = "days_sheet") {
         Text("באילו ימים?", style = KisType.title.copy(fontSize = 20.sp), color = c.ink)
-        Text("אפשר לבחור יום אחד או כמה. המשמרת תישמר באותן שעות ובאותם פרטים בכל יום שבוחרים.", style = KisType.body, color = c.muted,
+        Text(if (d.editing) "אפשר לבחור יום אחד או כמה. המשמרת הזאת תישמר ביום הראשון, ובכל יום נוסף תיווצר עוד משמרת באותן שעות ובאותם פרטים."
+            else "אפשר לבחור יום אחד או כמה. המשמרת תישמר באותן שעות ובאותם פרטים בכל יום שבוחרים.", style = KisType.body, color = c.muted,
             modifier = Modifier.testTag("days_explain"))
         val chosen = (extraDays(moreDays, d.day) + d.day)
         MonthPicker(chosen) { day ->

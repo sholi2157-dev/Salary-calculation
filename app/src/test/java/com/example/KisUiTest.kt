@@ -1591,6 +1591,33 @@ class KisUiTest {
         waitFor(10_000) { closed }
     }
 
+    /** Owner 2026-11-29: editing uses the same days calendar; extra days add copies and the edited shift keeps its own row. */
+    @Test fun editCanAddTheShiftOnMoreDays() {
+        val vm = model()
+        val id = runBlocking { dao.insertEntry(WorkEntry(category = "מסעדה", date = day + 17 * 3_600_000L, isTimeRange = true, startTime = "17:00", endTime = "22:30",
+            hours = 5.5, hourlyRate = 52.0, totalEarnings = 299.97, notes = "סכום שהוזן ידנית")).toInt() }
+        val base = rows().single()
+        var closed = false
+        host { KisEditorPage(vm, EntryDraft.from(base), base, categories, listOf(base), emptyList(), onClose = { closed = true }, onSaved = { _, _ -> }, onDeleted = {}) }
+        ui.onNodeWithTag("save_shift_button").assertIsNotEnabled()
+        val dom = java.util.Calendar.getInstance().apply { timeInMillis = day }.get(java.util.Calendar.DAY_OF_MONTH)
+        val others = if (dom <= 26) listOf(dom + 1, dom + 2) else listOf(dom - 1, dom - 2)
+        ui.onNodeWithTag("editor_other_date").performScrollTo().performClick()
+        ui.onNodeWithTag("days_sheet").assertExists()
+        ui.onNodeWithTag("month_day_$dom").assertIsSelected()
+        others.forEach { ui.onNodeWithTag("month_day_$it").performScrollTo().performClick() }
+        shot("edit-several-days-sheet")
+        ui.onNodeWithTag("days_done").performScrollTo().performClick()
+        ui.onNodeWithTag("save_shift_button").assertIsEnabled().assertTextContains("שמירת 3 משמרות", substring = true)
+        ui.onNodeWithTag("save_shift_button").performClick()
+        waitFor(5_000) { rows().size == 3 }
+        val saved = rows()
+        assertEquals(299.97, saved.single { it.id == id }.totalEarnings, 0.0)
+        assertEquals((others + dom).toSet(), saved.map { java.util.Calendar.getInstance().apply { timeInMillis = it.date }.get(java.util.Calendar.DAY_OF_MONTH) }.toSet())
+        saved.forEach { assertEquals("17:00", it.startTime); assertEquals("22:30", it.endTime); assertEquals("מסעדה", it.category) }
+        waitFor(10_000) { closed }
+    }
+
     /** Owner 2026-11-27: the days calendar follows the date choice in Settings (Hebrew only = Hebrew months; both = Hebrew day under each). */
     @Test fun daysCalendarFollowsTheDateChoice() {
         val (hy, hm, hd) = com.example.data.HebrewDate.fromMillis(day)
