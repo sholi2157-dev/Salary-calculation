@@ -14,13 +14,9 @@ const server = http.createServer((q, r) => {
   r.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' }); fs.createReadStream(f).pipe(r);
 });
 const tid = t => `[data-testid="${t}"]`;
-const day = d => { const t = new Date(); t.setDate(t.getDate() - d); t.setHours(12, 0, 0, 0); return t.getTime(); };
-const row = (id, category, date, hours, extra = {}) => ({ id, category, date, createdAt: date, isTimeRange: false, startTime: null, endTime: null, hours, hourlyRate: 40,
-  totalEarnings: hours * 40, isPaid: false, notes: '', currency: '₪', isGroupShift: false, employerRate: null, workerRate: null, groupWorkersJson: '', ...extra });
-const PLACE = 'מסעדה לדוגמה';
-const seed = { entries: [row('night', PLACE, day(1), 8.5, { isTimeRange: true, startTime: '22:00', endTime: '06:30', totalEarnings: 340 }),
-  ...Array.from({ length: 8 }, (_, i) => row('s' + i, PLACE, day(i + 2), 4 + (i % 3)))], categories: [{ name: PLACE, defaultRate: 40 }],
-  webPreferences: { mainCurrency: '₪', defaultCategory: PLACE, categoryCurrencies: {} } };
+// The shared synthetic data set (has overnight shifts, e.g. r02 at "מסעדה").
+const rich = JSON.parse(fs.readFileSync('web-tests/fixtures/synthetic/rich-v2.json', 'utf8'));
+const NIGHT = 'r02', PLACE = rich.work_complete_backup.entries.find(e => e.id === NIGHT).category;
 const DEV = [['se', devices['iPhone SE']], ['iphone15', devices['iPhone 15']], ['landscape', devices['iPhone 15 landscape']]];
 (async () => {
   await new Promise(r => server.listen(0, '127.0.0.1', r)); const base = 'http://127.0.0.1:' + server.address().port;
@@ -31,8 +27,9 @@ const DEV = [['se', devices['iPhone SE']], ['iphone15', devices['iPhone 15']], [
       const ctx = await browser.newContext({ ...dev, locale: 'he-IL', timezoneId: 'America/New_York', serviceWorkers: 'block' });
       await ctx.route('**/*', route => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort());
       await ctx.addInitScript(d => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
-        localStorage.setItem('work_complete_backup', JSON.stringify(d)); localStorage.setItem('kis_web_v1', JSON.stringify({ launched: 2, tourDone: true }));
-        localStorage.setItem('kis_ai_invited_v1', '1'); localStorage.setItem('kis_signin_skip_v1', '1'); }, seed);
+        for (const [k, v] of Object.entries(d)) localStorage.setItem(k, JSON.stringify(v));
+        localStorage.setItem('kis_web_v1', JSON.stringify({ launched: 2, tourDone: true, whatsNewSeen: '2.4.3', notifyMonthly: false }));
+        localStorage.setItem('kis_ai_invited_v1', '1'); localStorage.setItem('kis_signin_skip_v1', '1'); }, rich);
       const page = await ctx.newPage(); page.on('pageerror', e => errors.push(key + ': ' + e.message));
       const sideways = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       await page.goto(base);
@@ -50,7 +47,7 @@ const DEV = [['se', devices['iPhone SE']], ['iphone15', devices['iPhone 15']], [
       await page.keyboard.press('Escape'); await page.waitForTimeout(200);
       if (await page.isVisible(tid('confirm-ok')).catch(() => false)) await page.click(tid('confirm-ok'));
       await page.click(tid('tab-history')); await page.waitForSelector(tid('history-list'));
-      const night = await page.textContent(tid('shift-night'));
+      const night = await page.textContent(tid('shift-' + NIGHT));
       assert.match(night, new RegExp('\\(למחרת\\) · ' + PLACE), key + ': overnight row shows the place after the time');
       assert.ok(await sideways() <= 1, key + ': history scrolls sideways');
       await ctx.close();
