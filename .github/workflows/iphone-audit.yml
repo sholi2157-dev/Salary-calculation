@@ -3,21 +3,22 @@ on:
   push:
     branches: ['work/iphone-audit']
 jobs:
-  audit:
+  phase-a:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: claude/iphone-phase-a
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm run build
+      - run: npm run build && npm test
+      - run: git fetch --no-tags origin +refs/heads/release/2.4-android:refs/remotes/origin/release/2.4-android && node scripts/check-fixtures.cjs . origin/release/2.4-android
       - run: npm install --prefix /tmp/browser-qa --no-audit --no-fund playwright@1.62.1
-      - run: /tmp/browser-qa/node_modules/.bin/playwright install --with-deps webkit
-      - run: PLAYWRIGHT_MODULE=/tmp/browser-qa/node_modules/playwright node audit/iphone-shots.cjs
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: iphone-audit
-          path: audit-out
-          retention-days: 5
+      - run: /tmp/browser-qa/node_modules/.bin/playwright install --with-deps chromium
+      - env:
+          PLAYWRIGHT_MODULE: /tmp/browser-qa/node_modules/playwright
+          SCREENSHOT_DIR: browser-evidence
+        run: node browser-tests/home-screen.cjs && node browser-tests/updates.cjs && node browser-tests/v2.cjs && node browser-tests/download.cjs && node browser-tests/sharing.cjs && node browser-tests/job-team.cjs && node browser-tests/r33-group-switch.cjs && node browser-tests/m31-notify.cjs && node browser-tests/fb08-retro-rate.cjs && node browser-tests/f12-account-tour.cjs && node browser-tests/note-enter.cjs
