@@ -222,11 +222,21 @@ function hideGate() {
   gateOpener = null;
 }
 
+function sameSiteAuth(fb) { try { return fb.app().options.authDomain === location.host; } catch { return false; } }
+function iosHomeScreen() {
+  const nav = root.navigator || {}, ios = /iPhone|iPad|iPod/.test(nav.userAgent || '') || (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1);
+  return ios && (nav.standalone === true || !!root.matchMedia?.('(display-mode: standalone)').matches);
+}
+
 async function signIn() {
   account.error = null;
   try {
     const fb = await loadFirebase(), provider = new fb.auth.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
+    // iPhone home-screen app: a popup opens in a separate Safari sheet that cannot hand the sign-in back, so the page
+    // goes to Google and returns. Only once sign-in runs on this site's own address (/__/auth/ is proxied to Firebase and
+    // FIREBASE_AUTH_DOMAIN names this host); on Google's address Safari would lose the result on the way back.
+    if (sameSiteAuth(fb) && iosHomeScreen()) return fb.auth().signInWithRedirect(provider);
     try { pendingSignIn = fb.auth().signInWithPopup(provider); await pendingSignIn; }
     catch (e) {
       if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') return fb.auth().signInWithRedirect(provider);

@@ -29,6 +29,12 @@ test('X-1: the web app, its API functions and its files get no wildcard CORS', (
 
 test('X-1: every public rewrite into the MCP/OAuth functions that assistants call keeps CORS; nothing else is rewritten there', () => {
   for (const r of config.rewrites) {
+    // Google sign-in on the site's own address (iPhone): /__/auth and /__/firebase pass through to Firebase Hosting,
+    // same-origin for the page, so no CORS is added there.
+    if (/^\/__\/(auth|firebase)\/:path\*$/.test(r.source)) {
+      assert.match(r.destination, /^https:\/\/workshiftsapp\.firebaseapp\.com\/__\/(auth|firebase)\/:path\*$/, r.source);
+      assert.equal(headersFor(r.source.replace(':path*', 'handler'))[ACAO], undefined, r.source); continue;
+    }
     const assistant = r.destination === '/api/mcp' || /^\/api\/oauth\?(meta=|op=(register|token)$)/.test(r.destination);
     assert.ok(assistant, `unexpected rewrite ${r.source} → ${r.destination}`);
     assert.equal(headersFor(r.source)[ACAO], '*', r.source);

@@ -74,6 +74,11 @@ const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebK
      const top = await page.evaluate(() => getComputedStyle(document.getElementById('page')).paddingTop);
      assert.equal(top, '12px', 'no extra top space in a browser tab');
      await page.screenshot({ path: path.join(SHOTS, `launch-home-${theme}.png`) });
+     // 4b. Once, with shifts saved: a note in the bell (no toast); tapping it opens Settings → עזרה.
+     assert.equal(await page.evaluate(() => Kis.store.recent().filter(n => n.kind === 'home').length), 1);
+     await page.click('[data-act=bell]');
+     await page.locator('[data-testid=notifications-sheet] button', { hasText: 'מוסיפים את כיס למסך הבית' }).click();
+     await page.waitForSelector('[data-testid=home-hint-ok]');
      // 5. iPhone Safari tab: the one-time hint in Settings → עזרה; "הבנתי" removes it for good.
      await page.evaluate(() => Kis.go('settings', { section: 'עזרה' }));
      const ok = page.locator('[data-testid=home-hint-ok]'); await ok.waitFor();
@@ -84,6 +89,7 @@ const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebK
      await page.reload(); await page.waitForSelector('[data-testid=home-hero]');
      await page.evaluate(() => Kis.go('settings', { section: 'עזרה' })); await page.waitForSelector('[data-testid=replay-tour]');
      assert.equal(await page.locator('[data-testid=home-hint-ok]').count(), 0, 'dismissed once, gone for good');
+     assert.equal(await page.evaluate(() => Kis.store.recent().filter(n => n.kind === 'home').length), 1, 'the bell note comes once');
      await ctx.close(); }
   }
   // 6. A shift already running: "התחלת משמרת" stays on Home with the running shift, no second start sheet.
@@ -98,6 +104,7 @@ const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebK
     await page.goto(base + '/'); await page.waitForSelector('[data-testid=home-hero]');
     await page.evaluate(() => Kis.go('settings', { section: 'עזרה' })); await page.waitForSelector('[data-testid=replay-tour]');
     assert.equal(await page.locator('[data-testid=home-hint-ok]').count(), 0);
+    assert.equal(await page.evaluate(() => Kis.store.recent().filter(n => n.kind === 'home').length), 0);
     await ctx.close(); }
   // 8. The icons as a home screen shows them (rendered from the shipped files), light and dark wallpaper.
   { const { ctx, page } = await open();

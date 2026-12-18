@@ -214,6 +214,7 @@ function start() {
   render();
   catchUp();
   root.KisAccount.init(app);
+  keepData();
   document.addEventListener('kis-account', () => { if (app.page === 'settings' && !app.editorOpen && !U().anySheet()) { const card = document.querySelector('[data-testid=account-card]');
     if (card) { card.innerHTML = root.KisAccount.settingsHtml(); root.KisAccount.bindSettings(card); } } });
   // Once: the 2.0 launch, the name, then the tour. Reminders and a restored draft wait for the next open.
@@ -228,6 +229,16 @@ function start() {
   const draft = root.KisEditor.pendingDraft(app.storage);
   if (draft && !draft.id) { root.KisEditor.open(app, { restore: draft }); U().toast('הטיוטה שוחזרה'); }
   else if (action === 'add-shift' && !store.broken) app.openNew();
+}
+/**
+ * Asks the browser to keep this site's data when space runs low or the site goes unvisited (Safari clears a site after
+ * a week without a visit unless it is on the home screen). Safari and Chrome decide without asking; Firefox would show
+ * a permission question, so it is skipped there.
+ */
+function keepData() {
+  const s = navigator.storage;
+  if (!s?.persist || /Firefox\//.test(navigator.userAgent)) return;
+  Promise.resolve(s.persisted ? s.persisted() : false).then(kept => kept || s.persist()).catch(() => {});
 }
 const SHORTCUTS = ['start-shift', 'add-shift'];
 function shortcutAction(search) { const a = new URLSearchParams(search).get('action'); return SHORTCUTS.includes(a) ? a : null; }

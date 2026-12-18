@@ -116,6 +116,14 @@
     {
       "source": "/mcp",
       "destination": "/api/mcp"
+    },
+    {
+      "source": "/__/auth/:path*",
+      "destination": "https://workshiftsapp.firebaseapp.com/__/auth/:path*"
+    },
+    {
+      "source": "/__/firebase/:path*",
+      "destination": "https://workshiftsapp.firebaseapp.com/__/firebase/:path*"
     }
   ],
   "git": {

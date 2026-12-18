@@ -463,10 +463,11 @@ function notificationsSheet(app) {
   store.setLocal('seenAt', Date.now(), true);
   U().sheet('notifications-sheet', (el, close) => {
     el.innerHTML = `<h2>התראות</h2>${list.length ? '' : '<p class="caption" data-testid="notifications-empty">אין התראות</p>'}
-      <div class="list">${list.map((n, i) => `<button class="shift" data-i="${i}" data-testid="recent-note-${i}" ${n.month == null && n.kind !== 'ai' ? 'style="cursor:default"' : ''}><span class="meta"><b class="label">${esc(n.title)}${n.kind === 'monthly' && n.scope && !n.opened ? ' <span class="chip" style="min-height:0;padding:2px 8px;font-size:0.75rem">חדש</span>' : ''}</b><span class="sub">${esc(n.text)}</span><span class="caption">${U().shortDate(n.time)}</span></span></button>`).join('')}</div>
+      <div class="list">${list.map((n, i) => `<button class="shift" data-i="${i}" data-testid="recent-note-${i}" ${n.month == null && n.kind !== 'ai' && n.kind !== 'home' ? 'style="cursor:default"' : ''}><span class="meta"><b class="label">${esc(n.title)}${n.kind === 'monthly' && n.scope && !n.opened ? ' <span class="chip" style="min-height:0;padding:2px 8px;font-size:0.75rem">חדש</span>' : ''}</b><span class="sub">${esc(n.text)}</span><span class="caption">${U().shortDate(n.time)}</span></span></button>`).join('')}</div>
       <button class="btn ghost" data-a="settings" data-testid="notifications-settings">הגדרות התראות</button>`;
     el.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const n = list[+b.dataset.i];
       if (n.kind === 'ai') { close(); root.KisAccount.assistantsSheet({ explain: true }); return; }
+      if (n.kind === 'home') { close(); app.go('settings', { section: 'עזרה' }); return; }
       if (n.month == null) return; close();
       if (n.scope) root.KisSummaryUi.story(app, n.scope); else app.go('history', { planned: false, month: n.month }); });
     el.querySelector('[data-a=settings]').onclick = () => { close(); app.go('settings', { section: 'התראות' }); };
@@ -492,6 +493,12 @@ function dueReminders(app) {
     store.setLocal('lastRate', now);
   }
   for (const n of out) store.addRecent(n);
+  // Once, on an iPhone in a Safari tab with shifts saved: Safari may clear a site that was not opened for a week, but
+  // never one on the home screen. A note in the bell (not a toast); it opens the steps in Settings.
+  if (homeHint(store) && !store.local.homeNoteSent && store.data.entries.length) {
+    store.addRecent({ kind: 'home', title: 'מוסיפים את כיס למסך הבית', text: 'כך ספארי לא ימחק את המשמרות. לחיצה להסבר', time: now, month: null });
+    store.setLocal('homeNoteSent', true, true);
+  }
   return out;
 }
 
