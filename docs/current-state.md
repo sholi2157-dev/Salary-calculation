@@ -1,3 +1,21 @@
+# Web iPhone work — 2026-12-18 (live)
+
+The owner now uses only the website (iPhone and Samsung); the Android app is out of scope for this work.
+Production (`salary-calculation-eta.vercel.app`) serves `release/2.4-web`:
+- Phase A `29254b9`: `navigator.storage.persist()` at start (not on Firefox); a one-time bell note on an iPhone Safari tab
+  with shifts saved, opening Settings → עזרה; `/__/auth/*` and `/__/firebase/*` rewritten to `workshiftsapp.firebaseapp.com`;
+  Vercel Production env `FIREBASE_AUTH_DOMAIN=salary-calculation-eta.vercel.app`; on an iPhone home-screen app the Google
+  sign-in uses redirect only when `authDomain === location.host`. The owner added the redirect URI
+  `https://salary-calculation-eta.vercel.app/__/auth/handler` to the Google Cloud web OAuth client (Dec 18).
+  Live check: popup (Chromium) and redirect (WebKit iPhone) reach Google's account picker through the site's own handler
+  with no redirect_uri_mismatch. The return after a real sign-in is not yet checked on the owner's phone.
+- Phase B `a66ddfa`: rate field 16px (no iOS zoom); no Android button on an iPhone's Home; no page zoom when the window is
+  under 500px tall; overnight subtitle "22:00–06:30 (למחרת) · place · 8:30 ש׳"; tags and currency signs ≥ 12px;
+  `browser-tests/iphone-webkit.cjs` runs in WebKit (iPhone SE, 15, landscape) in `web-v2.yml`.
+- Production is built with `create_deployment` from the branch preview with target production (promote refuses previews).
+  Rollback: redeploy the previous production deployment the same way; to undo the sign-in change, delete the
+  `FIREBASE_AUTH_DOMAIN` env and redeploy.
+
 # Web review fixes — 2026-11-16 (prepared for review)
 
 Work branch: `codex/2.5-review-fixes-web`, from `release/2.4-web` at `4c56db1`.
