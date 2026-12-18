@@ -27,12 +27,12 @@ jobs:
         continue-on-error: true
         run: git fetch --no-tags origin tag android-v2.3.1-code54 && node scripts/check-fixtures.cjs . refs/tags/android-v2.3.1-code54
       - run: npm install --prefix /tmp/browser-qa --no-audit --no-fund playwright@1.62.1
-      - run: /tmp/browser-qa/node_modules/.bin/playwright install --with-deps chromium
+      - run: /tmp/browser-qa/node_modules/.bin/playwright install --with-deps chromium webkit
       - name: Browser flows, data preservation and layout (360–1440, light and dark)
         env:
           PLAYWRIGHT_MODULE: /tmp/browser-qa/node_modules/playwright
           SCREENSHOT_DIR: browser-evidence
-        run: node browser-tests/updates.cjs && node browser-tests/v2.cjs && node browser-tests/download.cjs && node browser-tests/sharing.cjs && node browser-tests/job-team.cjs && node browser-tests/r33-group-switch.cjs && node browser-tests/m31-notify.cjs && node browser-tests/fb08-retro-rate.cjs && node browser-tests/f12-account-tour.cjs && node browser-tests/note-enter.cjs
+        run: node browser-tests/updates.cjs && node browser-tests/v2.cjs && node browser-tests/download.cjs && node browser-tests/sharing.cjs && node browser-tests/job-team.cjs && node browser-tests/r33-group-switch.cjs && node browser-tests/m31-notify.cjs && node browser-tests/fb08-retro-rate.cjs && node browser-tests/f12-account-tour.cjs && node browser-tests/note-enter.cjs && node browser-tests/iphone-webkit.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

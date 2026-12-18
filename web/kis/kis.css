@@ -85,7 +85,7 @@ button { cursor: pointer; }
 .hero { font: 3.75rem/3.875rem var(--display); letter-spacing: -.5px; }
 /* ₪ and $ always in Rubik: the display face draws ₪ as letters. */
 .money { white-space: nowrap; direction: ltr; unicode-bidi: isolate; display: inline-block; }
-.money .cur { font-family: var(--text); font-weight: 600; font-size: .62em; margin-inline-end: .06em; }
+.money .cur { font-family: var(--text); font-weight: 600; font-size: max(.62em, 12px); margin-inline-end: .06em; }
 
 .card { background: var(--surface); border-radius: 24px; padding: 16px; }
 .btn { min-height: var(--btn-lg); border-radius: var(--r-md); border: 0; padding: 0 18px; font-weight: 600; font-size: 1rem; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
@@ -111,7 +111,7 @@ button { cursor: pointer; }
 .seg { display: inline-flex; background: var(--sunk); border-radius: 12px; padding: 3px; gap: 2px; flex-wrap: wrap; }
 .seg button { min-width: 44px; min-height: 44px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); padding: 0 12px; font-weight: 600; font-size: 0.8125rem; }
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); box-shadow: inset 0 0 0 2px var(--accent); }
-.tag { display: inline-block; font-size: 0.6875rem; font-weight: 600; line-height: 0.8125rem; padding: 3px 7px; border-radius: 8px; background: var(--sunk); color: var(--muted); white-space: nowrap; }
+.tag { display: inline-block; font-size: 0.75rem; font-weight: 600; line-height: 0.875rem; padding: 3px 7px; border-radius: 8px; background: var(--sunk); color: var(--muted); white-space: nowrap; }
 .tag.warn { background: var(--pending-soft); color: var(--pending); }
 .icon-btn { width: 48px; height: 48px; border-radius: 50%; border: 0; background: transparent; display: grid; place-items: center; color: var(--ink); }
 .icon-btn svg, .chip svg { width: 22px; height: 22px; }
@@ -279,6 +279,8 @@ button { cursor: pointer; }
 .rate-chip { gap: 2px; padding: 0 8px; cursor: text; }
 .extras-row .seg button { padding: 0 8px; }
 .rate-chip input { width: 4.2ch; min-width: 2.8ch; border: 0; background: transparent; font: inherit; color: inherit; text-align: center; padding: 0; min-height: 40px; outline: none; }
+/* iPhone zooms the page into any field under 16px and leaves it zoomed. */
+.rate-chip input { font-size: max(16px, 1em); }
 .rate-chip:focus-within { border-color: var(--acc); box-shadow: inset 0 0 0 1px var(--acc); }
 .plus-chip { min-width: 44px; padding: 0; justify-content: center; font-size: 1.25rem; }
 .icon-chip, .cur-chip { min-width: 44px; justify-content: center; padding: 0; }
@@ -666,8 +668,9 @@ button.grip { border: 0; background: none; padding: 0; min-width: 44px; min-heig
 
 /* An unfolded folding phone or a tablet held upright (600–1023px): the same phone layout, scaled up to fill the screen,
    instead of a stretched page, a narrow strip or a different two-column layout. The page works as a ~520–600px phone
-   (a little wider than the widest iPhone), every size grows with it, and the navigation stays at the bottom. */
-@media (min-width: 600px) and (max-width: 1023px) {
+   (a little wider than the widest iPhone), every size grows with it, and the navigation stays at the bottom.
+   Not a phone turned sideways (under 500px tall): scaled up there, the bottom bar covered the page. */
+@media (min-width: 600px) and (max-width: 1023px) and (min-height: 500px) {
   :root { --z: 1.1; }
   html { zoom: var(--z); }
   .kis-page, .editor-in { max-width: none; }
@@ -677,9 +680,9 @@ button.grip { border: 0; background: none; padding: 0; min-width: 44px; min-heig
   .sheet { max-height: min(calc(92dvh / var(--z)), calc(var(--vvh, 100dvh) * .92)); }
   .nav { max-width: calc(100vw / var(--z) - 16px); }
 }
-@media (min-width: 680px) and (max-width: 1023px) { :root { --z: 1.2; } }
-@media (min-width: 760px) and (max-width: 1023px) { :root { --z: 1.32; } }
-@media (min-width: 840px) and (max-width: 1023px) { :root { --z: 1.45; } }
+@media (min-width: 680px) and (max-width: 1023px) and (min-height: 500px) { :root { --z: 1.2; } }
+@media (min-width: 760px) and (max-width: 1023px) and (min-height: 500px) { :root { --z: 1.32; } }
+@media (min-width: 840px) and (max-width: 1023px) and (min-height: 500px) { :root { --z: 1.45; } }
 /* A shift card is the same at every phone width: the date and place on one side, the amount with its tags
    ("לא שולם", "מתוכנן") under it on the other, so a long Hebrew date never pushes a tag onto a line of its own. */
 .shift .end { display: grid; justify-items: end; gap: 4px; flex-shrink: 0; }

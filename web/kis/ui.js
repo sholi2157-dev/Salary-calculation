@@ -58,13 +58,17 @@ function avatar(name, store, planned = false, size = 44) {
 }
 // A job paid by the job has no hours to show unless some were typed.
 const timeLabel = e => e.isTimeRange && e.startTime && e.endTime ? `⁦${e.startTime}–${e.endTime}⁩` : e.kind === 'job' && !(e.hours > 0) ? 'קבלנות' : `${duration(e.hours)} שעות`;
+/** iPhone or iPad (iPadOS reports a Mac with touch): the Android app is no use there. */
+const isIOS = () => { const n = root.navigator || {}; return /iPhone|iPad|iPod/.test(n.userAgent || '') || (n.platform === 'MacIntel' && n.maxTouchPoints > 1); };
 function subtitle(e) {
   const parts = [];
   if (e.kind === 'job') { parts.push('קבלנות: ' + (e.notes.trim() || e.category)); if (e.hours > 0) parts.push(duration(e.hours) + ' ש׳'); }
   else {
-    parts.push(timeLabel(e));
-    if (e.isTimeRange && e.startTime && e.endTime) { if (e.endTime <= e.startTime) parts.push('למחרת'); parts.push(duration(e.hours) + ' ש׳'); }
+    // The place comes right after the time, so a long overnight line cuts the hours and not the place.
+    const range = e.isTimeRange && e.startTime && e.endTime;
+    parts.push(timeLabel(e) + (range && e.endTime <= e.startTime ? ' (למחרת)' : ''));
     parts.push(e.category);
+    if (range) parts.push(duration(e.hours) + ' ש׳');
   }
   if (e.bonus > 0) parts.push('בונוס ' + money(e.bonus, e.currency));
   if (e.passThrough > 0) parts.push('החזר ' + money(e.passThrough, e.currency));
@@ -284,7 +288,7 @@ function followKeyboard() {
 }
 if (root.document) followKeyboard();
 
-root.KisUi = { focusMark, focusRestore, topDialog, actionSheet, orderedPlaces, DAY_SHORT, MONTHS, PLACES, esc, number, money, moneyHtml, hours, hm, duration, startOfDay, shortDate, dayLabel, dayLabelLong, monthKey, monthName,
+root.KisUi = { isIOS, focusMark, focusRestore, topDialog, actionSheet, orderedPlaces, DAY_SHORT, MONTHS, PLACES, esc, number, money, moneyHtml, hours, hm, duration, startOfDay, shortDate, dayLabel, dayLabelLong, monthKey, monthName,
   isDark, placeOf, accent, accentInk, avatar, timeLabel, subtitle, upcoming, shiftCard, toast, sheet, closeTopSheet, anySheet, confirmSheet, copy, shareOrCopy, owedShare,
   showText, haptic, ICON, logo, infoDot };
 })(globalThis);

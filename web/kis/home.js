@@ -61,7 +61,7 @@ function render(el, app) {
   const me = U().PLACES[0];
   el.innerHTML = `
   <div class="hello">${U().logo()}<div><div class="caption" data-testid="home-greeting">${esc(name ? greeting() + ', ' + name : greeting())}</div><h1 class="label" style="font-size:1rem;margin:0">שכר עבודות אישי</h1></div>
-    <div class="hello-actions"><button class="apk-entry" data-act="android-download" data-testid="android-download-entry" aria-label="אפליקציה לאנדרואיד: הורדה"><span class="ic" aria-hidden="true">${U().ICON.download}</span> אפליקציה</button><button class="round-btn" data-act="bell" data-testid="home-bell" aria-label="${unread ? 'התראות · יש חדשות' : 'התראות'}">${U().ICON.bell}${unread ? `<span class="dot" style="background:${U().accent(me)}" data-testid="home-bell-dot"></span>` : ''}</button></div></div>
+    <div class="hello-actions">${U().isIOS() ? '' : `<button class="apk-entry" data-act="android-download" data-testid="android-download-entry" aria-label="אפליקציה לאנדרואיד: הורדה"><span class="ic" aria-hidden="true">${U().ICON.download}</span> אפליקציה</button>`}<button class="round-btn" data-act="bell" data-testid="home-bell" aria-label="${unread ? 'התראות · יש חדשות' : 'התראות'}">${U().ICON.bell}${unread ? `<span class="dot" style="background:${U().accent(me)}" data-testid="home-bell-dot"></span>` : ''}</button></div></div>
   <div class="home-top"><section class="hero-card" data-testid="home-hero" aria-labelledby="home-week-title">
     <h2 class="label" id="home-week-title" style="color:var(--muted);font-weight:500;margin:0">השבוע</h2>
     <div style="display:flex;gap:18px;align-items:flex-end;overflow-x:auto;margin-top:6px">${hero}</div>
@@ -87,7 +87,7 @@ function render(el, app) {
   if (store.plansBroken) { el.insertAdjacentHTML('afterbegin', root.KisSettings.recoveryPanel(app)); root.KisSettings.bindRecovery(el, app); }
 
   el.querySelector('[data-act=plan-review]')?.addEventListener('click', () => root.KisPlans.reviewSheet(app, () => app.refresh()));
-  el.querySelector('[data-act=android-download]').onclick = () => root.KisDownload.open();
+  el.querySelector('[data-act=android-download]')?.addEventListener('click', () => root.KisDownload.open());
   el.querySelector('[data-act=bell]').addEventListener('click', () => root.KisSettings.notificationsSheet(app));
   el.querySelector('[data-act=start]')?.addEventListener('click', () => app.startLive());
   el.querySelectorAll('[data-recap]').forEach(b => b.addEventListener('click', () => root.KisSummaryUi.story(app, b.dataset.recap)));
