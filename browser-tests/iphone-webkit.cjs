@@ -20,7 +20,7 @@ const row = (id, category, date, hours, extra = {}) => ({ id, category, date, cr
 const PLACE = 'מסעדה לדוגמה';
 const seed = { entries: [row('night', PLACE, day(1), 8.5, { isTimeRange: true, startTime: '22:00', endTime: '06:30', totalEarnings: 340 }),
   ...Array.from({ length: 8 }, (_, i) => row('s' + i, PLACE, day(i + 2), 4 + (i % 3)))], categories: [{ name: PLACE, defaultRate: 40 }],
-  webPreferences: { mainCurrency: '₪', defaultCategory: PLACE } };
+  webPreferences: { mainCurrency: '₪', defaultCategory: PLACE, categoryCurrencies: {} } };
 const DEV = [['se', devices['iPhone SE']], ['iphone15', devices['iPhone 15']], ['landscape', devices['iPhone 15 landscape']]];
 (async () => {
   await new Promise(r => server.listen(0, '127.0.0.1', r)); const base = 'http://127.0.0.1:' + server.address().port;
@@ -31,11 +31,12 @@ const DEV = [['se', devices['iPhone SE']], ['iphone15', devices['iPhone 15']], [
       const ctx = await browser.newContext({ ...dev, locale: 'he-IL', timezoneId: 'America/New_York', serviceWorkers: 'block' });
       await ctx.route('**/*', route => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort());
       await ctx.addInitScript(d => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
-        localStorage.setItem('work_complete_backup', JSON.stringify(d)); localStorage.setItem('kis_web_v1', JSON.stringify({ launched: 2, tourDone: true, whatsNewSeen: '9.9.9' }));
+        localStorage.setItem('work_complete_backup', JSON.stringify(d)); localStorage.setItem('kis_web_v1', JSON.stringify({ launched: 2, tourDone: true }));
         localStorage.setItem('kis_ai_invited_v1', '1'); localStorage.setItem('kis_signin_skip_v1', '1'); }, seed);
       const page = await ctx.newPage(); page.on('pageerror', e => errors.push(key + ': ' + e.message));
       const sideways = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-      await page.goto(base); await page.waitForSelector(tid('home-hero'));
+      await page.goto(base);
+      await page.waitForSelector(tid('home-hero'), { timeout: 15000 }).catch(async e => { console.error(key, errors, (await page.textContent('body')).slice(0, 300)); throw e; });
       assert.equal(await page.locator(tid('android-download-entry')).count(), 0, key + ': no Android button on an iPhone');
       assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).zoom), '1', key + ': not scaled up');
       assert.ok(await sideways() <= 1, key + ': home scrolls sideways');
