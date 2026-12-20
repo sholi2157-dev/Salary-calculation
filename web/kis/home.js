@@ -24,6 +24,29 @@ function tiles(today, done) {
     tile('מכל הזמנים', done, i ? null : count, i ? 'home-all-tile-' + t[0] : 'home-all', t, 'home-all')).join('')}</div>`;
 }
 
+/** Home direction A (owner, Dec 19): all time is the hero's last line (a shift today brings the two tiles instead). */
+function allTimeFoot(done) {
+  const { moneyHtml } = U(), all = sortedTotals(done);
+  const count = done.length === 1 ? 'משמרת אחת' : done.length + ' משמרות';
+  const money = all.length ? all.map(([c, v]) => `<b class="amount" data-testid="home-all-${c}">${moneyHtml(v, c)}</b>`).join('<span aria-hidden="true">·</span>')
+    : done.length ? '<b class="amount" style="color:var(--pending)">עוד לא ידוע</b>' : `<b class="amount">${moneyHtml(0, '₪')}</b>`;
+  return `<div class="hero-foot" data-testid="home-all"><span class="caption grow">מכל הזמנים · ${count}</span>${money}</div>`;
+}
+
+/** Direction A: what waits, in one card. Money unpaid over 30 days, one row per workplace and currency (the text is shared
+ * with Android), then the shifts waiting for a rate and the fixed shifts waiting for approval. Display only. */
+function owedCard(aging, pending, review, store) {
+  if (!aging.length && !pending && !review) return '';
+  const { esc, moneyHtml } = U(), next = `<span class="ic" aria-hidden="true">${U().ICON.next}</span>`;
+  const sums = Object.entries(aging.reduce((m, g) => { if (g.amount != null) m[g.currency] = (m[g.currency] || 0) + g.amount; return m; }, {}));
+  const head = aging.length ? `<div class="owed-head"><h2>לא שולם מעל 30 יום</h2><span class="owed-sum">${sums.map(([c, v]) => `<b>${moneyHtml(v, c)}</b>`).join(' ')}</span></div>
+    <div class="aging" data-testid="aging-lines">${aging.map((g, i) => `<button class="owed-row" data-aging="${i}" data-testid="aging-${esc(g.category)}-${esc(g.currency)}">${U().avatar(g.category, store, false, 36)}<span class="aging-text"><b>${esc(g.category)}</b><small data-aging-line>${root.KisPay.agingLine(g, moneyHtml)}</small></span>${next}</button>`).join('')}</div>` : '';
+  const flag = (act, testid, text) => `<button class="pending-flag" data-act="${act}" data-testid="${testid}"><span class="owed-flag"><i aria-hidden="true"></i>${text}</span>${next}</button>`;
+  return `<section class="owed" data-testid="owed-card">${head}
+    ${pending ? flag('pending', 'pending-flag', pending === 1 ? 'משמרת אחת מחכה לתעריף' : pending + ' משמרות מחכות לתעריף') : ''}
+    ${review ? flag('plan-review', 'plan-review-flag', review === 1 ? 'משמרת קבועה אחת מחכה לאישור' : review + ' משמרות קבועות מחכות לאישור') : ''}</section>`;
+}
+
 function render(el, app) {
   const { store } = app, { esc, moneyHtml, shiftCard, placeOf, accent, upcoming } = U();
   const now = Date.now(), entries = store.data.entries, review = root.KisPlans.awaitingReview(store, now).length;
@@ -42,7 +65,7 @@ function render(el, app) {
   const plannedWeek = plans.filter(o => !root.KisPlans.isAwaiting(o) && o.date >= wFrom && o.date <= wTo).length;
   const t = store.timer();
   const hero = weekTotals.length ? weekTotals.map(([c, v], i) => `<b class="hero" data-testid="home-total-${c}" style="${i ? 'font-size:1.875rem;color:var(--muted)' : ''}">${moneyHtml(v, c)}</b>`).join('')
-    : week.length ? '<b class="hero" style="font-size:2.5rem;color:var(--pending)" data-testid="home-total">עוד לא ידוע</b>' : `<b class="hero" data-testid="home-total">${moneyHtml(0, '₪')}</b>`;
+    : week.length ? '<b class="hero" style="font-size:2.5rem;color:var(--pending)" data-testid="home-total">עוד לא ידוע</b>' : `<b class="hero zero" data-testid="home-total">${moneyHtml(0, '₪')}</b>`;
 
   const nextItems = (() => {
     const waiting = plans.filter(root.KisPlans.isAwaiting).slice(-3).map(o => ({ o }));
@@ -66,13 +89,12 @@ function render(el, app) {
     <h2 class="label" id="home-week-title" style="color:var(--muted);font-weight:500;margin:0">השבוע</h2>
     <div style="display:flex;gap:18px;align-items:flex-end;overflow-x:auto;margin-top:6px">${hero}</div>
     ${totalH > 0 ? `<div class="progress">${byCat.map(([c, h]) => `<span style="width:${Math.max(1, h / totalH * 100)}%;background:${accent(placeOf(c, store))};margin-inline-end:3px;border-radius:3px"></span>`).join('')}</div>` : ''}
-    <div class="legend" style="${totalH > 0 ? '' : 'margin-top:8px'}"><span data-testid="home-week-count">${week.length === 1 ? 'משמרת אחת השבוע' : week.length + ' משמרות השבוע'}</span>
+    <div class="legend" style="${totalH > 0 ? '' : 'margin-top:8px'}"><span data-testid="home-week-count">${!week.length ? 'אין משמרות השבוע' : week.length === 1 ? 'משמרת אחת השבוע' : week.length + ' משמרות השבוע'}</span>
       ${plannedWeek ? `<span>עוד ${plannedWeek} מתוכננות</span>` : ''}${byCat.slice(0, 3).map(([c]) => `<span><i style="background:${accent(placeOf(c, store))}"></i>${esc(c)}</span>`).join('')}</div>
+    ${today.length ? '' : allTimeFoot(done)}
   </section>
-  <div class="home-side">${tiles(today, done)}
-    ${pending ? `<div><button class="pending-flag" data-act="pending" data-testid="pending-flag">${pending === 1 ? 'משמרת אחת מחכה לתעריף' : pending + ' משמרות מחכות לתעריף'} <span class="ic" aria-hidden="true">${U().ICON.next}</span></button></div>` : ''}
-    ${aging.length ? `<div class="aging" data-testid="aging-lines">${aging.map((g, i) => `<button class="pending-flag aging-flag" data-aging="${i}" data-testid="aging-${esc(g.category)}-${esc(g.currency)}"><span class="aging-text"><b><i style="background:${accent(placeOf(g.category, store))}" aria-hidden="true"></i>${esc(g.category)}</b><small data-aging-line>${root.KisPay.agingLine(g, moneyHtml)}</small></span> <span class="ic" aria-hidden="true">${U().ICON.next}</span></button>`).join('')}</div>` : ''}
-    ${review ? `<div><button class="pending-flag" data-act="plan-review" data-testid="plan-review-flag">${review === 1 ? 'משמרת קבועה אחת מחכה לאישור' : review + ' משמרות קבועות מחכות לאישור'} <span class="ic" aria-hidden="true">${U().ICON.next}</span></button></div>` : ''}
+  <div class="home-side">${today.length ? tiles(today, done) : ''}
+    ${owedCard(aging, pending, review, store)}
     <section class="now-row" data-testid="now-row">${t ? liveCard(t) : '<button class="now" data-act="start" data-testid="live-start"><span class="dot"></span>אני מתחיל עכשיו</button>'}</section>
   ${fresh.map(scope => `<button class="story-entry home-recap" data-recap="${scope}" data-testid="home-recap-${scope}"><span><b>${esc(scope.length === 4 ? `השנה ${scope} שלך בכיס` : `${U().MONTHS[Number(scope.slice(5)) - 1]} שלך בכיס`)}</b><small>${scope.length === 4 ? 'הסיכום השנתי מוכן' : 'הסיכום החודשי מוכן'}</small></span>${U().logo(34)}</button>`).join('')}</div></div>
   <div class="home-cols">

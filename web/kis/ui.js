@@ -78,9 +78,9 @@ function subtitle(e) {
 const upcoming = (e, now = Date.now()) => startOfDay(e.date) > startOfDay(now);
 
 /** One shift card (the same on Home and History). */
-function shiftCard(e, store, { selected = false, tag = 'shift' } = {}) {
+function shiftCard(e, store, { selected = false, tag = 'shift', paidWord = false } = {}) {
   const planned = upcoming(e), pay = root.KisPay.pay(e);
-  const tags = [planned ? '<span class="tag" data-testid="planned-tag">מתוכנן</span>' : '', e.autoConfirmed ? '<span class="tag">אוטו׳</span>' : '', !e.isPaid && !planned ? '<span class="tag">לא שולם</span>' : ''].join('');
+  const tags = [planned ? '<span class="tag" data-testid="planned-tag">מתוכנן</span>' : '', e.autoConfirmed ? '<span class="tag">אוטו׳</span>' : '', !e.isPaid && !planned ? '<span class="tag">לא שולם</span>' : paidWord && !planned ? '<span class="tag paid">שולם</span>' : ''].join('');
   const amount = pay != null ? `<span class="pay${planned ? ' muted' : ''}">${moneyHtml(pay, e.currency)}</span>` : `<span class="tag warn">${e.kind === 'job' ? 'סכום חסר' : 'תעריף חסר'}</span>`;
   return `<button class="shift${selected ? ' selected' : ''}" data-id="${esc(e.id)}" data-testid="${tag}-${esc(e.id)}" aria-pressed="${selected}">
     ${avatar(e.category, store, planned)}<span class="meta"><span class="top"><b class="label">${esc(dayLabel(e.date))}</b></span><span class="sub">${esc(subtitle(e))}</span></span><span class="end">${amount}${tags ? `<span class="tags">${tags}</span>` : ''}</span></button>`;

@@ -77,7 +77,10 @@ function render(el, app, opts = {}) {
   } else if (f.sort === 'ADDED') list = rows.map(e => shiftCard(e, store, { selected: state.selection.has(e.id) })).join('');
   else {
     const weeks = []; for (const e of rows) { const w = root.KisHome.weekStart(e.date); if (weeks.at(-1)?.[0] === w) weeks.at(-1)[1].push(e); else weeks.push([w, [e]]); }
-    list = weeks.map(([w, l]) => `<div class="week-head"><span>${esc(weekLabel(w))}</span><span>${U().duration(l.reduce((s, e) => s + e.hours, 0))} ש׳</span></div>${l.map(e => shiftCard(e, store, { selected: state.selection.has(e.id) })).join('')}`).join('');
+    // Owner, Dec 19 (mockup): one card per week; its head says how many shifts and how much (per currency, never mixed).
+    const weekMeta = l => { const t = root.KisHome.sortedTotals(l); return [l.length === 1 ? 'משמרת אחת' : l.length + ' משמרות', ...t.map(([c, v]) => U().money(v, c))].join(' · '); };
+    list = weeks.map(([w, l]) => `<section class="week" aria-label="${esc(weekLabel(w))}"><div class="week-head"><span>${esc(weekLabel(w))}</span><span data-week-meta>${esc(weekMeta(l))}</span></div>
+      <div class="week-card">${l.map(e => shiftCard(e, store, { selected: state.selection.has(e.id), paidWord: true })).join('')}</div></section>`).join('');
   }
 
   // With nothing to show, the empty message says so once: no "0 משמרות · —" card above it (audit M-46 / R-34).

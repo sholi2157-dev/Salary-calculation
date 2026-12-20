@@ -692,3 +692,35 @@ button.grip { border: 0; background: none; padding: 0; min-width: 44px; min-heig
 
 .extras-row > .cal-chip, .extras-row > .plus-chip, .extras-row > .icon-chip, .extras-row > .cur-chip { flex: 1 1 0; }
 .extras-row > .rate-chip { flex: none; }
+
+/* Home direction A (owner, Dec 19): the week as a calm card with all time on its last line; what waits in one card. */
+.hero-card { background: var(--surface); border-radius: var(--r-lg); padding: 16px 18px; }
+.hero.zero { font-size: 2.75rem; line-height: 3rem; }
+.hero-foot { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.hero-foot .amount { font-size: 1rem; font-weight: 600; white-space: nowrap; }
+.hero-foot > span[aria-hidden] { color: var(--muted); }
+.owed { background: var(--surface); border-radius: var(--r-lg); overflow: hidden; margin-top: 14px; }
+.owed-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 14px 16px 8px; }
+.owed-head h2 { margin: 0; font-size: 1.0625rem; font-weight: 600; }
+.owed-sum { display: flex; gap: 10px; font: 1.25rem/1.5rem var(--display); white-space: nowrap; }
+.owed .aging { gap: 0; margin: 0; }
+.owed-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 16px; border: 0; border-top: 1px solid var(--line); background: none; color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
+.owed-row .aging-text { flex: 1; }
+.owed-row .aging-text small { color: var(--muted); font-weight: 400; }
+.owed-row .avatar { border-radius: 12px; flex: none; }
+.owed .pending-flag { margin: 0; background: none; border-radius: 0; border-top: 1px solid var(--line); padding: 12px 16px; font-weight: 500; }
+.owed > .pending-flag:first-child { border-top: 0; }
+.owed-flag { display: flex; align-items: center; gap: 10px; }
+.owed-flag i { width: 8px; height: 8px; border-radius: 50%; background: var(--pending); flex: none; }
+.home-side .owed { margin-top: 0; }
+
+/* History (owner, Dec 19): one card per week, its shifts as rows; "שולם" / "לא שולם" as a small word under the amount. */
+.week { display: grid; gap: 6px; }
+.week-head { gap: 12px; }
+.week-head span:last-child { font-weight: 500; white-space: nowrap; }
+.week-card { background: var(--surface); border-radius: var(--r-lg); overflow: hidden; }
+.week-card .shift { background: none; border: 0; border-radius: 0; border-top: 1px solid var(--line); }
+.week-card .shift:first-child { border-top: 0; }
+.week-card .shift.selected { background: var(--selected-bg); box-shadow: inset 0 0 0 2px var(--selected-edge); border-top-color: transparent; }
+.week-card .shift .tags .tag { background: none; padding: 0; font-weight: 500; color: var(--muted); }
+.week-card .shift .tags .tag.paid { color: var(--paid); }
