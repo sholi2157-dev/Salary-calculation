@@ -699,7 +699,7 @@ button.grip { border: 0; background: none; padding: 0; min-width: 44px; min-heig
 .hero-foot { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
 .hero-foot .amount { font-size: 1rem; font-weight: 600; white-space: nowrap; }
 .hero-foot > span[aria-hidden] { color: var(--muted); }
-.owed { background: var(--surface); border-radius: var(--r-lg); overflow: hidden; margin-top: 14px; }
+.owed { background: var(--surface); border-radius: var(--r-lg); overflow: hidden; margin-top: 12px; }
 .owed-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 14px 16px 8px; }
 .owed-head h2 { margin: 0; font-size: 1.0625rem; font-weight: 600; }
 .owed-sum { display: flex; gap: 10px; font: 1.25rem/1.5rem var(--display); white-space: nowrap; }
@@ -712,7 +712,6 @@ button.grip { border: 0; background: none; padding: 0; min-width: 44px; min-heig
 .owed > .pending-flag:first-child { border-top: 0; }
 .owed-flag { display: flex; align-items: center; gap: 10px; }
 .owed-flag i { width: 8px; height: 8px; border-radius: 50%; background: var(--pending); flex: none; }
-.home-side .owed { margin-top: 0; }
 
 /* History (owner, Dec 19): one card per week, its shifts as rows; "שולם" / "לא שולם" as a small word under the amount. */
 .week { display: grid; gap: 6px; }
