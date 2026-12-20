@@ -699,7 +699,7 @@ button.grip { border: 0; background: none; padding: 0; min-width: 44px; min-heig
 .hero-foot { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
 .hero-foot .amount { font-size: 1rem; font-weight: 600; white-space: nowrap; }
 .hero-foot > span[aria-hidden] { color: var(--muted); }
-.owed { background: var(--surface); border-radius: var(--r-lg); overflow: hidden; margin-top: 12px; }
+.owed { background: var(--surface); border-radius: var(--r-lg); overflow: hidden; margin-top: 16px; }
 .owed-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 14px 16px 8px; }
 .owed-head h2 { margin: 0; font-size: 1.0625rem; font-weight: 600; }
 .owed-sum { display: flex; gap: 10px; font: 1.25rem/1.5rem var(--display); white-space: nowrap; }
