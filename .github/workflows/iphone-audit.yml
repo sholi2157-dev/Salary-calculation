@@ -9,7 +9,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: claude/iphone-phase-b
+          ref: claude/home-a-history
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
@@ -21,7 +21,12 @@ jobs:
       - env:
           PLAYWRIGHT_MODULE: /tmp/browser-qa/node_modules/playwright
           SCREENSHOT_DIR: browser-evidence
-        run: node browser-tests/iphone-webkit.cjs && node browser-tests/updates.cjs && node browser-tests/v2.cjs && node browser-tests/download.cjs && node browser-tests/sharing.cjs && node browser-tests/job-team.cjs && node browser-tests/r33-group-switch.cjs && node browser-tests/m31-notify.cjs && node browser-tests/fb08-retro-rate.cjs && node browser-tests/f12-account-tour.cjs && node browser-tests/note-enter.cjs
-      - name: Screens as text (artifacts cannot be downloaded here)
+        run: node browser-tests/iphone-webkit.cjs && node browser-tests/unpaid-aging.cjs && node browser-tests/m46-ui.cjs && node browser-tests/m30-components.cjs && node browser-tests/date-choice.cjs && node browser-tests/updates.cjs && node browser-tests/v2.cjs && node browser-tests/download.cjs && node browser-tests/sharing.cjs && node browser-tests/job-team.cjs && node browser-tests/r33-group-switch.cjs && node browser-tests/m31-notify.cjs && node browser-tests/fb08-retro-rate.cjs && node browser-tests/f12-account-tour.cjs && node browser-tests/note-enter.cjs
+      - name: Review screens
         if: always()
-        run: for f in browser-evidence/*-home.png browser-evidence/*-editor.png; do [ -f "$f" ] && echo "@@SHOT $(basename $f) $(base64 -w0 $f)"; done || true
+        env:
+          PLAYWRIGHT_MODULE: /tmp/browser-qa/node_modules/playwright
+        run: |
+          git -C . show origin/work/iphone-audit:audit/shots.cjs > /tmp/shots.cjs 2>/dev/null || true
+          cp /tmp/shots.cjs audit-shots.cjs && node audit-shots.cjs
+          for f in shots/*.png; do echo "@@SHOT $(basename $f) $(base64 -w0 $f)"; done
