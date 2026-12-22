@@ -202,11 +202,15 @@ function draw() {
     ${offline ? '<p class="caption" role="status" style="margin:0" data-testid="signin-offline">אין חיבור לאינטרנט. אפשר להמשיך לעבוד כאן, וכשהחיבור יחזור נבקש להתחבר.</p>' : ''}
     <p class="caption" role="alert" style="margin:0;color:var(--danger)" data-testid="signin-error">${U().esc(account.error || '')}</p>
     <button class="btn primary" data-a="google" data-testid="signin-google"${offline ? ' disabled' : ''}>${GOOGLE}המשך עם Google</button>
-    ${offline ? '<button class="btn ghost" data-a="later" data-testid="signin-later">להמשיך בינתיים</button>' : ''}</div>`);
+    ${offline ? '<button class="btn ghost" data-a="later" data-testid="signin-later">להמשיך בינתיים</button>'
+      : testCopy() ? '<button class="btn ghost" data-a="later" data-testid="signin-later">להמשיך בלי חשבון (גרסת ניסיון)</button>' : ''}</div>`);
   gate.querySelector('[data-a=google]').onclick = signIn;
   gate.querySelector('[data-a=later]')?.addEventListener('click', hideGate);
   gate.querySelector(offline ? '[data-a=later]' : '[data-a=google]').focus({ preventScroll: true });
 }
+/** A test copy of the site (a Vercel preview, not the real address): Google does not accept sign-in there, so the owner
+ * can look around without an account. Its data stays in that browser only, apart from the real site's. */
+function testCopy() { const h = location.hostname; return /\.vercel\.app$/.test(h) && h !== 'salary-calculation-eta.vercel.app'; }
 function hideGate() {
   if (!gate) return;
   gateObserver?.disconnect(); gateObserver = null;
