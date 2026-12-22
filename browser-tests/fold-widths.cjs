@@ -63,7 +63,7 @@ const SCROLLERS = '.places, .days, .chips, .selection-bar .acts';
       }
       if (width >= 600 && width < 1024) {
         const { lefts, zoom } = await page.evaluate(() => ({ zoom: parseFloat(getComputedStyle(document.documentElement).zoom),
-          lefts: [...new Set([...document.querySelectorAll('[data-testid="history-list"] > .shift')].map(c => Math.round(c.getBoundingClientRect().left)))] }));
+          lefts: [...new Set([...document.querySelectorAll('[data-testid="history-list"] .shift')].map(c => Math.round(c.getBoundingClientRect().left)))] }));
         assert.equal(lefts.length, 1, `${width}px: History is the phone's one card per row (${lefts})`);
         assert.ok(zoom > 1, `${width}px: the phone layout is scaled up (${zoom})`);
       }
