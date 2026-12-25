@@ -83,14 +83,13 @@ if (ios) {
   document.addEventListener('click', e => { if (e.isTrusted && e.target.closest?.('.switch')) window.KisUi?.haptic?.('tick'); }, true);
   // Large title: once the page's own title scrolls under the top edge, a small copy of it shows there (as in iOS).
   const bar = document.querySelector('.header-bar'), page = document.getElementById('page');
-  if (bar && page && 'IntersectionObserver' in window) {
-    bar.innerHTML = '<span class="hb-title"></span>'; const label = bar.firstChild; let io = null, seen = null;
-    const watch = () => {
-      const h = page.querySelector('h1'); if (h === seen) return; seen = h; io?.disconnect();
-      label.textContent = h?.textContent.trim() || ''; if (!h) { document.documentElement.classList.remove('ios-scrolled'); return; }
-      io = new IntersectionObserver(([en]) => document.documentElement.classList.toggle('ios-scrolled', !en.isIntersecting && en.boundingClientRect.top < 60), { rootMargin: '-56px 0px 0px 0px' });
-      io.observe(h);
-    };
-    new MutationObserver(watch).observe(page, { childList: true, subtree: true }); watch();
+  if (bar && page) {
+    bar.innerHTML = '<span class="hb-title"></span>'; const label = bar.firstChild; let frame = 0;
+    const probe = document.createElement('div'); probe.style.cssText = 'position:fixed;top:0;width:0;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none'; document.body.append(probe);
+    const check = () => { frame = 0; const h = page.querySelector('h1'), top = probe.offsetHeight;
+      if (h) label.textContent = h.textContent.trim();
+      document.documentElement.classList.toggle('ios-scrolled', !!h && scrollY > 8 && h.getBoundingClientRect().bottom < 44 + top); };
+    addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(check); }, { passive: true });
+    new MutationObserver(() => { if (!frame) frame = requestAnimationFrame(check); }).observe(page, { childList: true }); check();
   }
 }

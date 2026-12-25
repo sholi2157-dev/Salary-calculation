@@ -120,7 +120,7 @@ const sheets = [];
 /** Puts a glass menu under (or above) its button, on the button's side of the screen, growing from the button. */
 function placePopover(el, anchor) {
   const r = anchor.getBoundingClientRect(), vw = root.innerWidth, vh = root.visualViewport?.height || root.innerHeight;
-  const w = Math.min(360, vw - 24), left = r.left + r.width / 2 < vw / 2 ? Math.max(12, r.left) : Math.min(vw - 12, r.right) - w;
+  const w = Math.min(360, vw - 24), side = r.left + r.width / 2 < vw / 2 ? r.left : r.right - w, left = Math.min(Math.max(12, side), vw - 12 - w);
   const below = vh - r.bottom - 20, above = r.top - 20, down = below >= 280 || below >= above;
   Object.assign(el.style, { left: left + 'px', width: w + 'px', maxHeight: Math.max(200, down ? below : above) + 'px', top: down ? r.bottom + 8 + 'px' : 'auto', bottom: down ? 'auto' : vh - r.top + 8 + 'px' });
   el.style.setProperty('--pop-origin', `${Math.round(r.left + r.width / 2 - left)}px ${down ? 0 : '100%'}`);
