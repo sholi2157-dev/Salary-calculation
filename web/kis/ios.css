@@ -65,7 +65,7 @@ html.ios .btn.outline:not([disabled]):not([aria-disabled="true"]),
 html.ios .pill, html.ios .chip:not(.warn), html.ios .round-btn, html.ios .history-tool,
 html.ios .nudges button, html.ios .clock-card .nudges, html.ios .days button, html.ios .ruler .handle,
 html.ios .places button:not([aria-pressed="true"]), html.ios .selection-bar .acts button,
-html.ios .now, html.ios .seg, html.ios .modes, html.ios .paid-chip:not(.on) span {
+html.ios .now, html.ios .live .btn.stop, html.ios .seg, html.ios .modes, html.ios .paid-chip:not(.on) span {
   background: var(--g-fill); -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur); border-color: transparent;
   box-shadow: inset 0 1px 0 var(--g-top), inset 0 0 0 1px var(--g-rim), var(--g-shade); color: var(--ink); }
 html.ios .btn.primary:not([disabled]):not([aria-disabled="true"]) { background: var(--g-strong); font-weight: 700; }
@@ -83,6 +83,7 @@ html.ios .selection-bar, html.ios .toast div { background: color-mix(in srgb, va
   -webkit-backdrop-filter: blur(20px) saturate(1.8); backdrop-filter: blur(20px) saturate(1.8); border-color: var(--g-rim);
   box-shadow: inset 0 1px 0 var(--g-top), var(--shadow); }
 html.ios .toast button { color: var(--ink); }
+html.ios .selection-bar .acts button { -webkit-backdrop-filter: none; backdrop-filter: none; background: color-mix(in srgb, var(--ink) 8%, transparent); }
 html.ios .toast .t-undo .t-sign { background: color-mix(in srgb, var(--ink) 14%, transparent); }
 
 /* Home Screen app: content that scrolls under the clock and battery is softened, like the top edge of an iOS app. */
