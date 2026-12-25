@@ -114,9 +114,14 @@ html.ios .sheet.ios-alert :is(.btn) { -webkit-backdrop-filter: none; backdrop-fi
 html.ios .sheet.popover .action-item { background: transparent; border-radius: 0; border: 0; border-bottom: 1px solid var(--g-rim); }
 html.ios .sheet.popover .action-item:last-child { border-bottom: 0; }
 
-/* Home Screen app: content that scrolls under the clock and battery is softened, like the top edge of an iOS app. */
-html.ios .header-bar { display: block; position: fixed; inset: 0 0 auto; z-index: 19; height: env(safe-area-inset-top); pointer-events: none;
+/* The top edge, like an iOS navigation bar: under the clock of the Home Screen app it softens what scrolls beneath, and
+   once the page's title scrolls away a small centred title stays there in frosted glass (web/kis/ios.js). */
+html.ios .header-bar { display: flex; align-items: flex-end; justify-content: center; overflow: hidden; position: fixed; inset: 0 0 auto; z-index: 19;
+  height: env(safe-area-inset-top); pointer-events: none; transition: height .25s ease;
   background: color-mix(in srgb, var(--bg) 72%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); }
+html.ios.ios-scrolled .header-bar { height: calc(env(safe-area-inset-top) + 44px); box-shadow: 0 1px 0 color-mix(in srgb, var(--line) 60%, transparent); }
+html.ios .hb-title { font-weight: 600; font-size: 1rem; line-height: 44px; color: var(--ink); opacity: 0; transform: translateY(8px); transition: opacity .2s ease, transform .25s ease; white-space: nowrap; }
+html.ios.ios-scrolled .hb-title { opacity: 1; transform: none; }
 
 @media (prefers-reduced-motion: reduce) {
   html.ios .scrim, html.ios .scrim > .sheet { animation: none; }
