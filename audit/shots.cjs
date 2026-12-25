@@ -39,7 +39,10 @@ const navInfo = page => page.evaluate(() => { const n = document.querySelector('
     await page.screenshot({ path: path.join(OUT, `settings-switches-${scheme}.png`) });
     report[`over-settings-${scheme}`] = await over();
     await page.click('[data-testid=tab-history]'); await page.waitForSelector('[data-testid=history-list]'); await page.waitForTimeout(400);
-    await page.evaluate(() => scrollTo(0, 0)); await page.click('[data-testid=history-filters]'); await page.waitForSelector('.scrim .sheet'); await page.waitForTimeout(700);
+    await page.evaluate(() => scrollTo(0, 500)); await page.waitForTimeout(600);
+    report[`scrolled-${scheme}`] = await page.evaluate(() => [document.documentElement.className, document.querySelector('.hb-title')?.textContent]);
+    await page.screenshot({ path: path.join(OUT, `history-scrolled-${scheme}.png`) });
+    await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(400); await page.click('[data-testid=history-filters]'); await page.waitForSelector('.scrim .sheet'); await page.waitForTimeout(700);
     report[`pop-${scheme}`] = await page.evaluate(() => { const s = document.querySelector('.scrim .sheet'); const r = s.getBoundingClientRect(); return { cls: s.className, box: [r.left, r.top, r.width, r.height].map(Math.round) }; });
     await page.screenshot({ path: path.join(OUT, `sheet-${scheme}.png`) });
     report[`over-sheet-${scheme}`] = await over();
@@ -62,11 +65,25 @@ const navInfo = page => page.evaluate(() => { const n = document.querySelector('
     await page.keyboard.press('Escape'); await page.waitForTimeout(300);
     await page.click('[data-testid=add-shift]'); await page.waitForTimeout(900);
     await page.screenshot({ path: path.join(OUT, `editor-${scheme}.png`) });
+    await page.click('[data-testid=mode-hours]').catch(() => {}); await page.waitForTimeout(300); await page.click('[data-testid=editor-close]'); await page.waitForTimeout(600);
+    report[`alert-${scheme}`] = await page.evaluate(() => document.querySelector('[data-testid=confirm-sheet]')?.className || 'none');
+    await page.screenshot({ path: path.join(OUT, `alert-${scheme}.png`) });
     report[`over-editor-${scheme}`] = await over();
     report[`errors-${scheme}`] = errs;
     await ctx.close();
   }
   await browser.close();
+  { const cb = await chromium.launch(); const ctx = await cb.newContext({ ...devices['iPhone 15'], locale: 'he-IL', serviceWorkers: 'block' });
+    await ctx.route('**/*', route => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort());
+    await ctx.addInitScript(seed, rich); const p = await ctx.newPage(); await p.goto(base); await p.waitForSelector('[data-testid=home-hero]');
+    await p.evaluate(() => Kis.openDetail(Kis.store.data.entries.find(e => !e.isGroupShift).id)); await p.waitForSelector('[data-testid=shift-detail]'); await p.waitForTimeout(700);
+    const drag = async (dist) => p.evaluate(async (dist) => { const s = document.querySelector('[data-testid=shift-detail]'); if (!s) return 'gone'; const r = s.getBoundingClientRect(), x = r.left + r.width / 2;
+      const t = y => new Touch({ identifier: 1, target: s, clientX: x, clientY: y });
+      s.dispatchEvent(new TouchEvent('touchstart', { touches: [t(r.top + 20)], changedTouches: [t(r.top + 20)], bubbles: true, cancelable: true }));
+      for (let k = 1; k <= 10; k++) s.dispatchEvent(new TouchEvent('touchmove', { touches: [t(r.top + 20 + k * dist / 10)], changedTouches: [t(r.top + 20 + k * dist / 10)], bubbles: true, cancelable: true }));
+      s.dispatchEvent(new TouchEvent('touchend', { touches: [], changedTouches: [t(r.top + 20 + dist)], bubbles: true, cancelable: true }));
+      await new Promise(z => setTimeout(z, 800)); return document.querySelector('[data-testid=shift-detail]') ? 'open' : 'closed'; }, dist);
+    report.dragShort = await drag(30); report.dragLong = await drag(420); await cb.close(); }
   console.log('@@REPORT ' + JSON.stringify(report));
   server.close();
 })().catch(e => { console.error(e); process.exit(1); });

@@ -28,6 +28,6 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: /tmp/browser-qa/node_modules/playwright
         run: |
-          for t in v2 zero-rate storage-full m30-components group-detail review-targets mobile iphone-webkit m38-wording m46-dupes; do
+          for t in v2 mobile zero-rate storage-full m30-components review-targets iphone-webkit m38-wording m46-dupes job-team r33-group-switch sharing home-screen fold-widths; do
             if node browser-tests/$t.cjs > /tmp/$t.log 2>&1; then echo "PASS $t"; else echo "FAIL $t"; tail -25 /tmp/$t.log; fi
           done
