@@ -142,6 +142,8 @@ function sheet(testid, render, { onClose, anchor, alert } = {}) {
   document.body.append(scrim); sheets.push(close);
   render(el, close);
   if (pop) placePopover(el, anchor);
+  // An entrance animation never leaves a sheet hidden: whatever still runs after a moment is finished.
+  if (ios) setTimeout(() => [scrim, el].forEach(n => n.getAnimations?.().forEach(a => a.playState === 'running' && a.finish())), 650);
   const h = el.querySelector('h2'); if (h) { h.id ||= 'sheet-title-' + sheets.length; el.setAttribute('aria-labelledby', h.id); }
   el.querySelector('button, input, select, textarea')?.focus({ preventScroll: true });
   return close;
