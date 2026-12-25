@@ -19,31 +19,35 @@ const navInfo = page => page.evaluate(() => { const n = document.querySelector('
 (async () => {
   await new Promise(r => server.listen(0, '127.0.0.1', r)); const base = 'http://127.0.0.1:' + server.address().port;
   const report = {};
-  for (const [eng, launcher] of [['wk', webkit], ['cr', chromium]]) { const browser = await launcher.launch();
+  const browser = await webkit.launch();
   for (const scheme of ['light', 'dark']) {
     const ctx = await browser.newContext({ ...devices['iPhone 15'], colorScheme: scheme, locale: 'he-IL', timezoneId: 'America/New_York', serviceWorkers: 'block' });
     await ctx.route('**/*', route => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort());
     await ctx.addInitScript(seed, rich);
-    const page = await ctx.newPage(); const errs = []; page.on('pageerror', e => errs.push(e.message));
-    await page.goto(base); await page.waitForSelector('[data-testid=home-hero]'); await page.waitForTimeout(900);
-    report[`${eng}-home-${scheme}`] = await navInfo(page);
-    await page.screenshot({ path: path.join(OUT, `${eng}-home-${scheme}.png`) });
-    report[`${eng}-filters-${scheme}`] = await page.evaluate(() => { const n = document.querySelector('.nav'); return { row: n.querySelector('.lg-row').style.filter, skin: getComputedStyle(n.querySelector('.lg-skin')).webkitBackdropFilter || getComputedStyle(n.querySelector('.lg-skin')).backdropFilter, skinBF: n.querySelector('.lg-skin').style.backdropFilter }; });
-    if (false) { await page.evaluate(() => { document.querySelector('.lg-row').style.setProperty('filter', 'none', 'important'); }); await page.waitForTimeout(200); await page.screenshot({ path: path.join(OUT, 'wk-home-light-nofilter.png') }); await page.evaluate(() => document.querySelector('.lg-row').style.removeProperty('filter')); }
-    await page.click('[data-testid=tab-history]'); await page.waitForSelector('[data-testid=history-list]'); await page.waitForTimeout(700);
-    await page.evaluate(() => scrollTo(0, 420)); await page.waitForTimeout(500);
-    report[`${eng}-history-${scheme}`] = await navInfo(page);
-    await page.screenshot({ path: path.join(OUT, `${eng}-history-${scheme}.png`) });
-    // Slide from History to Settings with one press, released over Settings.
-    const t = report[`${eng}-history-${scheme}`].tabs, from = t.find(x => x.page === 'history').box, to = t.find(x => x.page === 'settings').box;
-    await page.mouse.move(from[0] + from[2] / 2, from[1] + from[3] / 2); await page.mouse.down();
-    for (let i = 1; i <= 8; i++) await page.mouse.move(from[0] + from[2] / 2 + (to[0] + to[2] / 2 - from[0] - from[2] / 2) * i / 8, from[1] + from[3] / 2);
-    await page.mouse.up(); await page.waitForTimeout(700);
-    report[`${eng}-slide-${scheme}`] = (await navInfo(page)).tabs.find(x => x.on)?.page;
-    report[`${eng}-errors-${scheme}`] = errs;
+    const page = await ctx.newPage(); const errs = []; page.on('pageerror', e => errs.push(e.message)); page.on('console', m => m.type() === 'error' && errs.push('console: ' + m.text()));
+    const over = () => page.evaluate(() => [...document.querySelectorAll('body *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1) && !e.closest('.lg-skin, .lg-tint, [aria-hidden=true], .days, .places, .chips, .scroll-x, .ruler'); }).slice(0, 5).map(e => e.className || e.tagName));
+    await page.goto(base); await page.waitForSelector('[data-testid=home-hero]'); await page.waitForTimeout(700);
+    report[`ios-${scheme}`] = await page.evaluate(() => document.documentElement.className);
+    await page.click('[data-testid=tab-settings]'); await page.waitForTimeout(600);
+    await page.screenshot({ path: path.join(OUT, `settings-top-${scheme}.png`) });
+    const sw = page.locator('.switch').first(); await sw.scrollIntoViewIfNeeded(); await page.evaluate(() => scrollBy(0, 120)); await page.waitForTimeout(400);
+    report[`switch-${scheme}`] = await sw.evaluate(e => { const c = getComputedStyle(e); return [c.width, c.height, c.borderTopWidth, getComputedStyle(e, '::after').width]; });
+    report[`btn-${scheme}`] = await page.evaluate(() => { const b = document.querySelector('.btn'); return b ? getComputedStyle(b).borderTopLeftRadius : null; });
+    await page.screenshot({ path: path.join(OUT, `settings-switches-${scheme}.png`) });
+    report[`over-settings-${scheme}`] = await over();
+    await page.click('[data-testid=tab-history]'); await page.waitForSelector('[data-testid=history-list]'); await page.waitForTimeout(400);
+    await page.click('[data-testid=history-filters]'); await page.waitForSelector('.scrim .sheet'); await page.waitForTimeout(700);
+    await page.screenshot({ path: path.join(OUT, `sheet-${scheme}.png`) });
+    report[`over-sheet-${scheme}`] = await over();
+    await page.click('.scrim', { position: { x: 20, y: 20 } }); await page.waitForTimeout(300);
+    report[`sheet-closed-${scheme}`] = await page.locator('.scrim').count();
+    await page.click('[data-testid=add-shift]'); await page.waitForTimeout(900);
+    await page.screenshot({ path: path.join(OUT, `editor-${scheme}.png`) });
+    report[`over-editor-${scheme}`] = await over();
+    report[`errors-${scheme}`] = errs;
     await ctx.close();
   }
-  await browser.close(); }
+  await browser.close();
   console.log('@@REPORT ' + JSON.stringify(report));
   server.close();
 })().catch(e => { console.error(e); process.exit(1); });
