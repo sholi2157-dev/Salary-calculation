@@ -30,7 +30,8 @@ const navInfo = page => page.evaluate(() => { const n = document.querySelector('
     report[`ios-${scheme}`] = await page.evaluate(() => document.documentElement.className);
     await page.click('[data-testid=tab-settings]'); await page.waitForTimeout(600);
     await page.screenshot({ path: path.join(OUT, `settings-top-${scheme}.png`) });
-    const sw = page.locator('.switch').first(); await sw.scrollIntoViewIfNeeded(); await page.evaluate(() => scrollBy(0, 120)); await page.waitForTimeout(400);
+    await page.evaluate(() => { const g = document.querySelector('.switch')?.closest('.set-group'); const h = g?.querySelector('.set-head'); if (g && !g.classList.contains('on') && h) h.click(); }); await page.waitForTimeout(500);
+    const sw = page.locator('.switch:visible').first(); await sw.scrollIntoViewIfNeeded({ timeout: 5000 }); await page.evaluate(() => scrollBy(0, 120)); await page.waitForTimeout(400);
     report[`switch-${scheme}`] = await sw.evaluate(e => { const c = getComputedStyle(e); return [c.width, c.height, c.borderTopWidth, getComputedStyle(e, '::after').width]; });
     report[`btn-${scheme}`] = await page.evaluate(() => { const b = document.querySelector('.btn'); return b ? getComputedStyle(b).borderTopLeftRadius : null; });
     await page.screenshot({ path: path.join(OUT, `settings-switches-${scheme}.png`) });
