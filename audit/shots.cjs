@@ -85,7 +85,21 @@ const navInfo = page => page.evaluate(() => { const n = document.querySelector('
       for (let k = 1; k <= 10; k++) s.dispatchEvent(new TouchEvent('touchmove', { touches: [t(r.top + 20 + k * dist / 10)], changedTouches: [t(r.top + 20 + k * dist / 10)], bubbles: true, cancelable: true }));
       s.dispatchEvent(new TouchEvent('touchend', { touches: [], changedTouches: [t(r.top + 20 + dist)], bubbles: true, cancelable: true }));
       await new Promise(z => setTimeout(z, 800)); return document.querySelector('[data-testid=shift-detail]') ? 'open' : 'closed'; }, dist);
-    report.dragShort = await drag(30); report.dragLong = await drag(420); await cb.close(); }
+    report.dragShort = await drag(30); report.dragLong = await drag(420);
+    await p.click('[data-testid=tab-history]'); await p.waitForSelector('[data-testid=history-list]'); await p.waitForTimeout(500);
+    report.swipe = await p.evaluate(async () => {
+      const row = [...document.querySelectorAll('#page .week-card > .shift[data-id]')].find(r => { const e = Kis.store.data.entries.find(x => String(x.id) === r.dataset.id); return e && !e.isGroupShift && !e.isPaid; });
+      if (!row) return 'no row'; const id = row.dataset.id, r = row.getBoundingClientRect(), y = r.top + r.height / 2;
+      const t = x => new Touch({ identifier: 2, target: row, clientX: x, clientY: y }), fire = (type, x) => row.dispatchEvent(new TouchEvent(type, { touches: type === 'touchend' ? [] : [t(x)], changedTouches: [t(x)], bubbles: true, cancelable: true }));
+      fire('touchstart', 60); for (let k = 1; k <= 10; k++) fire('touchmove', 60 + k * 20); fire('touchend', 260);
+      await new Promise(z => setTimeout(z, 500));
+      const acts = document.querySelector('.swipe-acts'); if (!acts) return 'no actions';
+      const shown = Math.round(row.getBoundingClientRect().left - r.left);
+      acts.querySelector('[data-sw=paid]').click(); await new Promise(z => setTimeout(z, 300));
+      return { shown, paid: Kis.store.data.entries.find(x => String(x.id) === id).isPaid };
+    });
+    await p.screenshot({ path: path.join(OUT, 'swipe-after.png') });
+    await cb.close(); }
   console.log('@@REPORT ' + JSON.stringify(report));
   server.close();
 })().catch(e => { console.error(e); process.exit(1); });
