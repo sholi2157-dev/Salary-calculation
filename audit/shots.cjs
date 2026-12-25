@@ -43,7 +43,8 @@ const navInfo = page => page.evaluate(() => { const n = document.querySelector('
     report[`scrolled-${scheme}`] = await page.evaluate(() => [document.documentElement.className, document.querySelector('.hb-title')?.textContent]);
     await page.screenshot({ path: path.join(OUT, `history-scrolled-${scheme}.png`) });
     await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(400); await page.click('[data-testid=history-filters]'); await page.waitForSelector('.scrim .sheet'); await page.waitForTimeout(700);
-    report[`pop-${scheme}`] = await page.evaluate(() => { const s = document.querySelector('.scrim .sheet'); const r = s.getBoundingClientRect(); return { cls: s.className, box: [r.left, r.top, r.width, r.height].map(Math.round) }; });
+    await page.waitForTimeout(900);
+    report[`pop-${scheme}`] = await page.evaluate(() => { const s = document.querySelector('.scrim .sheet'); const r = s.getBoundingClientRect(), c = getComputedStyle(s); return { cls: s.className, box: [r.left, r.top, r.width, r.height].map(Math.round), op: c.opacity, tf: c.transform, anim: s.getAnimations().map(a => a.playState + ':' + a.currentTime) }; });
     await page.screenshot({ path: path.join(OUT, `sheet-${scheme}.png`) });
     report[`over-sheet-${scheme}`] = await over();
     await page.click('.scrim', { position: { x: 20, y: 20 } }); await page.waitForTimeout(300);
@@ -66,7 +67,8 @@ const navInfo = page => page.evaluate(() => { const n = document.querySelector('
     await page.click('[data-testid=add-shift]'); await page.waitForTimeout(900);
     await page.screenshot({ path: path.join(OUT, `editor-${scheme}.png`) });
     await page.click('[data-testid=mode-hours]').catch(() => {}); await page.waitForTimeout(300); await page.click('[data-testid=editor-close]'); await page.waitForTimeout(600);
-    report[`alert-${scheme}`] = await page.evaluate(() => document.querySelector('[data-testid=confirm-sheet]')?.className || 'none');
+    await page.waitForTimeout(900);
+    report[`alert-${scheme}`] = await page.evaluate(() => { const s = document.querySelector('[data-testid=confirm-sheet]'); if (!s) return 'none'; const r = s.getBoundingClientRect(), c = getComputedStyle(s); return { cls: s.className, box: [r.left, r.top, r.width, r.height].map(Math.round), op: c.opacity, z: getComputedStyle(s.parentElement).zIndex, top: document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.className, anim: s.getAnimations().map(a => a.playState + ':' + a.currentTime) }; });
     await page.screenshot({ path: path.join(OUT, `alert-${scheme}.png`) });
     report[`over-editor-${scheme}`] = await over();
     report[`errors-${scheme}`] = errs;
