@@ -263,6 +263,8 @@ const seed = {
     await page.click(tid('shift-1700000000000')); assert.ok(await page.isVisible(tid('detail-paid')), 'an early numeric id opens');
     await page.click(tid('detail-paid'));
     assert.equal((await stored(page)).entries.find(e => String(e.id) === '1700000000000').isPaid, true);
+    // The payment is a switch that flips in place (Android's detail); the sheet stays until closed.
+    await page.keyboard.press('Escape'); await page.waitForSelector(tid('shift-detail'), { state: 'detached' });
     // Rate completion never adds ₪ and $ together.
     await page.click(tid('shift-p'), { button: 'right' }); await page.click(tid('shift-1700000000000'));
     await page.click(tid('selection-rate')); await page.fill(tid('bulk-rate-input'), '10');

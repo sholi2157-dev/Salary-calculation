@@ -117,17 +117,29 @@ function actionSheet(title, items, testid = 'action-sheet') {
 
 // ---- sheets ----
 const sheets = [];
+/** Puts a glass menu under (or above) its button, on the button's side of the screen, growing from the button. */
+function placePopover(el, anchor) {
+  const r = anchor.getBoundingClientRect(), vw = root.innerWidth, vh = root.visualViewport?.height || root.innerHeight;
+  const w = Math.min(360, vw - 24), left = r.left + r.width / 2 < vw / 2 ? Math.max(12, r.left) : Math.min(vw - 12, r.right) - w;
+  const below = vh - r.bottom - 20, above = r.top - 20, down = below >= 280 || below >= above;
+  Object.assign(el.style, { left: left + 'px', width: w + 'px', maxHeight: Math.max(200, down ? below : above) + 'px', top: down ? r.bottom + 8 + 'px' : 'auto', bottom: down ? 'auto' : vh - r.top + 8 + 'px' });
+  el.style.setProperty('--pop-origin', `${Math.round(r.left + r.width / 2 - left)}px ${down ? 0 : '100%'}`);
+}
 /** A bottom sheet. render(el) fills it; Escape and the scrim close it. Returns close(). */
-function sheet(testid, render, { onClose } = {}) {
+function sheet(testid, render, { onClose, anchor } = {}) {
   const scrim = document.createElement('div');
   scrim.className = 'scrim';
   scrim.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" data-testid="${testid}"></div>`;
   const el = scrim.firstChild;
+  // iPhone: a sheet opened from a button can float beside it as a glass menu instead of rising from the bottom.
+  const pop = !!anchor?.isConnected && document.documentElement.classList.contains('ios');
+  if (pop) { scrim.classList.add('pop'); el.classList.add('popover'); }
   const opener = document.activeElement;
   const close = () => { if (!scrim.isConnected) return; scrim.remove(); sheets.splice(sheets.indexOf(close), 1); onClose?.(); if (opener?.isConnected) opener.focus({ preventScroll: true }); };
   scrim.addEventListener('click', e => { if (e.target === scrim) close(); });
   document.body.append(scrim); sheets.push(close);
   render(el, close);
+  if (pop) placePopover(el, anchor);
   const h = el.querySelector('h2'); if (h) { h.id ||= 'sheet-title-' + sheets.length; el.setAttribute('aria-labelledby', h.id); }
   el.querySelector('button, input, select, textarea')?.focus({ preventScroll: true });
   return close;
@@ -266,6 +278,7 @@ const ICON = {
   undo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
   alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v6"/><path d="M12 17h.01"/></svg>',
   next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/></svg>',
   edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg>',
 };
 /** ⓘ: the explanation of a title, opened only when asked for. Screens say what things are; how-to lives here. */

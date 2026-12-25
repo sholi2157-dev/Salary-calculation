@@ -730,3 +730,22 @@ button.grip { border: 0; background: none; padding: 0; min-width: 44px; min-heig
 .week-card .shift.selected { background: var(--selected-bg); box-shadow: inset 0 0 0 2px var(--selected-edge); border-top-color: transparent; }
 .week-card .shift .tags .tag { background: none; padding: 0; font-weight: 500; color: var(--muted); }
 .week-card .shift .tags .tag.paid { color: var(--paid); }
+
+/* ---- A shift's detail, laid out like the Android app (owner ask, Dec 25 2026): the place's colour with the amount,
+   the facts in rows, the payment as a switch, and one row of three actions. ---- */
+.dt-head { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 16px; }
+.dt-letter { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: rgb(255 255 255 / .18); font: 1.25rem var(--display); flex: none; }
+.dt-who { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.dt-who b { font-size: 1rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dt-who small { font-size: 0.8125rem; opacity: .85; }
+.dt-amount { font: 1.875rem/1.1 var(--display); white-space: nowrap; }
+.dt-missing { font-weight: 600; font-size: 0.9375rem; }
+.dt-facts { border-radius: 16px; background: var(--bg); padding: 0 14px; }
+.dt-row { display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.dt-row > span { flex: 1; color: var(--muted); font-size: 0.875rem; }
+.dt-row > b { font-weight: 500; text-align: end; overflow-wrap: anywhere; min-width: 0; }
+.dt-row.dt-pay { border-bottom: 0; min-height: 56px; }
+.dt-row > b.paid { color: var(--paid); }
+.dt-link { border: 0; background: none; color: var(--pending); font: inherit; font-weight: 600; min-height: 44px; padding: 0 6px; }
+.detail-actions.dt-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.dt-actions .btn svg { width: 18px; height: 18px; flex: none; }

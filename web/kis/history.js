@@ -111,7 +111,7 @@ function render(el, app, opts = {}) {
   q('[data-f=q]')?.addEventListener('input', e => { if (e.isComposing) return; state.query = e.target.value; const pos = e.target.selectionStart; redraw(); const i = q('[data-f=q]'); i.focus(); i.setSelectionRange(pos, pos); });
   el.querySelectorAll('[data-a=clear]').forEach(b => b.onclick = () => { state.query = ''; redraw(); q('[data-f=q]')?.focus(); });
   q('[data-a=close-search]')?.addEventListener('click', () => { state.searching = false; redraw(); });
-  el.querySelectorAll('[data-a=filters]').forEach(b => b.onclick = () => filtersSheet(app, done, redraw));
+  el.querySelectorAll('[data-a=filters]').forEach(b => b.onclick = () => filtersSheet(app, done, redraw, b));
   q('[data-a=reset]')?.addEventListener('click', () => { state.filter = defaults(); redraw(); });
   q('[data-a=prev]')?.addEventListener('click', () => { state.filter = { ...f, month: f.month - 1 }; redraw(); });
   q('[data-a=next]')?.addEventListener('click', () => { state.filter = { ...f, month: f.month + 1 }; redraw(); });
@@ -203,7 +203,7 @@ async function copyExcel(rows) {
   if (await U().copy(t)) U().toast('הועתק ל-Excel ✓'); else U().showText(t, 'טבלה לאקסל');
 }
 
-function filtersSheet(app, done, after) {
+function filtersSheet(app, done, after, anchor) {
   const { store } = app, { esc } = U();
   let f = { ...state.filter }, planned = state.planned;
   const plannedCount = store.data.entries.filter(U().upcoming).length + root.KisPlans.occurrences(store).length;
@@ -231,7 +231,7 @@ function filtersSheet(app, done, after) {
       el.querySelector('[data-a=apply]').onclick = () => { state.filter = f; state.planned = planned; state.selection.clear(); state.searching = false; close(); after(); };
     };
     draw();
-  });
+  }, { anchor });
 }
 const iso = ms => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 

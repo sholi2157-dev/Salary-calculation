@@ -59,18 +59,36 @@ function render() {
 }
 
 // ---- details of one shift: edit, share, delete, paid; group reports (owner 2026-11-24: no text copy, sharing only) ----
+/** One shift's facts, laid out like the Android app's detail (owner ask, Dec 25 2026): a header in the place's colour with
+ *  the amount, the facts in rows, the payment as a switch, and one row of actions. Amounts are shown exactly as saved. */
+function soloDetailHtml(e, pay) {
+  const { esc, moneyHtml } = U(), p = U().placeOf(e.category, store), job = e.kind === 'job';
+  const row = (k, v, extra = '') => `<div class="dt-row"${extra}><span>${k}</span><b>${v}</b></div>`;
+  const link = (t, a) => `<div class="dt-row"><span>${a === 'rate' && job ? 'סכום' : 'תעריף'}</span><button class="dt-link" data-a="${a}">${t}</button></div>`;
+  const overnight = e.isTimeRange && e.startTime && e.endTime && e.endTime <= e.startTime;
+  const breakMin = e.isTimeRange && e.startTime && e.endTime ? Math.max(0, Math.round(root.KisRules.span(e.startTime, e.endTime).minutes - e.hours * 60)) : 0;
+  const due = root.KisPay.employerDue(e);
+  const facts = job
+    ? row('סוג', 'עבודה קבלנית') + row('מה עשית', esc(e.notes || '—')) + row('זמן', e.hours > 0 ? `${U().duration(e.hours)} שעות` : 'לא צוין') + (pay == null ? link('להשלמה ←', 'rate') : '')
+    : row('שעות', esc(U().timeLabel(e)) + (overnight ? ' · למחרת' : '') + (e.isTimeRange ? ` · ${U().duration(e.hours)} ש׳` : ''), ' data-testid="detail-hours"')
+      + (pay ? row('תעריף', `${esc(U().money(e.hourlyRate, e.currency))} לשעה`) : link('להשלמה ←', 'rate'))
+      + (e.bonus > 0 ? row('בונוס', esc(U().money(e.bonus, e.currency))) : '') + (breakMin > 0 ? row('הפסקה', `${breakMin} דק׳`) : '')
+      + (e.notes ? row('הערה', esc(e.notes)) : '');
+  const pass = e.passThrough > 0 ? row('החזר הוצאות', `${esc(U().money(e.passThrough, e.currency))} · לא שלך`, ' data-testid="detail-pass-through"') + (due != null ? row('לקבל מהמעסיק', esc(U().money(due, e.currency))) : '') : '';
+  return `<div class="dt-head" style="background:linear-gradient(90deg,${p.from},${p.to});color:${p.on}">
+      <span class="dt-letter">${esc((e.category || '?').trim().charAt(0))}</span>
+      <div class="dt-who"><b>${esc(e.category)}</b><small>${esc(U().dayLabelLong(e.date))}${e.autoConfirmed ? ' · נרשמה לבד בסוף הזמן המתוכנן' : ''}</small></div>
+      ${pay != null ? `<b class="dt-amount" data-testid="detail-amount">${moneyHtml(pay, e.currency)}</b>` : `<span class="dt-missing" data-testid="detail-amount">${job ? 'סכום חסר' : 'תעריף חסר'}</span>`}</div>
+    <div class="dt-facts">${facts}${pass}
+      <div class="dt-row dt-pay"><span>תשלום</span><b data-f="paid-state" class="${e.isPaid ? 'paid' : ''}">${e.isPaid ? 'שולם' : 'עוד לא שולם'}</b>
+        <button class="switch" role="switch" aria-checked="${e.isPaid}" aria-label="סימון תשלום" data-a="paid" data-testid="detail-paid"></button></div></div>
+    <div class="detail-actions dt-actions"><button class="btn ghost small" data-a="edit" data-testid="detail-edit">${U().ICON.edit}עריכה</button><button class="btn ghost small" data-a="share">${U().ICON.share}שיתוף</button><button class="btn ghost small danger-text" data-a="del">${U().ICON.trash}מחיקה</button></div>`;
+}
 function detail(e) {
   const { esc, moneyHtml } = U(), pay = root.KisPay.pay(e), group = e.isGroupShift ? root.KisPay.workers(e) : [];
   U().sheet('shift-detail', (el, close) => {
     const sum = e.isGroupShift ? root.KisPay.group(e) : null;
-    if (e.isGroupShift) el.innerHTML = groupDetailHtml(e, sum, group); else el.innerHTML = `<div class="row" style="align-items:center">${U().avatar(e.category, store, U().upcoming(e))}<div class="grow"><b class="label">${esc(e.category)}</b><div class="caption">${esc(U().dayLabelLong(e.date))} · ${esc(U().timeLabel(e))}</div></div></div>
-      <div style="display:flex;align-items:baseline;gap:10px">${pay != null ? `<b class="hero" style="font-size:2.75rem" data-testid="detail-amount">${moneyHtml(pay, e.currency)}</b>` : `<span class="tag warn">${e.kind === 'job' ? 'סכום חסר' : 'תעריף חסר'}</span>`}
-        <span class="caption">${e.kind === 'job' ? 'קבלנות' : `${U().duration(e.hours)} שעות${e.payKnown ? ' · ' + esc(U().money(e.hourlyRate, e.currency)) + ' לשעה' : ''}`}${e.bonus > 0 ? ' · בונוס ' + esc(U().money(e.bonus, e.currency)) : ''}</span></div>
-      ${e.notes ? `<p style="margin:0">${esc(e.notes)}</p>` : ''}
-      ${e.passThrough > 0 ? `<p class="caption" style="margin:0" data-testid="detail-pass-through">החזר הוצאות ${esc(U().money(e.passThrough, e.currency))} · לא שלך${!e.isGroupShift && root.KisPay.employerDue(e) != null ? ` · <b>לקבל מהמעסיק ${esc(U().money(root.KisPay.employerDue(e), e.currency))}</b>` : ''}</p>` : ''}
-      ${!pay && e.kind !== 'job' ? '<button class="btn ghost small" data-a="rate">השלמת תעריף</button>' : ''}
-      <div class="detail-actions"><button class="btn ghost small" data-a="edit" data-testid="detail-edit">עריכה</button><button class="btn ghost small" data-a="share">${e.isGroupShift ? 'החלק שלי' : 'שיתוף'}</button><button class="btn ghost small danger-text" data-a="del">מחיקה</button></div>
-      <button class="btn small ${e.isPaid ? 'ghost' : 'primary'}" data-a="paid" data-testid="detail-paid">${e.isPaid ? 'שולם ✓ · לחיצה לביטול' : 'סימון כשולם'}</button>
+    if (e.isGroupShift) el.innerHTML = groupDetailHtml(e, sum, group); else el.innerHTML = soloDetailHtml(e, pay) + `
       ${group.length ? `<div class="divider"></div><b class="label">${e.kind === 'job' ? 'הצוות' : 'הקבוצה'}</b>${sum ? `<div class="team-sum" data-testid="group-summary">
           <div class="row"><span class="grow">${e.kind === 'job' ? 'שלי' : 'ההכנסה שלי (כולל עמלה)'}</span><b>${moneyHtml(sum.myNet, e.currency)}</b></div>
           ${e.kind === 'job' ? `<div class="row"><span class="grow">לצוות</span><b data-testid="group-team-pay">${moneyHtml(Math.round((sum.employerTotal - sum.myNet - (e.passThrough || 0)) * 100) / 100, e.currency)}</b></div>` : ''}
@@ -96,7 +114,14 @@ function detail(e) {
         { label: `שיתוף ל${w.name}`, onClick: () => U().shareOrCopy(root.KisShare.worker(e, w, false, U().upcoming(e)), 'שיתוף לעובד'), testid: 'worker-share' },
         { label: w.isPaid ? 'סימון כלא שולם' : 'סימון כשולם', onClick: () => markWorkerPaid(i), testid: 'worker-paid' }], 'worker-sheet'); });
     q('[data-a=del]').onclick = () => { const gone = store.deleteEntries([e.id]); close(); U().toast('המשמרת נמחקה', 'ביטול', () => store.restoreEntries(gone)); };
-    q('[data-a=paid]').onclick = () => { store.setPaid([e.id], !e.isPaid); close(); };
+    q('[data-a=paid]').onclick = ev => {
+      const sw = ev.currentTarget, now = !e.isPaid; store.setPaid([e.id], now);
+      if (sw.getAttribute('role') !== 'switch') return close();
+      // Android's detail: the switch flips in place and the sheet stays (a failed save leaves it as it was).
+      const f = store.data.entries.find(x => x.id === e.id); if (!f || f.isPaid !== now) return;
+      e = f; sw.setAttribute('aria-checked', String(now)); U().haptic('tick');
+      const st = q('[data-f=paid-state]'); st.textContent = now ? 'שולם' : 'עוד לא שולם'; st.classList.toggle('paid', now);
+    };
     q('[data-a=rate]')?.addEventListener('click', () => {
       close();
       // A known zero is a real saved amount. Bulk completion deliberately skips known pay; edit this shift explicitly.
