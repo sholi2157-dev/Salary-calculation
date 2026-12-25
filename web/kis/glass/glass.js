@@ -43,7 +43,7 @@ export function glassBar(nav, { backdrop, onSelect } = {}) {
   row.before(lens); row.classList.add('lg-live');
   const items = () => [...row.children], current = () => row.querySelector('[aria-current]') ?? row.children[0];
   const bend = createGlass(row, { hidden: true, refraction: 0, bezel: .8, curvature: 3, chroma: 0, specular: 0 });
-  const at = { x: 0, w: 0, p: 0, v: 0 }; let slide = null, slid = 0;
+  const at = { x: 0, w: 0, p: 0, v: 0 }; let slide = null, slid = -1e9; // no slide yet: a tap in the first moments after load is still a tap
   function draw() { // the drop bends the button's own words while it moves or is pressed
     const pull = Math.min(16, Math.abs(at.v) * .014), W = row.offsetWidth, H = row.offsetHeight; if (!W) return;
     const w = Math.round((at.w + 10 * at.p + pull) / 4) * 4, x = clamp(at.x + at.w / 2 - w / 2, 0, Math.max(0, W - w));
