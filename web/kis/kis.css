@@ -188,10 +188,10 @@ button { cursor: pointer; }
 /* The tabs sit in one row (.lg-row) so the liquid glass drop (web/kis/glass) can slide along them.
    On a computer the row disappears into the side bar; the kit's own row layout never applies here. */
 .nav .lg-row { position: relative; inset: auto; display: flex; gap: 4px; align-items: center; border-radius: 99px; }
-.nav .lg-row > button { flex: none; display: inline-block; margin: 0; }
+.nav .lg-row > button { flex: none; display: inline-flex; flex-direction: row; align-items: center; justify-content: center; gap: 0; margin: 0; }
 .nav[data-glass="on"] { background: transparent; border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .nav[data-glass="on"] .lg-row > button[aria-current="page"] { background: transparent; }
-@media (min-width: 1024px) { .nav .lg-row { display: contents; } .nav .lg-row > button { display: block; } }
+@media (min-width: 1024px) { .nav .lg-row { display: contents; } .nav .lg-row > button { display: flex; justify-content: flex-start; } }
 
 /* Messages */
 .toast { position: fixed; inset-inline: 16px; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 76px); z-index: 90; display: flex; justify-content: center; pointer-events: none; background: transparent; border: 0; padding: 0; box-shadow: none; }
