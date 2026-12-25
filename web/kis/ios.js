@@ -40,7 +40,7 @@ if (ios) {
     bar.innerHTML = '<span class="hb-title"></span>'; const label = bar.firstChild; let io = null, seen = null;
     const watch = () => {
       const h = page.querySelector('h1'); if (h === seen) return; seen = h; io?.disconnect();
-      label.textContent = h?.textContent.trim() || ''; document.documentElement.classList.remove('ios-scrolled'); if (!h) return;
+      label.textContent = h?.textContent.trim() || ''; if (!h) { document.documentElement.classList.remove('ios-scrolled'); return; }
       io = new IntersectionObserver(([en]) => document.documentElement.classList.toggle('ios-scrolled', !en.isIntersecting && en.boundingClientRect.top < 60), { rootMargin: '-56px 0px 0px 0px' });
       io.observe(h);
     };
