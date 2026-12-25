@@ -16,10 +16,18 @@ jobs:
           node-version: '22'
       - run: npm run build
       - run: npm install --prefix /tmp/browser-qa --no-audit --no-fund playwright@1.62.1
-      - run: /tmp/browser-qa/node_modules/.bin/playwright install --with-deps webkit
+      - run: /tmp/browser-qa/node_modules/.bin/playwright install --with-deps chromium webkit
       - name: Review screens
         env:
           PLAYWRIGHT_MODULE: /tmp/browser-qa/node_modules/playwright
         run: |
           git fetch -q origin work/iphone-audit && git show FETCH_HEAD:audit/shots.cjs > audit-shots.cjs && node audit-shots.cjs
           for f in shots/*.png; do echo "@@SHOT $(basename $f) $(base64 -w0 $f)"; done
+      - name: Detail and sheet regressions
+        if: always()
+        env:
+          PLAYWRIGHT_MODULE: /tmp/browser-qa/node_modules/playwright
+        run: |
+          for t in v2 zero-rate storage-full m30-components group-detail review-targets mobile iphone-webkit m38-wording m46-dupes; do
+            if node browser-tests/$t.cjs > /tmp/$t.log 2>&1; then echo "PASS $t"; else echo "FAIL $t"; tail -25 /tmp/$t.log; fi
+          done

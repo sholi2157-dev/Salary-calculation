@@ -39,11 +39,27 @@ const navInfo = page => page.evaluate(() => { const n = document.querySelector('
     await page.screenshot({ path: path.join(OUT, `settings-switches-${scheme}.png`) });
     report[`over-settings-${scheme}`] = await over();
     await page.click('[data-testid=tab-history]'); await page.waitForSelector('[data-testid=history-list]'); await page.waitForTimeout(400);
-    await page.click('[data-testid=history-filters]'); await page.waitForSelector('.scrim .sheet'); await page.waitForTimeout(700);
+    await page.evaluate(() => scrollTo(0, 0)); await page.click('[data-testid=history-filters]'); await page.waitForSelector('.scrim .sheet'); await page.waitForTimeout(700);
+    report[`pop-${scheme}`] = await page.evaluate(() => { const s = document.querySelector('.scrim .sheet'); const r = s.getBoundingClientRect(); return { cls: s.className, box: [r.left, r.top, r.width, r.height].map(Math.round) }; });
     await page.screenshot({ path: path.join(OUT, `sheet-${scheme}.png`) });
     report[`over-sheet-${scheme}`] = await over();
     await page.click('.scrim', { position: { x: 20, y: 20 } }); await page.waitForTimeout(300);
     report[`sheet-closed-${scheme}`] = await page.locator('.scrim').count();
+    await page.evaluate(() => Kis.openDetail(Kis.store.data.entries.find(e => !e.isGroupShift && e.isTimeRange).id)); await page.waitForSelector('[data-testid=shift-detail]'); await page.waitForTimeout(700);
+    await page.screenshot({ path: path.join(OUT, `detail-${scheme}.png`) });
+    report[`over-detail-${scheme}`] = await over();
+    // A drag down on the sheet's top closes it (synthetic touches; the real finger is checked on the phone).
+    report[`drag-${scheme}`] = await page.evaluate(async () => {
+      const s = document.querySelector('[data-testid=shift-detail]'), r = s.getBoundingClientRect(), x = r.left + r.width / 2;
+      const t = y => new Touch({ identifier: 1, target: s, clientX: x, clientY: y });
+      try {
+        s.dispatchEvent(new TouchEvent('touchstart', { touches: [t(r.top + 20)], bubbles: true, cancelable: true }));
+        for (let k = 1; k <= 10; k++) s.dispatchEvent(new TouchEvent('touchmove', { touches: [t(r.top + 20 + k * 40)], bubbles: true, cancelable: true }));
+        s.dispatchEvent(new TouchEvent('touchend', { touches: [], changedTouches: [t(r.top + 420)], bubbles: true, cancelable: true }));
+      } catch (err) { return 'no touch: ' + err.message; }
+      await new Promise(z => setTimeout(z, 700)); return document.querySelector('[data-testid=shift-detail]') ? 'still open' : 'closed';
+    });
+    await page.keyboard.press('Escape'); await page.waitForTimeout(300);
     await page.click('[data-testid=add-shift]'); await page.waitForTimeout(900);
     await page.screenshot({ path: path.join(OUT, `editor-${scheme}.png`) });
     report[`over-editor-${scheme}`] = await over();
