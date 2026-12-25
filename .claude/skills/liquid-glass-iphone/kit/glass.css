@@ -1,0 +1,47 @@
+/* Liquid glass kit. Change the look only through these variables.
+   Dark: .42 is the tint chosen on the iPhone, for a dark page. Where bright things pass under the bar, use .6. */
+:root {
+  --lg-tint: rgb(255 255 255 / .5);        /* over the glass, under the text: this is what keeps text readable */
+  --lg-top: rgb(255 255 255 / .7);         /* light on the upper edge */
+  --lg-rim: rgb(255 255 255 / .25);
+  --lg-shadow: 0 6px 24px rgb(0 0 0 / .18);
+  --lg-lens: rgb(255 255 255 / .35);       /* the drop under the chosen button */
+  --lg-lens-top: rgb(255 255 255 / .8);
+  --lg-solid: #fff;                        /* when glass is not possible or not wanted */
+  --lg-ink: #111; --lg-active: #00308a;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme=light]) { --lg-tint: rgb(20 20 22 / .42); --lg-top: rgb(255 255 255 / .3); --lg-rim: rgb(255 255 255 / .12); --lg-lens: rgb(255 255 255 / .14); --lg-lens-top: rgb(255 255 255 / .4); --lg-solid: #1c1c1e; --lg-ink: #fff; --lg-active: #b5d9ff; }
+}
+:root[data-theme=dark] { --lg-tint: rgb(20 20 22 / .42); --lg-top: rgb(255 255 255 / .3); --lg-rim: rgb(255 255 255 / .12); --lg-lens: rgb(255 255 255 / .14); --lg-lens-top: rgb(255 255 255 / .4); --lg-solid: #1c1c1e; --lg-ink: #fff; --lg-active: #b5d9ff; }
+
+/* Any floating control: <div data-glass>. It needs its own position and border-radius. */
+[data-glass] { isolation: isolate; box-shadow: var(--lg-shadow); color: var(--lg-ink); }
+[data-glass]:not(.lg-bar) { position: relative; }
+.lg-skin, .lg-tint { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
+.lg-skin { z-index: -3; }
+.lg-tint { z-index: -2; background: var(--lg-tint); box-shadow: inset 0 1px 0 var(--lg-top), inset 0 0 0 1px var(--lg-rim); }
+[data-glass]:not([data-glass=on]) { background: var(--lg-solid); } /* before the script, and without it */
+
+/* The bottom bar */
+.lg-bar { position: fixed; z-index: 10; inset-inline: 16px; bottom: calc(env(safe-area-inset-bottom) + 10px); height: 64px; max-width: 420px; margin-inline: auto; border-radius: 32px; }
+.lg-row { position: absolute; inset: 4px; display: flex; border-radius: 28px; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.lg-row > * { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 0; margin: 0; padding: 0 4px; background: none; border-radius: 28px; font: inherit; font-size: 15px; font-weight: 600; color: inherit; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-user-drag: none; }
+.lg-row > .lg-on, .lg-row:not(.lg-live) > [aria-current] { color: var(--lg-active); }
+.lg-row > :focus-visible { outline: 2px solid var(--lg-active); outline-offset: -4px; }
+.lg-lens { position: absolute; z-index: -1; left: 0; top: 0; border-radius: 28px; background: var(--lg-lens); box-shadow: inset 0 1px 1px var(--lg-lens-top), 0 1px 6px rgb(0 0 0 / .15); pointer-events: none; }
+
+/* The sheet from the bottom: solid on purpose, so long text stays readable */
+.lg-scrim { position: fixed; inset: 0; z-index: 20; background: #000; opacity: 0; touch-action: none; }
+.lg-sheet { position: fixed; inset: auto 0 0; z-index: 21; max-width: 560px; max-height: 88dvh; margin-inline: auto; padding: 0 16px calc(env(safe-area-inset-bottom) + 16px); background: var(--lg-solid); color: var(--lg-ink); border-radius: 20px 20px 0 0; touch-action: none; will-change: transform; outline: none; }
+.lg-sheet::after { content: ""; position: absolute; inset: 100% 0 auto; height: 60vh; background: inherit; }
+.lg-sheet::before { content: ""; position: absolute; inset: -26px 0 auto; height: 62px; } /* a finger that lands just above the bar still holds the sheet */
+.lg-grab { position: relative; top: 8px; width: 36px; height: 5px; margin: 0 auto 20px; border-radius: 9px; background: color-mix(in srgb, currentColor 25%, transparent); }
+.lg-sheet [data-scroll] { position: relative; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
+.lg-sheet[hidden], .lg-scrim[hidden] { display: none; }
+html.lg-locked, html.lg-locked body { overflow: hidden; }
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .lg-tint { background: var(--lg-solid); } }
+@media (prefers-reduced-motion: reduce) { .lg-sheet:not([hidden]) { animation: lg-fade .2s; } }
+@keyframes lg-fade { from { opacity: 0; } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .lg-tint { background: var(--lg-solid); } }

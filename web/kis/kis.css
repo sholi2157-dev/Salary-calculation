@@ -185,6 +185,13 @@ button { cursor: pointer; }
 .nav button { min-height: 48px; border: 0; border-radius: 99px; background: transparent; color: var(--nav-ink); padding: 0 16px; font-weight: 600; font-size: 0.875rem; }
 .nav button[aria-current="page"] { background: var(--nav-on); color: var(--nav-on-ink); }
 .nav .add { width: 48px; padding: 0; background: var(--accent); color: var(--accent-ink); font-size: 1.75rem; line-height: 1; }
+/* The tabs sit in one row (.lg-row) so the liquid glass drop (web/kis/glass) can slide along them.
+   On a computer the row disappears into the side bar; the kit's own row layout never applies here. */
+.nav .lg-row { position: relative; inset: auto; display: flex; gap: 4px; align-items: center; border-radius: 99px; }
+.nav .lg-row > button { flex: none; display: inline-block; margin: 0; }
+.nav[data-glass="on"] { background: transparent; border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.nav[data-glass="on"] .lg-row > button[aria-current="page"] { background: transparent; }
+@media (min-width: 1024px) { .nav .lg-row { display: contents; } .nav .lg-row > button { display: block; } }
 
 /* Messages */
 .toast { position: fixed; inset-inline: 16px; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 76px); z-index: 90; display: flex; justify-content: center; pointer-events: none; background: transparent; border: 0; padding: 0; box-shadow: none; }

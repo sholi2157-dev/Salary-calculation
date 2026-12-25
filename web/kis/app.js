@@ -52,7 +52,8 @@ function render() {
       main.querySelector('[data-a=whats-new-ok]')?.addEventListener('click', () => { root.KisWhatsNew.seen(store); app.whatsNew = null; render(); });
     }
   }
-  document.querySelectorAll('.nav [data-page]').forEach(b => b.setAttribute('aria-current', b.dataset.page === app.page ? 'page' : 'false'));
+  // Only the open page carries aria-current (the glass navigation's drop follows it).
+  document.querySelectorAll('.nav [data-page]').forEach(b => b.dataset.page === app.page ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   U().focusRestore(main, mark);
   document.querySelector('.nav-wrap').hidden = app.page === 'history' && root.KisHistory.state.selection.size > 0;
 }
