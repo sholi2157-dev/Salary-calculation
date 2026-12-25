@@ -121,9 +121,12 @@ function render(el, app, opts = {}) {
   el.querySelectorAll('.shift[data-id]').forEach(b => {
     let timer = null, long = false;
     // Touch/primary press only; a right click selects through contextmenu, and a redrawn (detached) card never fires.
-    const start = e => { long = false; if (e.button !== 0) return; timer = setTimeout(() => { if (!b.isConnected) return; long = true; if (!state.planned) { state.selection.add(b.dataset.id); U().haptic('tick'); redraw(); } }, 480); };
+    let x0 = 0, y0 = 0;
+    const start = e => { long = false; if (e.button !== 0) return; x0 = e.clientX; y0 = e.clientY; timer = setTimeout(() => { if (!b.isConnected) return; long = true; if (!state.planned) { state.selection.add(b.dataset.id); U().haptic('tick'); redraw(); } }, 480); };
     const stop = () => clearTimeout(timer);
     b.addEventListener('pointerdown', start); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+    // A finger that moves (a swipe on iPhone, a drag) is not a long press.
+    b.addEventListener('pointermove', e => { if (Math.abs(e.clientX - x0) + Math.abs(e.clientY - y0) > 10) stop(); });
     b.addEventListener('contextmenu', e => { e.preventDefault(); stop(); if (!state.planned) { state.selection.add(b.dataset.id); redraw(); } });
     b.onclick = () => { if (long) return; if (state.selection.size) { state.selection.has(b.dataset.id) ? state.selection.delete(b.dataset.id) : state.selection.add(b.dataset.id); redraw(); } else app.openDetail(b.dataset.id); };
   });

@@ -114,6 +114,13 @@ html.ios .sheet.ios-alert :is(.btn) { -webkit-backdrop-filter: none; backdrop-fi
 html.ios .sheet.popover .action-item { background: transparent; border-radius: 0; border: 0; border-bottom: 1px solid var(--g-rim); }
 html.ios .sheet.popover .action-item:last-child { border-bottom: 0; }
 
+/* Swipe actions on a History row (web/kis/ios.js): the two buttons wait under the row on its trailing side. */
+html.ios .swipe-acts { position: absolute; inset-inline-start: auto; left: 0; display: flex; width: 168px; z-index: 0; }
+html.ios .swipe-acts button { flex: 1; border: 0; font: inherit; font-weight: 600; font-size: 0.9375rem; color: #fff; }
+html.ios .swipe-acts [data-sw="paid"] { background: var(--paid); color: var(--on-paid); }
+html.ios .swipe-acts [data-sw="paid"].unpaid { background: var(--muted); color: var(--surface); }
+html.ios .swipe-acts [data-sw="del"] { background: var(--danger); color: var(--on-danger); }
+
 /* The top edge, like an iOS navigation bar: under the clock of the Home Screen app it softens what scrolls beneath, and
    once the page's title scrolls away a small centred title stays there in frosted glass (web/kis/ios.js). */
 html.ios .header-bar { display: flex; align-items: flex-end; justify-content: center; overflow: hidden; position: fixed; inset: 0 0 auto; z-index: 19;
