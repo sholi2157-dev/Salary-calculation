@@ -32,7 +32,6 @@ html.ios .switch[aria-checked="true"]:active::after { inset-inline-start: 16px; 
 
 /* Segmented controls: the raised thumb of iOS, with a short slide of colour. */
 html.ios :is(.seg, .modes) button { transition: background-color .2s ease, color .2s ease, box-shadow .2s ease; }
-html.ios .modes button[aria-pressed="true"] { box-shadow: 0 3px 8px rgb(0 0 0 / .12), 0 3px 1px rgb(0 0 0 / .04); }
 
 /* Sheets: rise from the bottom with the iOS curve, a wider grabber, and a drag down closes them (web/kis/ios.js). */
 html.ios .scrim { animation: ios-fade .3s ease backwards; }
@@ -43,6 +42,37 @@ html.ios .sheet.ios-drag { transition: none; }
 html.ios .sheet.ios-back { transition: transform .45s cubic-bezier(.32, .72, 0, 1); }
 @keyframes ios-fade { from { background-color: transparent; } }
 @keyframes ios-rise { from { transform: translateY(100%); } }
+
+/* Navigation (owner ask, Dec 25): the three tabs share one width, the widest word's, and the drop is clear glass.
+   On a dark page the chosen word turns to the text colour, because the drop no longer gives it a light backing. */
+html.ios .nav .lg-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+html.ios .nav .lg-row > button { white-space: nowrap; }
+html.ios { --lg-lens: rgb(255 255 255 / .4); --lg-lens-top: rgb(255 255 255 / .9); }
+@media (prefers-color-scheme: dark) { html.ios:not([data-theme="light"]) { --lg-lens: rgb(255 255 255 / .16); --lg-lens-top: rgb(255 255 255 / .45); --lg-active: var(--ink); } }
+html.ios[data-theme="dark"] { --lg-lens: rgb(255 255 255 / .16); --lg-lens-top: rgb(255 255 255 / .45); --lg-active: var(--ink); }
+
+/* Glass buttons (owner ask, Dec 25): every white or neutral button turns to glass. Buttons whose colour means
+   something (the purple +, a chosen place, a warning, the accent segment, danger) keep their colour. A chosen
+   neutral button keeps its ring, so what is chosen stays clear. */
+html.ios { --g-fill: rgb(255 255 255 / .42); --g-strong: rgb(255 255 255 / .66); --g-top: rgb(255 255 255 / .85); --g-rim: rgb(255 255 255 / .55); --g-shade: 0 2px 10px rgb(20 25 37 / .10); --g-blur: blur(16px) saturate(1.8); }
+@media (prefers-color-scheme: dark) { html.ios:not([data-theme="light"]) { --g-fill: rgb(255 255 255 / .09); --g-strong: rgb(255 255 255 / .17); --g-top: rgb(255 255 255 / .3); --g-rim: rgb(255 255 255 / .14); --g-shade: 0 2px 12px rgb(0 0 0 / .35); } }
+html.ios[data-theme="dark"] { --g-fill: rgb(255 255 255 / .09); --g-strong: rgb(255 255 255 / .17); --g-top: rgb(255 255 255 / .3); --g-rim: rgb(255 255 255 / .14); --g-shade: 0 2px 12px rgb(0 0 0 / .35); }
+html.ios .btn.primary:not([disabled]):not([aria-disabled="true"]),
+html.ios .btn.ghost:not([disabled]):not([aria-disabled="true"]),
+html.ios .btn.outline:not([disabled]):not([aria-disabled="true"]),
+html.ios .pill, html.ios .chip:not(.warn), html.ios .round-btn, html.ios .history-tool,
+html.ios .nudges button, html.ios .clock-card .nudges, html.ios .days button, html.ios .ruler .handle,
+html.ios .places button:not([aria-pressed="true"]), html.ios .selection-bar .acts button {
+  background: var(--g-fill); -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur); border-color: transparent;
+  box-shadow: inset 0 1px 0 var(--g-top), inset 0 0 0 1px var(--g-rim), var(--g-shade); color: var(--ink); }
+html.ios .btn.primary:not([disabled]):not([aria-disabled="true"]) { background: var(--g-strong); font-weight: 700; }
+html.ios .clock-card .nudges button { background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.ios .clock-card .nudges button + button { border-inline-start: 1px solid var(--g-rim); }
+html.ios .chip[aria-pressed="true"], html.ios .chip.on, html.ios .icon-chip[aria-pressed="true"],
+html.ios .days button[aria-pressed="true"], html.ios .ruler .handle.on, html.ios .modes button[aria-pressed="true"] {
+  background: var(--g-strong); -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur); border-color: transparent; color: var(--ink);
+  box-shadow: inset 0 1px 0 var(--g-top), inset 0 0 0 2px var(--ink), var(--g-shade); }
+html.ios .days button[aria-pressed="true"] small { color: var(--ink); }
 
 /* Home Screen app: content that scrolls under the clock and battery is softened, like the top edge of an iOS app. */
 html.ios .header-bar { display: block; position: fixed; inset: 0 0 auto; z-index: 19; height: env(safe-area-inset-top); pointer-events: none;
