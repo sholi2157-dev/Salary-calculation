@@ -9,17 +9,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: claude/home-a-history
+          ref: claude/liquid-glass
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm run build
       - run: npm install --prefix /tmp/browser-qa --no-audit --no-fund playwright@1.62.1
-      - run: /tmp/browser-qa/node_modules/.bin/playwright install --with-deps webkit
+      - run: /tmp/browser-qa/node_modules/.bin/playwright install --with-deps chromium webkit
       - name: Review screens
         env:
           PLAYWRIGHT_MODULE: /tmp/browser-qa/node_modules/playwright
         run: |
-          git fetch -q origin work/iphone-audit && git show FETCH_HEAD:audit/shots.cjs > audit-shots.cjs && node audit-shots.cjs
+          git fetch -q origin work/iphone-audit && git show FETCH_HEAD:audit/shots.cjs > audit-shots.cjs && node audit-shots.cjs && node browser-tests/fold-widths.cjs && node browser-tests/iphone-webkit.cjs && echo REGRESSION-OK
           for f in shots/*.png; do echo "@@SHOT $(basename $f) $(base64 -w0 $f)"; done
