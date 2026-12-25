@@ -31,7 +31,7 @@ function dragToClose(sheet) {
 }
 
 if (ios) {
-  new MutationObserver(list => { for (const m of list) for (const n of m.addedNodes) if (n.classList?.contains('scrim')) { const s = n.querySelector(':scope > .sheet'); if (s && !s.classList.contains('popover')) dragToClose(s); } })
+  new MutationObserver(list => { for (const m of list) for (const n of m.addedNodes) if (n.classList?.contains('scrim')) { const s = n.querySelector(':scope > .sheet'); if (s && !s.classList.contains('popover') && !s.classList.contains('ios-alert')) dragToClose(s); } })
     .observe(document.body, { childList: true });
   document.addEventListener('click', e => { if (e.isTrusted && e.target.closest?.('.switch')) window.KisUi?.haptic?.('tick'); }, true);
 }

@@ -108,11 +108,11 @@ function toast(text, action, onAction, kind) {
 }
 
 /** A short list of actions for one thing (a worker, the reports of a shift), in a sheet: focus, Escape and the scrim as usual. */
-function actionSheet(title, items, testid = 'action-sheet') {
+function actionSheet(title, items, testid = 'action-sheet', anchor = null) {
   sheet(testid, (el, close) => {
     el.innerHTML = `<h2>${esc(title)}</h2><div class="action-list">${items.map((it, i) => `<button class="action-item${it.danger ? ' danger' : ''}" data-i="${i}" data-testid="${esc(it.testid || '')}">${esc(it.label)}</button>`).join('')}</div>`;
     el.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { close(); items[+b.dataset.i].onClick(); });
-  });
+  }, { anchor });
 }
 
 // ---- sheets ----
@@ -126,14 +126,16 @@ function placePopover(el, anchor) {
   el.style.setProperty('--pop-origin', `${Math.round(r.left + r.width / 2 - left)}px ${down ? 0 : '100%'}`);
 }
 /** A bottom sheet. render(el) fills it; Escape and the scrim close it. Returns close(). */
-function sheet(testid, render, { onClose, anchor } = {}) {
+function sheet(testid, render, { onClose, anchor, alert } = {}) {
   const scrim = document.createElement('div');
   scrim.className = 'scrim';
   scrim.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" data-testid="${testid}"></div>`;
   const el = scrim.firstChild;
   // iPhone: a sheet opened from a button can float beside it as a glass menu instead of rising from the bottom.
-  const pop = !!anchor?.isConnected && document.documentElement.classList.contains('ios');
+  const ios = !!document.documentElement?.classList?.contains('ios'), pop = ios && !!anchor?.isConnected;
   if (pop) { scrim.classList.add('pop'); el.classList.add('popover'); }
+  // iPhone: a yes-or-no question is a small centred alert, as on iOS, not a sheet from the bottom.
+  else if (alert && ios) { scrim.classList.add('alert'); el.classList.add('ios-alert'); }
   const opener = document.activeElement;
   const close = () => { if (!scrim.isConnected) return; scrim.remove(); sheets.splice(sheets.indexOf(close), 1); onClose?.(); if (opener?.isConnected) opener.focus({ preventScroll: true }); };
   scrim.addEventListener('click', e => { if (e.target === scrim) close(); });
@@ -207,7 +209,7 @@ function confirmSheet(title, text, okLabel, onOk, danger = true) {
     el.innerHTML = `<h2>${esc(title)}</h2><p class="caption">${esc(text)}</p><div class="row"><button class="btn ghost grow" data-a="no">ביטול</button><button class="btn ${danger ? 'danger' : 'primary'} grow" data-a="ok" data-testid="confirm-ok">${esc(okLabel)}</button></div>`;
     el.querySelector('[data-a=no]').onclick = close;
     el.querySelector('[data-a=ok]').onclick = () => { close(); onOk(); };
-  });
+  }, { alert: true });
 }
 
 // ---- sharing (docs/v2-sharing.md): share sheet, else clipboard, else selectable text ----
