@@ -231,7 +231,24 @@ function showText(text, title = 'טקסט לשיתוף') {
     el.querySelector('button').onclick = close; el.querySelector('textarea').select();
   });
 }
-const haptic = (kind = 'tap') => { try { if (root.Kis?.store?.local.haptics !== false) navigator.vibrate?.({ tap: 8, success: [12, 60, 22], warn: [35, 50, 35], tick: 4 }[kind] || 8); } catch {} };
+// iPhone has no navigator.vibrate, so "רטט במגע" did nothing there. Safari gives the system tick when a switch-style
+// checkbox flips (iOS 18 and later), so a hidden one is flipped instead: one tick, two for success, three for a warning.
+// Never while a field has the keyboard, because a flip could take the focus and close it.
+let iosTicker = null;
+function iosTick() {
+  const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a?.isContentEditable) return;
+  if (!iosTicker?.isConnected) {
+    iosTicker = document.createElement('label'); iosTicker.setAttribute('aria-hidden', 'true');
+    iosTicker.style.cssText = 'position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
+    iosTicker.innerHTML = '<input type="checkbox" switch tabindex="-1">'; document.body.append(iosTicker);
+  }
+  iosTicker.click();
+}
+const haptic = (kind = 'tap') => { try {
+  if (root.Kis?.store?.local.haptics === false) return;
+  if (navigator.vibrate) { navigator.vibrate({ tap: 8, success: [12, 60, 22], warn: [35, 50, 35], tick: 4 }[kind] || 8); return; }
+  if (isIOS()) { iosTick(); for (let k = 1; k < ({ success: 2, warn: 3 }[kind] || 1); k++) setTimeout(iosTick, k * 90); }
+} catch {} };
 const ICON = {
   people: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6.5 6.5 0 0 1 3.5 6"/></svg>',
   grip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 9h14M5 15h14"/></svg>',

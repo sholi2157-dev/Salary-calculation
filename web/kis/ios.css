@@ -1,0 +1,54 @@
+/* iPhone only (html.ios, set in index.html): native iOS controls and feel on top of the site's own colours.
+   Owner ask, Dec 25 2026: "everything that is native on iPhone, here too; the colours stay". Nothing here changes
+   on Android or a computer, and every rule only reshapes or animates; texts, order and colours stay the site's. */
+
+html.ios { -webkit-tap-highlight-color: transparent; }
+html.ios :is(button, a, [role="button"], .set-row, .owed-row) { -webkit-touch-callout: none; touch-action: manipulation; }
+html.ios :is(button, [role="button"]) { -webkit-user-select: none; user-select: none; }
+
+/* Buttons: iOS capsules that dim and give a little while pressed. */
+html.ios .btn, html.ios .btn.small, html.ios .btn.compact { border-radius: 99px; }
+html.ios :is(.btn, .chip, .round-btn, .icon-btn, .history-tool, .nav .add, .selection-bar .acts button, .toast button) {
+  transition: transform .22s cubic-bezier(.25, 1.4, .5, 1), opacity .15s ease; }
+html.ios :is(.btn, .chip, .round-btn, .icon-btn, .history-tool, .nav .add, .selection-bar .acts button):active:not([disabled]) { transform: scale(.95); opacity: .7; transition-duration: .08s; }
+html.ios .nav .lg-row > button:active { opacity: .6; }
+
+/* List rows: the grey press highlight of an iOS table cell. */
+html.ios :is(.set-row, .owed-row, .action-item) { transition: background-color .3s ease; }
+html.ios :is(.set-row, .owed-row, .action-item):active { background-color: color-mix(in srgb, var(--ink) 9%, var(--surface)); transition-duration: 0s; }
+html.ios .shift:active { filter: brightness(.94); }
+@media (prefers-color-scheme: dark) { html.ios:not([data-theme="light"]) .shift:active { filter: brightness(1.25); } }
+html.ios[data-theme="dark"] .shift:active { filter: brightness(1.25); }
+
+/* Switch: the iOS shape (51 × 31, no border, round knob with a soft shadow that stretches while pressed). */
+html.ios .switch { width: 51px; height: 31px; border: 0; background: color-mix(in srgb, var(--ink) 16%, transparent); transition: background-color .25s ease; }
+html.ios .switch::before { inset: -6.5px 0; }
+html.ios .switch::after { top: 2px; inset-inline-start: 2px; width: 27px; height: 27px; background: #fff;
+  box-shadow: 0 3px 8px rgb(0 0 0 / .15), 0 3px 1px rgb(0 0 0 / .06); transition: inset-inline-start .32s cubic-bezier(.3, 1.35, .5, 1), width .2s ease; }
+html.ios .switch:active::after { width: 33px; }
+html.ios .switch[aria-checked="true"] { background: var(--control-on); }
+html.ios .switch[aria-checked="true"]::after { inset-inline-start: 22px; background: var(--control-knob); }
+html.ios .switch[aria-checked="true"]:active::after { inset-inline-start: 16px; }
+
+/* Segmented controls: the raised thumb of iOS, with a short slide of colour. */
+html.ios :is(.seg, .modes) button { transition: background-color .2s ease, color .2s ease, box-shadow .2s ease; }
+html.ios .modes button[aria-pressed="true"] { box-shadow: 0 3px 8px rgb(0 0 0 / .12), 0 3px 1px rgb(0 0 0 / .04); }
+
+/* Sheets: rise from the bottom with the iOS curve, a wider grabber, and a drag down closes them (web/kis/ios.js). */
+html.ios .scrim { animation: ios-fade .3s ease backwards; }
+html.ios .scrim > .sheet { animation: ios-rise .5s cubic-bezier(.32, .72, 0, 1) backwards; }
+@media (max-width: 899px) { html.ios .scrim > .sheet { border-radius: 24px 24px 0 0; } }
+html.ios .sheet::before { width: 36px; height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 22%, transparent); }
+html.ios .sheet.ios-drag { transition: none; }
+html.ios .sheet.ios-back { transition: transform .45s cubic-bezier(.32, .72, 0, 1); }
+@keyframes ios-fade { from { background-color: transparent; } }
+@keyframes ios-rise { from { transform: translateY(100%); } }
+
+/* Home Screen app: content that scrolls under the clock and battery is softened, like the top edge of an iOS app. */
+html.ios .header-bar { display: block; position: fixed; inset: 0 0 auto; z-index: 19; height: env(safe-area-inset-top); pointer-events: none;
+  background: color-mix(in srgb, var(--bg) 72%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); }
+
+@media (prefers-reduced-motion: reduce) {
+  html.ios .scrim, html.ios .scrim > .sheet { animation: none; }
+  html.ios * { transition-duration: 0s !important; }
+}
