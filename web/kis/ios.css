@@ -47,6 +47,8 @@ html.ios .sheet.ios-back { transition: transform .45s cubic-bezier(.32, .72, 0, 
    On a dark page the chosen word turns to the text colour, because the drop no longer gives it a light backing. */
 html.ios .nav .lg-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 html.ios .nav .lg-row > button { white-space: nowrap; }
+html.ios .nav[data-glass="on"] .lg-row.lg-live > button { color: var(--nav-ink); }
+html.ios .nav[data-glass="on"] .lg-row.lg-live > button.lg-on { color: var(--lg-active); }
 html.ios { --lg-lens: rgb(255 255 255 / .4); --lg-lens-top: rgb(255 255 255 / .9); }
 @media (prefers-color-scheme: dark) { html.ios:not([data-theme="light"]) { --lg-lens: rgb(255 255 255 / .16); --lg-lens-top: rgb(255 255 255 / .45); --lg-active: var(--ink); } }
 html.ios[data-theme="dark"] { --lg-lens: rgb(255 255 255 / .16); --lg-lens-top: rgb(255 255 255 / .45); --lg-active: var(--ink); }
