@@ -29,7 +29,7 @@ const navInfo = page => page.evaluate(() => { const n = document.querySelector('
     report[`${eng}-home-${scheme}`] = await navInfo(page);
     await page.screenshot({ path: path.join(OUT, `${eng}-home-${scheme}.png`) });
     report[`${eng}-filters-${scheme}`] = await page.evaluate(() => { const n = document.querySelector('.nav'); return { row: n.querySelector('.lg-row').style.filter, skin: getComputedStyle(n.querySelector('.lg-skin')).webkitBackdropFilter || getComputedStyle(n.querySelector('.lg-skin')).backdropFilter, skinBF: n.querySelector('.lg-skin').style.backdropFilter }; });
-    if (eng === 'wk' && scheme === 'light') { await page.evaluate(() => { document.querySelector('.lg-row').style.setProperty('filter', 'none', 'important'); }); await page.waitForTimeout(200); await page.screenshot({ path: path.join(OUT, 'wk-home-light-nofilter.png') }); await page.evaluate(() => document.querySelector('.lg-row').style.removeProperty('filter')); }
+    if (false) { await page.evaluate(() => { document.querySelector('.lg-row').style.setProperty('filter', 'none', 'important'); }); await page.waitForTimeout(200); await page.screenshot({ path: path.join(OUT, 'wk-home-light-nofilter.png') }); await page.evaluate(() => document.querySelector('.lg-row').style.removeProperty('filter')); }
     await page.click('[data-testid=tab-history]'); await page.waitForSelector('[data-testid=history-list]'); await page.waitForTimeout(700);
     await page.evaluate(() => scrollTo(0, 420)); await page.waitForTimeout(500);
     report[`${eng}-history-${scheme}`] = await navInfo(page);
