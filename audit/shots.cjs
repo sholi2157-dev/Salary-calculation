@@ -28,6 +28,8 @@ const navInfo = page => page.evaluate(() => { const n = document.querySelector('
     const over = () => page.evaluate(() => [...document.querySelectorAll('body *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1) && !e.closest('.lg-skin, .lg-tint, [aria-hidden=true], .days, .places, .chips, .scroll-x, .ruler'); }).slice(0, 5).map(e => e.className || e.tagName));
     await page.goto(base); await page.waitForSelector('[data-testid=home-hero]'); await page.waitForTimeout(700);
     report[`ios-${scheme}`] = await page.evaluate(() => document.documentElement.className);
+    await page.screenshot({ path: path.join(OUT, `home-${scheme}.png`) });
+    report[`tabs-${scheme}`] = await page.evaluate(() => [...document.querySelectorAll('.nav [data-page]')].map(b => Math.round(b.getBoundingClientRect().width)));
     await page.click('[data-testid=tab-settings]'); await page.waitForTimeout(600);
     await page.screenshot({ path: path.join(OUT, `settings-top-${scheme}.png`) });
     await page.evaluate(() => { const g = document.querySelector('.switch')?.closest('.set-group'); const h = g?.querySelector('.set-head'); if (g && !g.classList.contains('on') && h) h.click(); }); await page.waitForTimeout(500);
