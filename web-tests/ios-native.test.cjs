@@ -35,5 +35,5 @@ test('settings on an iPhone: inset grouped lists, backup in the account, copy/sh
   assert.match(settings, /sec\('חשבון', [^\n]*\$\{backup\}/);
   assert.match(settings, /\$\{D\}\$\{backup\}/, 'the classic layout keeps the backup in the account too');
   assert.match(iosCss, /html\.ios \.ios-group \.set-body\.card \{[^}]*border-radius: 22px/);
-  assert.match(iosCss, /html\.ios \.ios-row \.chip\.ios-go::after \{ content: ''; position: absolute; inset: 0; \}/);
+  assert.match(iosCss, /html\.ios \.ios-row \.chip\.ios-go::after \{ content: ''; position: absolute; inset: 0;/);
 });

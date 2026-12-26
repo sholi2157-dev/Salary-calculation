@@ -156,17 +156,18 @@ html.ios .ios-group .set-body.card { display: block; padding: 0; border: 0; bord
 html.ios .ios-group .set-body > .divider, html.ios .ios-group [data-testid=pay-fields] > .divider { display: none; }
 html.ios .ios-row { position: relative; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 9px 16px; margin: 0; flex-wrap: nowrap; }
 html.ios .ios-row .grow { min-width: 0; }
-html.ios .ios-row + .ios-row::before, html.ios .ios-group [data-testid=account-card] + .ios-row::before, html.ios [data-testid=pay-fields] .ios-row + .ios-row::before {
+html.ios .ios-row ~ .ios-row::before, html.ios .ios-group [data-testid=account-card] ~ .ios-row::before {
   content: ''; position: absolute; top: 0; inset-inline: 58px 0; border-top: 1px solid var(--line); }
 html.ios .ios-field::before { inset-inline-start: 16px !important; }
 html.ios .ios-title { font-weight: 500; }
 html.ios .ios-row .caption { font-size: .8125rem; line-height: 1.3; margin-top: 1px; }
+html.ios .ios-row:has(.seg) .caption { display: none; }
 html.ios .ios-ico { width: 30px; height: 30px; flex: none; border-radius: 8px; display: grid; place-items: center; background: var(--ic); color: #fff; }
 html.ios .ios-ico svg { width: 18px; height: 18px; }
 /* A row that opens something: the whole row is the button; it shows its value (if any) and a chevron. */
 html.ios .ios-row .chip.ios-go { display: flex; align-items: center; gap: 4px; min-height: 0; padding: 0; border: 0 !important; background: none !important;
   box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; color: var(--muted); font-weight: 400; }
-html.ios .ios-row .chip.ios-go::after { content: ''; position: absolute; inset: 0; }
+html.ios .ios-row .chip.ios-go::after { content: ''; position: absolute; inset: 0; width: auto; height: auto; background: none; -webkit-mask: none; mask: none; }
 html.ios .ios-link:has(.ios-go:active) { background: color-mix(in srgb, var(--ink) 8%, transparent); }
 html.ios .ios-val:empty { display: none; }
 /* Form rows: the label on the right, the field fills the rest, no box. */
