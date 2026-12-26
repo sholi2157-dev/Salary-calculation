@@ -33,6 +33,12 @@ const navInfo = page => page.evaluate(() => { const n = document.querySelector('
     report[`tabs-${scheme}`] = await page.evaluate(() => [...document.querySelectorAll('.nav [data-page]')].map(b => Math.round(b.getBoundingClientRect().width)));
     await page.click('[data-testid=tab-settings]'); await page.waitForTimeout(600);
     await page.screenshot({ path: path.join(OUT, `settings-top-${scheme}.png`) });
+    await page.screenshot({ path: path.join(OUT, `settings-full-${scheme}.png`), fullPage: true });
+    report[`settings-groups-${scheme}`] = await page.evaluate(() => [...document.querySelectorAll('.ios-cap')].map(h => h.textContent));
+    report[`settings-gone-${scheme}`] = await page.evaluate(() => ['copy-backup', 'share-backup', 'csv'].filter(a => document.querySelector(`[data-a=${a}]`)));
+    await page.click('[data-testid=feedback-open]'); await page.waitForTimeout(700);
+    report[`feedback-sheet-${scheme}`] = await page.locator('[data-testid=feedback-sheet] [data-testid=feedback-message]').isVisible();
+    await page.keyboard.press('Escape'); await page.waitForTimeout(300);
     await page.evaluate(() => { const g = document.querySelector('.switch')?.closest('.set-group'); const h = g?.querySelector('.set-head'); if (g && !g.classList.contains('on') && h) h.click(); }); await page.waitForTimeout(500);
     const sw = page.locator('.switch:visible').first(); await sw.scrollIntoViewIfNeeded({ timeout: 5000 }); await page.evaluate(() => scrollBy(0, 120)); await page.waitForTimeout(400);
     report[`switch-${scheme}`] = await sw.evaluate(e => { const c = getComputedStyle(e); return [c.width, c.height, c.borderTopWidth, getComputedStyle(e, '::after').width]; });
