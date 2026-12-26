@@ -123,6 +123,10 @@ html.ios .swipe-acts [data-sw="paid"] { background: var(--paid); color: var(--on
 html.ios .swipe-acts [data-sw="paid"].unpaid { background: var(--muted); color: var(--surface); }
 html.ios .swipe-acts [data-sw="del"] { background: var(--danger); color: var(--on-danger); }
 
+/* The page meets the status bar without a seam (owner, Dec 26): the Home Screen app paints the strip behind the clock in
+   the page colour (theme-color), so the purple glow starts transparent at the very top and grows in below it. */
+html.ios .kis-glow { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 140px); mask-image: linear-gradient(to bottom, transparent, #000 140px); }
+
 /* The top edge, like an iOS navigation bar: under the clock of the Home Screen app it softens what scrolls beneath, and
    once the page's title scrolls away a small centred title stays there in frosted glass (web/kis/ios.js). */
 html.ios .header-bar { display: flex; align-items: flex-end; justify-content: center; overflow: hidden; position: fixed; inset: 0 0 auto; z-index: 19;
@@ -130,7 +134,7 @@ html.ios .header-bar { display: flex; align-items: flex-end; justify-content: ce
   -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6);
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 16px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 16px), transparent); }
 /* Only once something has scrolled under it, and with a soft lower edge: no band or line over the top of a page at rest. */
-html.ios.ios-under .header-bar { opacity: 1; background: color-mix(in srgb, var(--bg) 60%, transparent); }
+html.ios.ios-under .header-bar { opacity: 1; background: linear-gradient(to bottom, var(--bg), color-mix(in srgb, var(--bg) 60%, transparent) calc(env(safe-area-inset-top) + 14px)); }
 html.ios.ios-scrolled .header-bar { height: calc(env(safe-area-inset-top) + 60px); }
 html.ios .hb-title { font-weight: 600; font-size: 1rem; line-height: 44px; margin-bottom: 16px; color: var(--ink); opacity: 0; transform: translateY(8px); transition: opacity .2s ease, transform .25s ease; white-space: nowrap; }
 html.ios.ios-scrolled .hb-title { opacity: 1; transform: none; }
