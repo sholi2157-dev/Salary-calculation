@@ -232,6 +232,7 @@ function defsNode() {
   if (svgRoot?.isConnected) return svgRoot.firstChild;
   svgRoot = document.createElementNS(NS, 'svg');
   svgRoot.setAttribute('aria-hidden', 'true');
+  svgRoot.setAttribute('inert', ''); // (kis) a dialog that makes the rest of the page inert expects every body child to be
   svgRoot.setAttribute('width', '0');
   svgRoot.setAttribute('height', '0');
   // Not display:none — filters inside a display:none <svg> stop resolving in some engines.

@@ -85,7 +85,7 @@ if (ios) {
   const bar = document.querySelector('.header-bar'), page = document.getElementById('page');
   if (bar && page) {
     bar.innerHTML = '<span class="hb-title"></span>'; const label = bar.firstChild; let frame = 0;
-    const probe = document.createElement('div'); probe.style.cssText = 'position:fixed;top:0;width:0;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none'; document.body.append(probe);
+    const probe = document.createElement('div'); probe.style.cssText = 'position:fixed;top:0;width:0;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none'; probe.inert = true; probe.setAttribute('aria-hidden', 'true'); document.body.append(probe);
     const check = () => { frame = 0; const h = page.querySelector('h1'), top = probe.offsetHeight;
       if (h) label.textContent = h.textContent.trim();
       document.documentElement.classList.toggle('ios-scrolled', !!h && scrollY > 8 && h.getBoundingClientRect().bottom < 44 + top); };
