@@ -49,6 +49,7 @@ const navInfo = page => page.evaluate(() => { const n = document.querySelector('
     await page.evaluate(() => scrollTo(0, 500)); await page.waitForTimeout(600);
     report[`scrolled-${scheme}`] = await page.evaluate(() => [document.documentElement.className, document.querySelector('.hb-title')?.textContent]);
     await page.screenshot({ path: path.join(OUT, `history-scrolled-${scheme}.png`) });
+    await page.screenshot({ path: path.join(OUT, `history-scrolled-top-${scheme}.png`), clip: { x: 0, y: 0, width: 393, height: 120 } });
     await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(400); await page.click('[data-testid=history-filters]'); await page.waitForSelector('.scrim .sheet'); await page.waitForTimeout(700);
     await page.waitForTimeout(900);
     report[`pop-${scheme}`] = await page.evaluate(() => { const s = document.querySelector('.scrim .sheet'); const r = s.getBoundingClientRect(), c = getComputedStyle(s); return { cls: s.className, box: [r.left, r.top, r.width, r.height].map(Math.round), op: c.opacity, tf: c.transform, anim: s.getAnimations().map(a => a.playState + ':' + a.currentTime) }; });
