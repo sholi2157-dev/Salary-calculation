@@ -9,7 +9,9 @@ test('settings: rows explain themselves without an info dot; feedback is first; 
   const row = settings.slice(settings.indexOf('const rowHtml'), settings.indexOf('\n', settings.indexOf('const rowHtml')));
   assert.doesNotMatch(row, /infoDot/);
   assert.ok(settings.indexOf("group('משוב ותקלות'") < settings.indexOf("group('עבודה'"));
-  assert.match(settings, /class="btn small outline grow" data-a="import"/);
+  // Import is a row in the account (owner, Dec 26 2026), never the primary button.
+  assert.match(settings, /<button class="chip act" data-a="import" data-testid="import-button">/);
+  assert.doesNotMatch(settings, /primary[^"]*" data-a="import"/);
 });
 test('places: the handle is a button and arrow keys move a place', () => {
   assert.match(settings, /<button type="button" class="grip" data-grip data-move=/);

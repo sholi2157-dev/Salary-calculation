@@ -26,3 +26,14 @@ test('haptic falls back to the iPhone switch tick and keeps the keyboard', () =>
   assert.match(ui, /INPUT\|TEXTAREA\|SELECT/);
   assert.match(ui, /local\.haptics === false\) return/);
 });
+
+test('settings on an iPhone: inset grouped lists, backup in the account, copy/share/Excel gone (owner, Dec 26 2026)', () => {
+  const settings = fs.readFileSync(path.join(__dirname, '..', 'web', 'kis', 'settings.js'), 'utf8');
+  const iosCss = fs.readFileSync(path.join(__dirname, '..', 'web', 'kis', 'ios.css'), 'utf8');
+  assert.doesNotMatch(settings, /data-a="(copy-backup|share-backup|csv)"/);
+  assert.doesNotMatch(settings, /group\('גיבוי ונתונים'/);
+  assert.match(settings, /sec\('חשבון', [^\n]*\$\{backup\}/);
+  assert.match(settings, /\$\{D\}\$\{backup\}/, 'the classic layout keeps the backup in the account too');
+  assert.match(iosCss, /html\.ios \.ios-group \.set-body\.card \{[^}]*border-radius: 22px/);
+  assert.match(iosCss, /html\.ios \.ios-row \.chip\.ios-go::after \{ content: ''; position: absolute; inset: 0; \}/);
+});

@@ -34,45 +34,108 @@ function homeHint(store) {
   const standalone = nav.standalone === true || !!root.matchMedia?.('(display-mode: standalone)').matches;
   return ios && !standalone && store.local.homeHintDone !== true;
 }
-// A row explains itself in one short visible line.
-const rowHtml = (title, hint, control, info) => `<div class="row" style="align-items:center;min-height:58px;padding:8px 0"><div class="grow"><div class="title-row"><span style="font-weight:500">${title}</span></div>${hint || info ? `<div class="caption">${[hint, info].filter(Boolean).join(' · ')}</div>` : ''}</div>${control}</div>`;
+// A row explains itself in one short visible line. On an iPhone (owner, Dec 26 2026) a row is an iOS Settings row: a
+// coloured icon tile, the title, and on the left its control; a row that opens something shows a chevron and the whole
+// row is the button.
+let IOS = false;
+const SVG = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICONS = {
+  'מקום ברירת מחדל': ['#0A84FF', '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'],
+  'מטבע ברירת מחדל': ['#30D158', '<circle cx="12" cy="12" r="9"/><path d="M14.5 9a2.5 2.5 0 0 0-2.5-1.5c-1.5 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1 2-2.5 2a2.5 2.5 0 0 1-2.5-1.5M12 6v1.5M12 16.5V18"/>'],
+  'רישום אוטומטי של משמרות קבועות': ['#FF9F0A', '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>'],
+  'משמרות קבועות': ['#FF453A', '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/>'],
+  'ערכת צבעים': ['#5E5CE6', '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>'],
+  'תאריכים': ['#64D2FF', '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18M8 15h2M14 15h2"/>'],
+  'רטט במגע': ['#FF375F', '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M3 9v6M21 9v6"/>'],
+  'כל ההתראות': ['#FF453A', '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>'],
+  'הסיכום החודשי': ['#BF5AF2', '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>'],
+  'תעריף חסר': ['#FF9F0A', '<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>'],
+  'הסיכומים שלי': ['#BF5AF2', '<path d="M18 20V10M12 20V4M6 20v-6"/>'],
+  'הורדת גיבוי': ['#0A84FF', '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>'],
+  'ייבוא נתונים': ['#30D158', '<path d="M12 15V3M7 8l5-5 5 5M5 21h14"/>'],
+  'הוספה למסך הבית': ['#0A84FF', '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/>'],
+  'דיווח על תקלה או הצעה': ['#0A84FF', '<path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12Z"/>'],
+  'האפליקציה לאנדרואיד': ['#30D158', '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>'],
+  'הצגת ההדרכה מחדש': ['#8E8E93', '<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5Z"/>'],
+};
+const CHEV = SVG('<path d="m15 6-6 6 6 6"/>');
+const rowHtml = (title, hint, control, info) => {
+  if (!IOS) return `<div class="row" style="align-items:center;min-height:58px;padding:8px 0"><div class="grow"><div class="title-row"><span style="font-weight:500">${title}</span></div>${hint || info ? `<div class="caption">${[hint, info].filter(Boolean).join(' · ')}</div>` : ''}</div>${control}</div>`;
+  const ic = ICONS[title];
+  // A row that opens something: the chip becomes the row's value (or nothing) and a chevron.
+  const go = /class="chip act"/.test(control);
+  if (go) control = control.replace('class="chip act"', `class="chip act ios-go" aria-label="${title}"`).replace(/>([^<]*)<\/button>$/, (m, label) => `><span class="ios-val">${/^(ניהול|פתיחה|הצגה|הורדה והסבר|הבנתי|כתיבה|הורדה|בחירת קובץ)$/.test(label.trim()) ? '' : label}</span>${CHEV}</button>`);
+  return `<div class="row ios-row${go ? ' ios-link' : ''}">${ic ? `<span class="ios-ico" style="--ic:${ic[0]}">${SVG(ic[1])}</span>` : ''}<div class="grow"><span class="ios-title">${title}</span>${hint || info ? `<div class="caption">${[hint, info].filter(Boolean).join(' · ')}</div>` : ''}</div>${control}</div>`;
+};
 
 function render(el, app) {
   const { store } = app, { esc } = U(), prefs = store.data.webPreferences, def = root.WorkCategories.defaultName(store.data.categories, prefs);
   const theme = store.local.theme || 'system';
   const acct = root.KisAccount.state.user;
   // The short line under each card's name on a phone.
+  IOS = !!root.document?.documentElement?.classList?.contains('ios');
+  // The short line under each card's name on a phone (classic layout).
   subs = Object.fromEntries([['עבודה', def ? `מקום ברירת מחדל: ${def}` : 'מקומות, מטבע ומשמרות קבועות'],
     ['מראה ותחושה', ({ system: 'אוטומטי', light: 'בהיר', dark: 'כהה' })[theme] || 'אוטומטי'],
-    ['התראות', notifySubtitle(store)], ['גיבוי ונתונים', 'גיבוי, ייבוא ואקסל'],
-    ['עזרה', 'האפליקציה לאנדרואיד וההדרכה'], ['משוב ותקלות', 'דיווח על תקלה או הצעה'], ['חשבון', acct ? (acct.email || 'מחובר') : 'השם שלך · לא מחובר']]);  el.innerHTML = `<h1 class="page-title">הגדרות</h1>
+    ['התראות', notifySubtitle(store)],
+    ['עזרה', 'האפליקציה לאנדרואיד וההדרכה'], ['משוב ותקלות', 'דיווח על תקלה או הצעה'], ['חשבון', acct ? (acct.email || 'מחובר') : 'השם שלך · לא מחובר']]);
+  const D = '<div class="divider"></div>';
+  const work = `${rowHtml('מקום ברירת מחדל', null, `<button class="chip act" data-a="places" data-testid="places-button">${esc(def || 'הוספה')}</button>`, 'נבחר לבד במשמרת חדשה')}
+    ${D}${rowHtml('מטבע ברירת מחדל', null, `<div class="seg">${['₪', '$'].map(c => `<button aria-pressed="${prefs.mainCurrency === c}" data-cur="${c}">${c}</button>`).join('')}</div>`, 'כל משמרת שומרת את המטבע שלה')}
+    ${D}${rowHtml('רישום אוטומטי של משמרות קבועות', null, `<button class="switch" role="switch" aria-checked="${store.local.autoConfirm !== false}" data-a="auto" aria-label="רישום אוטומטי" data-testid="auto-confirm"></button>`, 'כשהזמן נגמר היא נרשמת לבד. תמיד אפשר לבטל')}
+    ${rowHtml('משמרות קבועות', store.plans.series.length ? `${store.plans.series.length} פעילות` : null, '<button class="chip act" data-a="series" data-testid="series-button">ניהול</button>', 'נוצרות במסך ההוספה')}`;
+  const look = `${rowHtml('ערכת צבעים', null, `<div class="seg">${[['system', 'אוטומטי'], ['light', 'בהיר'], ['dark', 'כהה']].map(([v, l]) => `<button aria-pressed="${theme === v}" data-theme="${v}" data-testid="theme-${v}">${l}</button>`).join('')}</div>`)}
+    ${D}${rowHtml('תאריכים', null, `<div class="seg">${[['GREG', 'לועזי'], ['HEB', 'עברי'], ['BOTH', 'שניהם']].map(([v, l]) => `<button aria-pressed="${(store.local.dateMode || 'BOTH') === v}" data-date-mode="${v}" data-testid="date-mode-${v.toLowerCase()}">${l}</button>`).join('')}</div>`)}
+    ${D}${rowHtml('רטט במגע', null, `<button class="switch" role="switch" aria-checked="${store.local.haptics !== false}" aria-label="רטט במגע" data-a="haptics"></button>`)}`;
+  const notify = rowHtml('כל ההתראות', null, `<button class="switch" role="switch" aria-checked="${NOTIFY_KINDS.every(([k]) => notifyOn(store, k))}" aria-label="כל ההתראות" data-a="notify" data-testid="notify-all"></button>`, 'כולן יחד')
+    + NOTIFY_KINDS.map(([k, title, info, testid]) => `${D}${rowHtml(title, null, `<button class="switch" role="switch" aria-checked="${notifyOn(store, k)}" aria-label="${title}" data-notify="${k}" data-testid="${testid}"></button>`, info)}`).join('');
+  // Owner, Dec 26 2026: the backup lives in the account; copy, share and the Excel table are gone from the screen.
+  const backup = `${rowHtml('הורדת גיבוי', null, '<button class="chip act" data-a="download" data-testid="backup-download">הורדה</button>', 'קובץ אחד עם כל המשמרות וההגדרות')}
+    ${D}${rowHtml('ייבוא נתונים', null, '<button class="chip act" data-a="import" data-testid="import-button">בחירת קובץ</button>', 'מקובץ גיבוי או מטבלה')}`;
+  const help = `${homeHint(store) ? `${rowHtml('הוספה למסך הבית', 'בספארי: שיתוף ← ״הוספה למסך הבית״', '<button class="chip act" data-a="home-hint-ok" data-testid="home-hint-ok">הבנתי</button>')}${D}` : ''}${rowHtml('האפליקציה לאנדרואיד', null, '<button class="chip act" data-a="android-download">הורדה והסבר</button>')}${D}${rowHtml('הצגת ההדרכה מחדש', null, '<button class="chip act" data-a="tour" data-testid="replay-tour">הצגה</button>')}`;
+  const erase = `<button class="link" style="color:var(--danger,#c2362b);padding-inline:0;min-height:44px" data-a="erase" data-testid="account-erase">מחיקה מהמכשיר הזה</button>
+    ${root.KisAccount.state.user ? '<button class="link" style="color:var(--danger,#c2362b);padding-inline:0;min-height:44px" data-a="erase-account" data-testid="account-erase-all">מחיקה מהחשבון ומכל המכשירים</button>' : ''}`;
+  const PAY = [['payZelle', 'Zelle (מייל או טלפון)', 80, 'profile-pay-zelle', 'Zelle'], ['payBit', 'מספר ביט', 40, 'profile-pay-bit', 'ביט'], ['payBank', 'פרטי חשבון בנק', 160, 'profile-pay-bank', 'בנק']];
+  const brand = `<div class="row set-brand" style="align-items:center;margin-top:24px">${U().logo(28)}<span class="caption">שכר עבודות אישי</span></div>`;
+  if (IOS) {
+    // iOS Settings: a profile card on top, then inset grouped lists with a small heading above each and every row in view.
+    const sec = (title, body, foot = '') => `<section class="set-group ios-group" data-group="${title}">${title ? `<h2 class="ios-cap" data-testid="settings-${title}">${title}</h2>` : ''}<div class="card set-body">${body}</div>${foot ? `<p class="ios-foot">${foot}</p>` : ''}</section>`;
+    const field = (label, input) => `<label class="row ios-row ios-field"><span class="ios-title">${label}</span>${input}</label>`;
+    const who = [store.local.name, store.local.lastName].filter(Boolean).join(' ');
+    el.innerHTML = `<h1 class="page-title">הגדרות</h1>
+  <button class="ios-profile card" data-a="to-account" data-testid="settings-profile"><span class="ios-avatar">${who ? esc(who.trim()[0]) : SVG('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>')}</span>
+    <span class="grow"><b>${esc(who || 'הפרופיל שלי')}</b><small>${esc(acct ? (acct.email || 'מחובר') : 'לא מחובר · הנתונים שמורים רק במכשיר הזה')}</small></span>${CHEV}</button>
+  <div class="set-groups ios-groups">
+  ${sec('עבודה', work)}
+  ${sec('מראה ותחושה', look)}
+  ${sec('התראות', notify)}
+  ${sec('הפרטים שלי', field('שם פרטי', `<input class="input" data-f="name" value="${esc(store.local.name || '')}" placeholder="חובה לדוחות" aria-label="שם פרטי" maxlength="40" data-testid="profile-name">`)
+    + field('שם משפחה', `<input class="input" data-f="last" value="${esc(store.local.lastName || '')}" placeholder="לא חובה" aria-label="שם משפחה" maxlength="40" data-testid="profile-last-name">`))}
+  ${sec('פרטים לקבלת תשלום', `<div data-testid="pay-fields">${PAY.map(([k, l, max, id, short]) => field(short, `<input class="input" data-pay="${k}" value="${esc(store.local[k] || '')}" placeholder="${l}" aria-label="${l}" maxlength="${max}" data-testid="${id}"${k === 'payBit' ? ' inputmode="tel"' : ''}>`)).join('')}</div>`,
+    'לא חובה. בכל שיתוף של דוח אפשר לבחור אם לצרף אותם, והם נשמרים רק במכשיר הזה.')}
+  ${sec('חשבון', `<div data-testid="account-card">${root.KisAccount.settingsHtml()}</div>${rowHtml('הסיכומים שלי', null, '<button class="chip act" data-a="recaps" data-testid="recaps-button">פתיחה</button>', 'כל הסיכומים החודשיים והשנתיים')}${backup}`)}
+  ${sec('עזרה ומשוב', rowHtml('דיווח על תקלה או הצעה', null, '<button class="chip act" data-a="feedback-open" data-testid="feedback-open">כתיבה</button>') + D + help)}
+  ${sec('', `<div class="ios-danger">${erase}</div>`)}
+  </div>${brand}`;
+  } else {
+  el.innerHTML = `<h1 class="page-title">הגדרות</h1>
   <div class="set-groups">
   ${group('משוב ותקלות', '<div class="feedback-inline" data-testid="feedback-inline" style="display:grid;gap:10px;padding:10px 0"></div>')}
-  ${group('עבודה', `${rowHtml('מקום ברירת מחדל', null, `<button class="chip act" data-a="places" data-testid="places-button">${esc(def || 'הוספה')}</button>`, 'נבחר לבד במשמרת חדשה')}
-    <div class="divider"></div>${rowHtml('מטבע ברירת מחדל', null, `<div class="seg">${['₪', '$'].map(c => `<button aria-pressed="${prefs.mainCurrency === c}" data-cur="${c}">${c}</button>`).join('')}</div>`, 'כל משמרת שומרת את המטבע שלה')}
-    <div class="divider"></div>${rowHtml('רישום אוטומטי של משמרות קבועות', null, `<button class="switch" role="switch" aria-checked="${store.local.autoConfirm !== false}" data-a="auto" aria-label="רישום אוטומטי" data-testid="auto-confirm"></button>`, 'כשהזמן נגמר היא נרשמת לבד. תמיד אפשר לבטל')}
-    ${rowHtml('משמרות קבועות', store.plans.series.length ? `${store.plans.series.length} פעילות` : null, '<button class="chip act" data-a="series" data-testid="series-button">ניהול</button>', 'נוצרות במסך ההוספה')}`)}
-  ${group('מראה ותחושה', `${rowHtml('ערכת צבעים', null, `<div class="seg">${[['system', 'אוטומטי'], ['light', 'בהיר'], ['dark', 'כהה']].map(([v, l]) => `<button aria-pressed="${theme === v}" data-theme="${v}" data-testid="theme-${v}">${l}</button>`).join('')}</div>`)}
-    <div class="divider"></div>${rowHtml('תאריכים', null, `<div class="seg">${[['GREG', 'לועזי'], ['HEB', 'עברי'], ['BOTH', 'שניהם']].map(([v, l]) => `<button aria-pressed="${(store.local.dateMode || 'BOTH') === v}" data-date-mode="${v}" data-testid="date-mode-${v.toLowerCase()}">${l}</button>`).join('')}</div>`)}
-    <div class="divider"></div>${rowHtml('רטט במגע', null, `<button class="switch" role="switch" aria-checked="${store.local.haptics !== false}" aria-label="רטט במגע" data-a="haptics"></button>`)}`)}
-  ${group('התראות', rowHtml('כל ההתראות', null, `<button class="switch" role="switch" aria-checked="${NOTIFY_KINDS.every(([k]) => notifyOn(store, k))}" aria-label="כל ההתראות" data-a="notify" data-testid="notify-all"></button>`, 'כולן יחד')
-    + NOTIFY_KINDS.map(([k, title, info, testid]) => `<div class="divider"></div>${rowHtml(title, null, `<button class="switch" role="switch" aria-checked="${notifyOn(store, k)}" aria-label="${title}" data-notify="${k}" data-testid="${testid}"></button>`, info)}`).join(''))}
-  ${group('גיבוי ונתונים', `<div class="row backup-row" style="flex-wrap:wrap;padding:10px 0 6px"><button class="btn small ghost grow" data-a="download" data-testid="backup-download">הורדת גיבוי</button><button class="btn small ghost grow" data-a="copy-backup">העתקה</button><button class="btn small ghost grow" data-a="share-backup">שיתוף</button></div>
-    <div class="row backup-row" style="padding-bottom:6px"><button class="btn small ghost grow" data-a="csv" data-testid="csv-export">טבלה לאקסל (CSV)</button><button class="btn small outline grow" data-a="import" data-testid="import-button">ייבוא נתונים</button></div>`)}
-  ${group('עזרה', `${homeHint(store) ? `${rowHtml('הוספה למסך הבית', 'בספארי: שיתוף ← ״הוספה למסך הבית״', '<button class="chip act" data-a="home-hint-ok" data-testid="home-hint-ok">הבנתי</button>')}<div class="divider"></div>` : ''}${rowHtml('האפליקציה לאנדרואיד', null, '<button class="chip act" data-a="android-download">הורדה והסבר</button>')}<div class="divider"></div>${rowHtml('הצגת ההדרכה מחדש', null, '<button class="chip act" data-a="tour" data-testid="replay-tour">הצגה</button>')}`)}
+  ${group('עבודה', work)}
+  ${group('מראה ותחושה', look)}
+  ${group('התראות', notify)}
+  ${group('עזרה', help)}
   ${group('חשבון', `<div class="row" style="padding:10px 0 4px"><input class="input grow" style="min-width:0" data-f="name" value="${esc(store.local.name || '')}" placeholder="שם פרטי" aria-label="שם פרטי" maxlength="40" data-testid="profile-name">
     <input class="input grow" style="min-width:0" data-f="last" value="${esc(store.local.lastName || '')}" placeholder="שם משפחה" aria-label="שם משפחה" maxlength="40" data-testid="profile-last-name"></div>
     <div style="display:grid;gap:8px;padding:6px 0" data-testid="pay-fields"><b class="label">פרטים לקבלת תשלום (לא חובה)</b>
       <span class="caption">בכל שיתוף של דוח אפשר לבחור אם לצרף אותם. נשמרים רק במכשיר הזה.</span>
-      ${[['payZelle', 'Zelle (מייל או טלפון)', 80, 'profile-pay-zelle'], ['payBit', 'מספר ביט', 40, 'profile-pay-bit'], ['payBank', 'פרטי חשבון בנק', 160, 'profile-pay-bank']].map(([k, l, max, id]) =>
-        `<input class="input" data-pay="${k}" value="${esc(store.local[k] || '')}" placeholder="${l}" aria-label="${l}" maxlength="${max}" data-testid="${id}"${k === 'payBit' ? ' inputmode="tel"' : ''}>`).join('')}</div>
-    <div class="divider"></div>
-    ${rowHtml('הסיכומים שלי', null, '<button class="chip act" data-a="recaps" data-testid="recaps-button">פתיחה</button>', 'כל הסיכומים החודשיים והשנתיים')}
-    <div class="divider"></div>
-    <div data-testid="account-card">${root.KisAccount.settingsHtml()}</div>
-    <div style="display:grid;justify-items:start;padding:4px 0"><button class="link" style="color:var(--danger,#c2362b);padding-inline:0;min-height:44px" data-a="erase" data-testid="account-erase">מחיקה מהמכשיר הזה</button>
-    ${root.KisAccount.state.user ? '<button class="link" style="color:var(--danger,#c2362b);padding-inline:0;min-height:44px" data-a="erase-account" data-testid="account-erase-all">מחיקה מהחשבון ומכל המכשירים</button>' : ''}</div>`)}
-  </div><div class="row set-brand" style="align-items:center;margin-top:24px">${U().logo(28)}<span class="caption">שכר עבודות אישי</span></div>`;
+      ${PAY.map(([k, l, max, id]) => `<input class="input" data-pay="${k}" value="${esc(store.local[k] || '')}" placeholder="${l}" aria-label="${l}" maxlength="${max}" data-testid="${id}"${k === 'payBit' ? ' inputmode="tel"' : ''}>`).join('')}</div>
+    ${D}${rowHtml('הסיכומים שלי', null, '<button class="chip act" data-a="recaps" data-testid="recaps-button">פתיחה</button>', 'כל הסיכומים החודשיים והשנתיים')}
+    ${D}${backup}
+    ${D}<div data-testid="account-card">${root.KisAccount.settingsHtml()}</div>
+    <div style="display:grid;justify-items:start;padding:4px 0">${erase}</div>`)}
+  </div>${brand}`;
+  }
 
   const q = s => el.querySelector(s);
   // A tap opens that card in place (folding any other) or folds it; focus stays on its header, which scrolls into view.
@@ -83,7 +146,11 @@ function render(el, app) {
   // Opened from elsewhere (the bell's "התראות"): that card is in view.
   if (section) el.querySelector('.set-group.on')?.scrollIntoView({ block: 'nearest' });
   // The feedback form is the feedback card's content (no second step); sending folds the card.
-  feedbackForm(q('[data-testid=feedback-inline]'), app, () => { section = null; render(el, app); });
+  const fbInline = q('[data-testid=feedback-inline]');
+  if (fbInline) feedbackForm(fbInline, app, () => { section = null; render(el, app); });
+  // iPhone: the feedback form opens in a sheet; the profile card scrolls to the account.
+  q('[data-a=feedback-open]')?.addEventListener('click', () => U().sheet('feedback-sheet', (s, close) => { s.style.display = 'grid'; s.style.gap = '10px'; feedbackForm(s, app, close, true); }));
+  q('[data-a=to-account]')?.addEventListener('click', () => el.querySelector('[data-group="הפרטים שלי"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   root.KisAccount.bindSettings(el);
   // Saved as typed, without redrawing the page (no lost taps or focus).
   q('[data-f=name]').addEventListener('input', e => store.setLocal('name', e.target.value.trim().slice(0, 40), true));
@@ -93,7 +160,7 @@ function render(el, app) {
   // The main switch turns every kind on or off together; each kind keeps its own switch, and the
   // main one shows on only when every kind is on. The same stored keys as before (notifyMonthly, notifyRate).
   const notifySync = () => {
-    q('[data-testid="settings-open-התראות"] small').textContent = notifySubtitle(store);
+    const sub = q('[data-testid="settings-open-התראות"] small'); if (sub) sub.textContent = notifySubtitle(store);
     q('[data-a=notify]').setAttribute('aria-checked', NOTIFY_KINDS.every(([k]) => notifyOn(store, k)));
     el.querySelectorAll('[data-notify]').forEach(b => b.setAttribute('aria-checked', notifyOn(store, b.dataset.notify)));
   };
@@ -114,9 +181,6 @@ function render(el, app) {
   el.querySelectorAll('[data-date-mode]').forEach(b => b.onclick = () => { store.setLocal('dateMode', b.dataset.dateMode, true); app.applyTextChoices(); app.refresh(); });
   q('[data-a=haptics]').onclick = () => store.setLocal('haptics', store.local.haptics === false);
   q('[data-a=download]').onclick = () => download('salary-backup.json', backupText(store), 'application/json');
-  q('[data-a=copy-backup]').onclick = async () => { if (await U().copy(backupText(store))) U().toast('הגיבוי הועתק ✓'); else U().showText(backupText(store), 'גיבוי'); };
-  q('[data-a=share-backup]').onclick = () => U().shareOrCopy(backupText(store), 'גיבוי');
-  q('[data-a=csv]').onclick = () => download('salary.csv', root.KisShare.csv(store.data.entries.filter(e => !U().upcoming(e))), 'text/csv');
   q('[data-a=import]').onclick = () => importSheet(app);
   q('[data-a=auto]').onclick = e => { store.setLocal('autoConfirm', store.local.autoConfirm === false, true); e.currentTarget.setAttribute('aria-checked', store.local.autoConfirm !== false); };
 }

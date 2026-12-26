@@ -220,7 +220,7 @@ const seed = {
         legacyRow('y', 'מסעדה', day(1), 0, 0, '₪', { kind: 'job', payKnown: false, totalEarnings: 0, notes: 'הובלה' })].map(({ id, ...e }) => e),
       series: [{ id: 'S1', category: 'מסעדה', daysMask: 2, startTime: '09:00', endTime: '17:00', hourlyRate: 50, currency: '₪', fromDate: '2030-01-01', untilDate: '2030-03-01', createdAt: 0 }],
       seriesExceptions: [] };
-    await page.click(tid('tab-settings')); await page.click(tid('settings-open-גיבוי ונתונים')); await page.click(tid('import-button'));
+    await page.click(tid('tab-settings')); await page.click(tid('settings-open-חשבון')); await page.click(tid('import-button'));
     await page.fill(tid('import-text'), JSON.stringify(android)); await page.click(tid('import-check'));
     assert.match(await page.textContent(tid('import-summary')), /חדשות: 2/);
     await page.click(tid('import-save'));
@@ -319,7 +319,7 @@ const seed = {
     const titles = await page.$$eval('.section-title', n => n.map(x => x.textContent));
     assert.equal(titles[titles.length - 1], 'חשבון', 'the name and the account are last, together');
     assert.equal(await page.locator('.caption:visible').filter({ hasText: 'ובדפדפן הזה' }).count(), 0, 'no explanation text on the page');
-    await page.click(tid('settings-open-גיבוי ונתונים'));
+    await page.click(tid('settings-open-חשבון'));
     assert.equal(await page.locator('[data-info-title], #page .info-dot').count(), 0, 'settings categories have no info icon');
     await page.click(tid('settings-open-עזרה'));
     await page.click(tid('replay-tour')); assert.equal(await page.textContent(tid('tour-progress')), '1 מתוך 7'); await page.click(tid('tour-skip'));

@@ -33,7 +33,7 @@ const server = http.createServer((q, r) => {
   const subtitle = () => page.locator('[data-testid="settings-open-התראות"] small').textContent();
   assert.equal(await subtitle(), 'חלקן פועלות', 'default monthly is on: partial');
   assert.deepEqual(await page.locator('.set-group').evaluateAll(nodes => nodes.map(n => n.dataset.group)),
-    ['משוב ותקלות', 'עבודה', 'מראה ותחושה', 'התראות', 'גיבוי ונתונים', 'עזרה', 'חשבון'], 'feedback first');
+    ['משוב ותקלות', 'עבודה', 'מראה ותחושה', 'התראות', 'עזרה', 'חשבון'], 'feedback first');
   const state = () => page.evaluate(() => ({ all: document.querySelector('[data-testid=notify-all]').getAttribute('aria-checked'),
     monthly: document.querySelector('[data-testid=notify-monthly]').getAttribute('aria-checked'), rate: document.querySelector('[data-testid=notify-rate]').getAttribute('aria-checked'),
     stored: [Kis.store.local.notifyMonthly === true, Kis.store.local.notifyRate === true] }));

@@ -64,7 +64,7 @@ const server = http.createServer((q, r) => {
   assert.deepEqual(await names(), before, 'ArrowUp moves it back');
   await page.screenshot({ path: path.join(SHOTS, 'm46-places.png') });
   await page.keyboard.press('Escape');
-  await page.click('[data-testid="settings-open-גיבוי ונתונים"]');
+  await page.click('[data-testid="settings-open-חשבון"]');
   assert.equal(await page.locator('[data-testid=import-button]').evaluate(x => x.classList.contains('primary')), false, 'import is not the primary action');
   const dl = await page.locator('[data-testid=backup-download]').evaluate(x => x.getBoundingClientRect().height);
   assert.ok(dl <= 50, 'backup download stays on one line');

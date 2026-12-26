@@ -137,3 +137,45 @@ html.ios .hb-title { display: none; }
   html.ios .scrim, html.ios .scrim > .sheet { animation: none; }
   html.ios * { transition-duration: 0s !important; }
 }
+
+/* ---- Settings as iOS Settings (owner, Dec 26 2026): a profile card, then inset grouped lists, every row in view ---- */
+html.ios .ios-profile { display: flex; align-items: center; gap: 14px; width: 100%; margin: 6px 0 22px; padding: 14px 16px; border: 0; border-radius: 22px;
+  background: var(--surface); color: var(--ink); text-align: start; font: inherit; box-shadow: none; }
+html.ios .ios-profile .grow { display: grid; gap: 2px; min-width: 0; }
+html.ios .ios-profile b { font: 600 1.125rem/1.4 var(--text); }
+html.ios .ios-profile small { color: var(--muted); font-size: .875rem; overflow-wrap: anywhere; }
+html.ios .ios-profile > svg, html.ios .ios-go > svg { width: 18px; height: 18px; color: var(--muted); flex: none; opacity: .7; }
+html.ios .ios-avatar { width: 58px; height: 58px; border-radius: 50%; flex: none; display: grid; place-items: center; color: #fff;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--glow) 85%, #fff), var(--glow)); font: 600 1.5rem var(--text); }
+html.ios .ios-avatar svg { width: 30px; height: 30px; }
+html.ios .ios-groups { gap: 24px; margin-top: 0; }
+html.ios .ios-group, html.ios .ios-group.on { border: 0; border-radius: 0; background: transparent; overflow: visible; }
+html.ios .ios-cap { margin: 0 16px 7px; font: 500 .8125rem/1.2 var(--text); color: var(--muted); letter-spacing: 0; }
+html.ios .ios-foot { margin: 7px 16px 0; font-size: .8125rem; line-height: 1.35; color: var(--muted); }
+html.ios .ios-group .set-body.card { display: block; padding: 0; border: 0; border-radius: 22px; background: var(--surface); overflow: hidden; }
+html.ios .ios-group .set-body > .divider, html.ios .ios-group [data-testid=pay-fields] > .divider { display: none; }
+html.ios .ios-row { position: relative; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 9px 16px; margin: 0; flex-wrap: nowrap; }
+html.ios .ios-row .grow { min-width: 0; }
+html.ios .ios-row + .ios-row::before, html.ios .ios-group [data-testid=account-card] + .ios-row::before, html.ios [data-testid=pay-fields] .ios-row + .ios-row::before {
+  content: ''; position: absolute; top: 0; inset-inline: 58px 0; border-top: 1px solid var(--line); }
+html.ios .ios-field::before { inset-inline-start: 16px !important; }
+html.ios .ios-title { font-weight: 500; }
+html.ios .ios-row .caption { font-size: .8125rem; line-height: 1.3; margin-top: 1px; }
+html.ios .ios-ico { width: 30px; height: 30px; flex: none; border-radius: 8px; display: grid; place-items: center; background: var(--ic); color: #fff; }
+html.ios .ios-ico svg { width: 18px; height: 18px; }
+/* A row that opens something: the whole row is the button; it shows its value (if any) and a chevron. */
+html.ios .ios-row .chip.ios-go { display: flex; align-items: center; gap: 4px; min-height: 0; padding: 0; border: 0 !important; background: none !important;
+  box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; color: var(--muted); font-weight: 400; }
+html.ios .ios-row .chip.ios-go::after { content: ''; position: absolute; inset: 0; }
+html.ios .ios-link:has(.ios-go:active) { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+html.ios .ios-val:empty { display: none; }
+/* Form rows: the label on the right, the field fills the rest, no box. */
+html.ios .ios-field .ios-title { flex: none; min-width: 5.5em; }
+html.ios .ios-field .input { flex: 1; min-width: 0; min-height: 34px; padding: 0; border: 0; background: transparent; box-shadow: none; font-size: 16px; color: var(--ink); }
+html.ios .ios-field .input:focus { outline: 0; }
+/* The account card from the sign-in module sits in the list as rows. */
+html.ios .ios-group [data-testid=account-card] > .row { padding: 9px 16px; margin: 0; }
+html.ios .ios-group [data-testid=account-card] > .divider { margin-inline: 16px 0; }
+html.ios .ios-danger { display: grid; }
+html.ios .ios-danger .link { min-height: 50px !important; padding: 0 16px !important; text-align: center; font-weight: 500; text-decoration: none; }
+html.ios .ios-danger .link + .link { border-top: 1px solid var(--line); }
