@@ -126,10 +126,13 @@ html.ios .swipe-acts [data-sw="del"] { background: var(--danger); color: var(--o
 /* The top edge, like an iOS navigation bar: under the clock of the Home Screen app it softens what scrolls beneath, and
    once the page's title scrolls away a small centred title stays there in frosted glass (web/kis/ios.js). */
 html.ios .header-bar { display: flex; align-items: flex-end; justify-content: center; overflow: hidden; position: fixed; inset: 0 0 auto; z-index: 19;
-  height: env(safe-area-inset-top); pointer-events: none; transition: height .25s ease;
-  background: color-mix(in srgb, var(--bg) 72%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); }
-html.ios.ios-scrolled .header-bar { height: calc(env(safe-area-inset-top) + 44px); box-shadow: 0 1px 0 color-mix(in srgb, var(--line) 60%, transparent); }
-html.ios .hb-title { font-weight: 600; font-size: 1rem; line-height: 44px; color: var(--ink); opacity: 0; transform: translateY(8px); transition: opacity .2s ease, transform .25s ease; white-space: nowrap; }
+  height: calc(env(safe-area-inset-top) + 16px); pointer-events: none; transition: height .25s ease, opacity .25s ease; opacity: 0;
+  -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6);
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 16px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 16px), transparent); }
+/* Only once something has scrolled under it, and with a soft lower edge: no band or line over the top of a page at rest. */
+html.ios.ios-under .header-bar { opacity: 1; background: color-mix(in srgb, var(--bg) 60%, transparent); }
+html.ios.ios-scrolled .header-bar { height: calc(env(safe-area-inset-top) + 60px); }
+html.ios .hb-title { font-weight: 600; font-size: 1rem; line-height: 44px; margin-bottom: 16px; color: var(--ink); opacity: 0; transform: translateY(8px); transition: opacity .2s ease, transform .25s ease; white-space: nowrap; }
 html.ios.ios-scrolled .hb-title { opacity: 1; transform: none; }
 
 @media (prefers-reduced-motion: reduce) {

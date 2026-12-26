@@ -232,13 +232,18 @@ function defsNode() {
   if (svgRoot?.isConnected) return svgRoot.firstChild;
   svgRoot = document.createElementNS(NS, 'svg');
   svgRoot.setAttribute('aria-hidden', 'true');
-  svgRoot.setAttribute('inert', ''); // (kis) a dialog that makes the rest of the page inert expects every body child to be
   svgRoot.setAttribute('width', '0');
   svgRoot.setAttribute('height', '0');
   // Not display:none — filters inside a display:none <svg> stop resolving in some engines.
   svgRoot.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none';
   svgRoot.appendChild(document.createElementNS(NS, 'defs'));
-  document.body.appendChild(svgRoot);
+  // (kis) Kept in an inert, hidden <div>: a dialog that makes the rest of the page inert expects every child of <body>
+  // to be an element that can be made inert, and an <svg> cannot.
+  const box = document.createElement('div');
+  box.inert = true; box.setAttribute('aria-hidden', 'true');
+  box.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none';
+  box.appendChild(svgRoot);
+  document.body.appendChild(box);
   return svgRoot.firstChild;
 }
 
