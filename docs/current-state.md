@@ -1,3 +1,11 @@
+# Web iPhone Settings cleanup — 2026-12-26 (review branch, not live)
+
+Branch `claude/project-thread-8e5cbl` from `release/2.4-web` at `1b6ffb9`. iPhone layout: no profile card (the account shows
+once, in its list); first and last name on one row; sync, AI assistants and sign-out are ordinary rows; no vibration setting
+where the browser has no `navigator.vibrate`, and the hidden-switch tick is removed (Apple blocked it in iOS 26.5).
+Fixed: a tap on a row away from its word was lost (press shrink); the bell's settings button did not reach the notifications
+list; a long address pushed the account rows off the screen. New check: `browser-tests/iphone-settings.cjs`.
+
 # Web iPhone work — 2026-12-18 (live)
 
 The owner now uses only the website (iPhone and Samsung); the Android app is out of scope for this work.

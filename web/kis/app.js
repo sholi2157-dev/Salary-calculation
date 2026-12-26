@@ -242,7 +242,9 @@ function start() {
   root.KisAccount.init(app);
   keepData();
   document.addEventListener('kis-account', () => { if (app.page === 'settings' && !app.editorOpen && !U().anySheet()) { const card = document.querySelector('[data-testid=account-card]');
-    if (card) { card.innerHTML = root.KisAccount.settingsHtml(); root.KisAccount.bindSettings(card); } } });
+    if (card) { card.innerHTML = root.KisAccount.settingsHtml(); root.KisAccount.bindSettings(card); }
+    const out = document.querySelector('[data-account-out]');
+    if (out) { out.innerHTML = root.KisAccount.signOutHtml(); root.KisAccount.bindSettings(out); } } });
   // Once: the 2.0 launch, the name, then the tour. Reminders and a restored draft wait for the next open.
   if (root.KisLaunch.maybeStart(app)) return;
   const notes = root.KisSettings.dueReminders(app);

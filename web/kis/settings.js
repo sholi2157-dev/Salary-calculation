@@ -50,6 +50,10 @@ const ICONS = {
   'כל ההתראות': ['#FF453A', '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>'],
   'הסיכום החודשי': ['#BF5AF2', '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>'],
   'תעריף חסר': ['#FF9F0A', '<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>'],
+  'חשבון': ['#5E5CE6', '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'],
+  'שינויים לבחירה': ['#FF453A', '<path d="M12 7v6M12 17h.01"/><circle cx="12" cy="12" r="9"/>'],
+  'עוזרי AI': ['#FF9F0A', '<path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6-5.6-1.9 5.6-1.9Z"/><path d="M19 16v5M16.5 18.5h5"/>'],
+  'התנתקות': ['#8E8E93', '<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 8l-4 4 4 4M6 12h9"/>'],
   'הסיכומים שלי': ['#BF5AF2', '<path d="M18 20V10M12 20V4M6 20v-6"/>'],
   'הורדת גיבוי': ['#0A84FF', '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>'],
   'ייבוא נתונים': ['#30D158', '<path d="M12 15V3M7 8l5-5 5 5M5 21h14"/>'],
@@ -58,14 +62,16 @@ const ICONS = {
   'האפליקציה לאנדרואיד': ['#30D158', '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>'],
   'הצגת ההדרכה מחדש': ['#8E8E93', '<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5Z"/>'],
 };
+/** The iPhone row for other modules (the account's rows), or null in the classic layout. */
+const iosRow = () => root.document?.documentElement?.classList?.contains('ios') ? rowHtml : null;
 const CHEV = SVG('<path d="m15 6-6 6 6 6"/>');
-const rowHtml = (title, hint, control, info) => {
+const rowHtml = (title, hint, control, info, icon) => {
   if (!IOS) return `<div class="row" style="align-items:center;min-height:58px;padding:8px 0"><div class="grow"><div class="title-row"><span style="font-weight:500">${title}</span></div>${hint || info ? `<div class="caption">${[hint, info].filter(Boolean).join(' · ')}</div>` : ''}</div>${control}</div>`;
-  const ic = ICONS[title];
+  const ic = ICONS[icon || title];
   // A row that opens something: the chip becomes the row's value (or nothing) and a chevron.
   const go = /class="chip act"/.test(control);
   if (go) control = control.replace('class="chip act"', `class="chip act ios-go" aria-label="${title}"`).replace(/>([^<]*)<\/button>$/, (m, label) => `><span class="ios-val">${/^(ניהול|פתיחה|הצגה|הורדה והסבר|הבנתי|כתיבה|הורדה|בחירת קובץ)$/.test(label.trim()) ? '' : label}</span>${CHEV}</button>`);
-  return `<div class="row ios-row${go ? ' ios-link' : ''}">${ic ? `<span class="ios-ico" style="--ic:${ic[0]}">${SVG(ic[1])}</span>` : ''}<div class="grow"><span class="ios-title">${title}</span>${hint || info ? `<div class="caption">${[hint, info].filter(Boolean).join(' · ')}</div>` : ''}</div>${control}</div>`;
+  return `<div class="row ios-row${go || /ios-go/.test(control) ? ' ios-link' : ''}">${ic ? `<span class="ios-ico" style="--ic:${ic[0]}">${SVG(ic[1])}</span>` : ''}<div class="grow"><span class="ios-title">${title}</span>${hint || info ? `<div class="caption">${[hint, info].filter(Boolean).join(' · ')}</div>` : ''}</div>${control}</div>`;
 };
 
 function render(el, app) {
@@ -86,7 +92,7 @@ function render(el, app) {
     ${rowHtml('משמרות קבועות', store.plans.series.length ? `${store.plans.series.length} פעילות` : null, '<button class="chip act" data-a="series" data-testid="series-button">ניהול</button>', 'נוצרות במסך ההוספה')}`;
   const look = `${rowHtml('ערכת צבעים', null, `<div class="seg">${[['system', 'אוטומטי'], ['light', 'בהיר'], ['dark', 'כהה']].map(([v, l]) => `<button aria-pressed="${theme === v}" data-theme="${v}" data-testid="theme-${v}">${l}</button>`).join('')}</div>`)}
     ${D}${rowHtml('תאריכים', null, `<div class="seg">${[['GREG', 'לועזי'], ['HEB', 'עברי'], ['BOTH', 'שניהם']].map(([v, l]) => `<button aria-pressed="${(store.local.dateMode || 'BOTH') === v}" data-date-mode="${v}" data-testid="date-mode-${v.toLowerCase()}">${l}</button>`).join('')}</div>`)}
-    ${D}${rowHtml('רטט במגע', null, `<button class="switch" role="switch" aria-checked="${store.local.haptics !== false}" aria-label="רטט במגע" data-a="haptics"></button>`)}`;
+    ${typeof root.navigator?.vibrate === 'function' ? `${D}${rowHtml('רטט במגע', null, `<button class="switch" role="switch" aria-checked="${store.local.haptics !== false}" aria-label="רטט במגע" data-a="haptics"></button>`)}` : ''}`;
   const notify = rowHtml('כל ההתראות', null, `<button class="switch" role="switch" aria-checked="${NOTIFY_KINDS.every(([k]) => notifyOn(store, k))}" aria-label="כל ההתראות" data-a="notify" data-testid="notify-all"></button>`, 'כולן יחד')
     + NOTIFY_KINDS.map(([k, title, info, testid]) => `${D}${rowHtml(title, null, `<button class="switch" role="switch" aria-checked="${notifyOn(store, k)}" aria-label="${title}" data-notify="${k}" data-testid="${testid}"></button>`, info)}`).join('');
   // Owner, Dec 26 2026: the backup lives in the account; copy, share and the Excel table are gone from the screen.
@@ -98,22 +104,20 @@ function render(el, app) {
   const PAY = [['payZelle', 'Zelle (מייל או טלפון)', 80, 'profile-pay-zelle', 'Zelle'], ['payBit', 'מספר ביט', 40, 'profile-pay-bit', 'ביט'], ['payBank', 'פרטי חשבון בנק', 160, 'profile-pay-bank', 'בנק']];
   const brand = `<div class="row set-brand" style="align-items:center;margin-top:24px">${U().logo(28)}<span class="caption">שכר עבודות אישי</span></div>`;
   if (IOS) {
-    // iOS Settings: a profile card on top, then inset grouped lists with a small heading above each and every row in view.
+    // iOS Settings: inset grouped lists with a small heading above each and every row in view. The account shows once, in its own list.
     const sec = (title, body, foot = '') => `<section class="set-group ios-group" data-group="${title}">${title ? `<h2 class="ios-cap" data-testid="settings-${title}">${title}</h2>` : ''}<div class="card set-body">${body}</div>${foot ? `<p class="ios-foot">${foot}</p>` : ''}</section>`;
     const field = (label, input) => `<label class="row ios-row ios-field"><span class="ios-title">${label}</span>${input}</label>`;
-    const who = [store.local.name, store.local.lastName].filter(Boolean).join(' ');
     el.innerHTML = `<h1 class="page-title">הגדרות</h1>
-  <button class="ios-profile card" data-a="to-account" data-testid="settings-profile"><span class="ios-avatar">${who ? esc(who.trim()[0]) : SVG('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>')}</span>
-    <span class="grow"><b>${esc(who || 'הפרופיל שלי')}</b><small>${esc(acct ? (acct.email || 'מחובר') : 'לא מחובר · הנתונים שמורים רק במכשיר הזה')}</small></span>${CHEV}</button>
   <div class="set-groups ios-groups">
   ${sec('עבודה', work)}
   ${sec('מראה ותחושה', look)}
   ${sec('התראות', notify)}
-  ${sec('הפרטים שלי', field('שם פרטי', `<input class="input" data-f="name" value="${esc(store.local.name || '')}" placeholder="חובה לדוחות" aria-label="שם פרטי" maxlength="40" data-testid="profile-name">`)
-    + field('שם משפחה', `<input class="input" data-f="last" value="${esc(store.local.lastName || '')}" placeholder="לא חובה" aria-label="שם משפחה" maxlength="40" data-testid="profile-last-name">`))}
+  ${sec('הפרטים שלי', `<div class="row ios-row ios-field ios-names"><span class="ios-title">שם</span>
+    <input class="input" data-f="name" value="${esc(store.local.name || '')}" placeholder="שם פרטי" aria-label="שם פרטי" maxlength="40" data-testid="profile-name">
+    <input class="input" data-f="last" value="${esc(store.local.lastName || '')}" placeholder="שם משפחה" aria-label="שם משפחה" maxlength="40" data-testid="profile-last-name"></div>`)}
   ${sec('פרטים לקבלת תשלום', `<div data-testid="pay-fields">${PAY.map(([k, l, max, id, short]) => field(short, `<input class="input" data-pay="${k}" value="${esc(store.local[k] || '')}" placeholder="${l}" aria-label="${l}" maxlength="${max}" data-testid="${id}"${k === 'payBit' ? ' inputmode="tel"' : ''}>`)).join('')}</div>`,
     'לא חובה. בכל שיתוף של דוח אפשר לבחור אם לצרף אותם, והם נשמרים רק במכשיר הזה.')}
-  ${sec('חשבון', `<div data-testid="account-card">${root.KisAccount.settingsHtml()}</div>${rowHtml('הסיכומים שלי', null, '<button class="chip act" data-a="recaps" data-testid="recaps-button">פתיחה</button>', 'כל הסיכומים החודשיים והשנתיים')}${backup}`)}
+  ${sec('חשבון', `<div data-testid="account-card">${root.KisAccount.settingsHtml()}</div>${rowHtml('הסיכומים שלי', null, '<button class="chip act" data-a="recaps" data-testid="recaps-button">פתיחה</button>', 'כל הסיכומים החודשיים והשנתיים')}${backup}<div data-account-out>${root.KisAccount.signOutHtml()}</div>`)}
   ${sec('עזרה ומשוב', rowHtml('דיווח על תקלה או הצעה', null, '<button class="chip act" data-a="feedback-open" data-testid="feedback-open">כתיבה</button>') + D + help)}
   ${sec('', `<div class="ios-danger">${erase}</div>`)}
   </div>${brand}`;
@@ -144,13 +148,15 @@ function render(el, app) {
     const head = el.querySelector(`[data-section="${t}"]`); head?.focus({ preventScroll: true }); head?.scrollIntoView({ block: 'nearest' });
   });
   // Opened from elsewhere (the bell's "התראות"): that card is in view.
-  if (section) el.querySelector('.set-group.on')?.scrollIntoView({ block: 'nearest' });
+  // iPhone: every row is already open, so the page goes to that list once (after app.go's own scroll to the top).
+  if (section && IOS) { const at = section === 'עזרה' ? 'עזרה ומשוב' : section; section = null;
+    requestAnimationFrame(() => el.querySelector(`[data-group="${at}"]`)?.scrollIntoView({ block: 'start' })); }
+  else if (section) el.querySelector('.set-group.on')?.scrollIntoView({ block: 'nearest' });
   // The feedback form is the feedback card's content (no second step); sending folds the card.
   const fbInline = q('[data-testid=feedback-inline]');
   if (fbInline) feedbackForm(fbInline, app, () => { section = null; render(el, app); });
-  // iPhone: the feedback form opens in a sheet; the profile card scrolls to the account.
+  // iPhone: the feedback form opens in a sheet.
   q('[data-a=feedback-open]')?.addEventListener('click', () => U().sheet('feedback-sheet', (s, close) => { s.style.display = 'grid'; s.style.gap = '10px'; feedbackForm(s, app, close, true); }));
-  q('[data-a=to-account]')?.addEventListener('click', () => el.querySelector('[data-group="הפרטים שלי"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   root.KisAccount.bindSettings(el);
   // Saved as typed, without redrawing the page (no lost taps or focus).
   q('[data-f=name]').addEventListener('input', e => store.setLocal('name', e.target.value.trim().slice(0, 40), true));
@@ -179,7 +185,7 @@ function render(el, app) {
   el.querySelectorAll('[data-theme]').forEach(b => b.onclick = () => { store.setLocal('theme', b.dataset.theme); app.applyTheme(); });
   // Owner feedback 2.3.1: civil, Hebrew or both, in the app, the shared reports and History's weeks.
   el.querySelectorAll('[data-date-mode]').forEach(b => b.onclick = () => { store.setLocal('dateMode', b.dataset.dateMode, true); app.applyTextChoices(); app.refresh(); });
-  q('[data-a=haptics]').onclick = () => store.setLocal('haptics', store.local.haptics === false);
+  q('[data-a=haptics]')?.addEventListener('click', () => store.setLocal('haptics', store.local.haptics === false));
   q('[data-a=download]').onclick = () => download('salary-backup.json', backupText(store), 'application/json');
   q('[data-a=import]').onclick = () => importSheet(app);
   q('[data-a=auto]').onclick = e => { store.setLocal('autoConfirm', store.local.autoConfirm === false, true); e.currentTarget.setAttribute('aria-checked', store.local.autoConfirm !== false); };
@@ -665,5 +671,5 @@ function feedbackForm(el, app, close, heading = false) {
   }
 }
 
-root.KisSettings = { feedbackSending: () => feedbackSending, open: name => { section = name || null; }, render, recoveryPanel, bindRecovery, recoverySheet, feedbackSheet, feedbackReport, event, placeSheet, placesSheet, backupText, downloadBackup, dueReminders, importSheet, notificationsSheet, notes, unread };
+root.KisSettings = { iosRow, feedbackSending: () => feedbackSending, open: name => { section = name || null; }, render, recoveryPanel, bindRecovery, recoverySheet, feedbackSheet, feedbackReport, event, placeSheet, placesSheet, backupText, downloadBackup, dueReminders, importSheet, notificationsSheet, notes, unread };
 })(globalThis);

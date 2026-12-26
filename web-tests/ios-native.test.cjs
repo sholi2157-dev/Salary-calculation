@@ -1,6 +1,6 @@
 'use strict';
 // iPhone-only native look: the class is set for iPhone alone, every rule of ios.css is scoped to it,
-// and "רטט במגע" has a way to tick on iPhone, where navigator.vibrate does not exist.
+// and nothing is offered there that an iPhone cannot do (vibration).
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 const root = path.join(__dirname, '..'), read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 
@@ -20,11 +20,11 @@ test('every rule in ios.css applies only on iPhone', () => {
   for (const s of selectors) for (const one of top(s)) assert.match(one, /^html\.ios\b/, one);
 });
 
-test('haptic falls back to the iPhone switch tick and keeps the keyboard', () => {
-  const ui = read('web/kis/ui.js');
-  assert.match(ui, /type="checkbox" switch/);
-  assert.match(ui, /INPUT\|TEXTAREA\|SELECT/);
+test('no vibration setting where the browser cannot vibrate (iPhone, computer Safari)', () => {
+  const ui = read('web/kis/ui.js'), settings = read('web/kis/settings.js');
+  assert.doesNotMatch(ui, /type="checkbox" switch/);
   assert.match(ui, /local\.haptics === false\) return/);
+  assert.match(settings, /typeof root\.navigator\?\.vibrate === 'function' \? `\$\{D\}\$\{rowHtml\('רטט במגע'/);
 });
 
 test('settings on an iPhone: inset grouped lists, backup in the account, copy/share/Excel gone (owner, Dec 26 2026)', () => {

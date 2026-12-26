@@ -297,12 +297,23 @@ async function signOut() {
 // ---- settings: the account card and the conflicts ----
 function settingsHtml() {
   const { esc } = U(), s = readState(localStorage);
+  const row = root.KisSettings?.iosRow?.();
+  if (row && !account.user) return row('לא מחובר', null, '<button class="chip act" data-acc="signin" data-testid="account-signin">התחברות</button>', 'הנתונים שמורים רק במכשיר הזה', 'חשבון');
   if (!account.user) return `<div class="row" style="align-items:center;min-height:58px"><div class="grow"><b>לא מחובר</b><div class="caption">הנתונים שמורים רק בדפדפן הזה</div></div><button class="chip act" data-acc="signin" data-testid="account-signin">התחברות</button></div>`;
   const st = account.sync?.status() || {}, when = st.lastSync ? new Date(st.lastSync).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }) : null;
   const line = account.status === 'syncing' ? 'מסנכרן…' : account.status === 'offline' ? 'אין חיבור. השינויים יישלחו כשהחיבור יחזור' : account.status === 'error' ? 'הסנכרון לא הצליח. ננסה שוב בקרוב' : when ? `מסונכרן · ${when}` : 'מסונכרן';
+  // iPhone: the same rows as every other list in Settings. Signing out is the list's last row (signOutHtml).
+  if (row) return row(`<bdi dir="ltr" class="ios-mail">${esc(s.email || account.user.email || 'מחובר')}</bdi>`, null, '<button class="chip ios-go ios-do" data-acc="now" data-testid="account-sync">סנכרון</button>', `<span data-testid="account-status">${esc(line)}</span>`, 'חשבון')
+    + (st.conflicts ? row(st.conflicts === 1 ? 'שינוי אחד ממתין לבחירה' : st.conflicts + ' שינויים ממתינים לבחירה', null, '<button class="chip act" data-acc="conflicts" data-testid="account-conflicts">בחירה</button>', 'אותה משמרת השתנתה כאן ובמכשיר אחר', 'שינויים לבחירה') : '')
+    + row('עוזרי AI', null, '<button class="chip act" data-acc="assistants" data-testid="account-assistants">ניהול</button>', 'חיבור והרשאות');
   return `<div class="row" style="align-items:center;min-height:58px"><div class="grow" style="min-width:0"><b style="overflow-wrap:anywhere">${esc(s.email || account.user.email || '')}</b><div class="caption" data-testid="account-status">${esc(line)}</div></div><button class="chip act" data-acc="now">סנכרון</button></div>
     ${st.conflicts ? `<div class="divider"></div><div class="row" style="align-items:center;min-height:58px"><div class="grow"><b>${st.conflicts === 1 ? 'שינוי אחד ממתין לבחירה' : st.conflicts + ' שינויים ממתינים לבחירה'}</b><div class="caption">אותה משמרת השתנתה כאן ובמכשיר אחר</div></div><button class="chip act" data-acc="conflicts" data-testid="account-conflicts">בחירה</button></div>` : ''}
     <div class="row" style="padding:6px 0"><button class="btn small ghost grow" data-acc="assistants" data-testid="account-assistants">עוזרי AI</button><button class="btn small ghost grow" data-acc="signout" data-testid="account-signout">התנתקות</button></div>`;
+}
+/** The iPhone list's last row; elsewhere signing out stays inside the account card. */
+function signOutHtml() {
+  const row = root.KisSettings?.iosRow?.();
+  return row && account.user ? row('התנתקות', null, '<button class="chip ios-go" data-acc="signout" data-testid="account-signout" aria-label="התנתקות"></button>') : '';
 }
 function bindSettings(el) {
   el.querySelector('[data-acc=signin]')?.addEventListener('click', () => { account.status = navigator.onLine === false ? 'offline' : 'local'; connect(); showGate(); });
@@ -398,5 +409,5 @@ async function undo(fb, uid, ref) {
 
 const GOOGLE = '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 
-root.KisAccount = { eraseDevice, eraseAccount, init, storageFor, scoped, readState, settingsHtml, bindSettings, conflictsSheet, assistantsSheet, state: account };
+root.KisAccount = { eraseDevice, eraseAccount, init, storageFor, scoped, readState, settingsHtml, signOutHtml, bindSettings, conflictsSheet, assistantsSheet, state: account };
 })(globalThis);

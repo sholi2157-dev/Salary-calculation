@@ -1,6 +1,6 @@
 // iPhone only (html.ios): the native touches CSS can't do. A sheet follows the finger down from its top (or from
 // anywhere once its content is scrolled to the top) and closes past a third of its height or on a quick flick,
-// exactly like a tap outside it. A switch gives the system tick when it flips (KisUi.haptic, "רטט במגע" respected).
+// exactly like a tap outside it.
 const ios = document.documentElement.classList.contains('ios');
 
 function dragToClose(sheet) {
@@ -80,7 +80,6 @@ if (ios) {
   swipeRows();
   new MutationObserver(list => { for (const m of list) for (const n of m.addedNodes) if (n.classList?.contains('scrim')) { const s = n.querySelector(':scope > .sheet'); if (s && !s.classList.contains('popover') && !s.classList.contains('ios-alert')) dragToClose(s); } })
     .observe(document.body, { childList: true });
-  document.addEventListener('click', e => { if (e.isTrusted && e.target.closest?.('.switch')) window.KisUi?.haptic?.('tick'); }, true);
   // Large title: once the page's own title scrolls under the top edge, a small copy of it shows there (as in iOS).
   const bar = document.querySelector('.header-bar'), page = document.getElementById('page');
   if (bar && page) {
