@@ -9,7 +9,10 @@ function block(sel) {
   return out;
 }
 const light = block(':root'), dark = { ...light, ...block(':root[data-theme="dark"]') };
-const hex = (t, v) => { let x = t[v]; for (let i = 0; i < 4 && /^var\(--/.test(x); i++) x = t[x.slice(6, -1)]; assert.match(x, /^#[0-9A-F]{6}$/i, v + '=' + x); return x; };
+// A translucent track (owner, Dec 27 2026: the dark switch is see-through, not white) is measured as laid over the surface.
+const mix = (t, x) => { const m = /^color-mix\(in srgb, var\(--([\w-]+)\) (\d+)%, transparent\)$/.exec(x); if (!m) return x;
+  const a = hex(t, m[1]), b = hex(t, 'surface'), k = +m[2] / 100; return '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * k + parseInt(b.slice(i, i + 2), 16) * (1 - k)).toString(16).padStart(2, '0')).join(''); };
+const hex = (t, v) => { let x = t[v]; x = mix(t, x); for (let i = 0; i < 4 && /^var\(--/.test(x); i++) x = t[x.slice(6, -1)]; assert.match(x, /^#[0-9A-F]{6}$/i, v + '=' + x); return x; };
 const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 const TEXT = [['ink', 'bg'], ['ink', 'surface'], ['muted', 'surface'], ['muted', 'bg'], ['ink', 'sunk'], ['paid', 'bg'], ['paid', 'surface'],
