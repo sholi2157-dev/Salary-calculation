@@ -51,8 +51,8 @@ const seed = {
     const {ctx,page}=await open({width:360,height:800}, 'dark');
     await page.click(tid('add-shift'));
     const days=await page.locator('.days button').evaluateAll(es=>es.map(e=>({day:+e.dataset.day,text:e.textContent})));
-    assert.equal(days.length,7);assert.match(days[3].text,/היום/);
-    for(let i=0;i<7;i++) {const d=new Date(days[3].day);d.setDate(d.getDate()+i-3);assert.equal(days[i].day,+d);}
+    assert.equal(days.length,6);assert.match(days[3].text,/היום/);
+    for(let i=0;i<6;i++) {const d=new Date(days[3].day);d.setDate(d.getDate()+i-3);assert.equal(days[i].day,+d);}
     assert.equal(await page.getByText('התחלה נפוצה:').count(),0);
     await page.click(tid('mode-hours'));await setDuration(page,'1.40');await page.fill(tid('rate-input'),'60');
     assert.match(await page.textContent(tid('editor-meta')),/1:40/);
@@ -195,7 +195,7 @@ const seed = {
     await page.click(tid('add-shift')); await page.click('.time-box[data-t=START] > .caption');
     await page.keyboard.type('0600'); await page.keyboard.press('Enter'); await page.keyboard.type('0630'); await page.keyboard.press('Enter');
     await page.locator('[data-day]').nth(1).click(); // today is index 3; two days ago is index 1
-    await page.click(tid('editor-repeat')); assert.ok(await page.isVisible(tid('repeat-explain')));
+    await page.click(tid('editor-repeat')); assert.ok(await page.isVisible(tid('repeat-switch')));
     await page.click(tid('repeat-switch'));
     for (let i = 0; i < 7; i++) { const b = page.locator(tid('repeat-day-' + i)); if ((await b.getAttribute('aria-pressed')) !== 'true') await b.click(); }
     assert.match(await page.textContent(tid('repeat-preview')), /ייכנסו ללוח/);

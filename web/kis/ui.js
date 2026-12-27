@@ -243,27 +243,44 @@ function owedShare(text, title = 'שיתוף') {
 }
 function showText(text, title = 'טקסט לשיתוף') {
   sheet('share-text-sheet', (el, close) => {
-    el.innerHTML = `<h2>${esc(title)}</h2><p class="caption">אפשר לסמן ולהעתיק את הטקסט.</p><textarea class="input" rows="8" readonly>${esc(text)}</textarea><button class="btn primary">סגירה</button>`;
+    el.innerHTML = `<h2>${esc(title)}</h2><textarea class="input" rows="8" readonly>${esc(text)}</textarea><button class="btn primary">סגירה</button>`;
     el.querySelector('button').onclick = close; el.querySelector('textarea').select();
   });
 }
-// iPhone has no navigator.vibrate, so "רטט במגע" did nothing there. Safari gives the system tick when a switch-style
-// checkbox flips (iOS 18 and later), so a hidden one is flipped instead: one tick, two for success, three for a warning.
-// Never while a field has the keyboard, because a flip could take the focus and close it.
-let iosTicker = null;
-function iosTick() {
+// Android: navigator.vibrate. iPhone has no navigator.vibrate; Safari ticks when a switch-style checkbox flips, but since
+// iOS 26.5 only a real finger flip ticks (a script's click() is silent). So the tap is borrowed: as a finger lifts on a
+// button, a transparent label is put under it, inside that button. The tap's click lands on the label and bubbles up as
+// usual; if a handler then asks for a haptic, the label gets a hidden switch and the same tap flips it: one tick per tap.
+// No haptic asked, no switch: the label does nothing and is gone a moment later. It cannot be checked without a real iPhone.
+const iosTicks = () => isIOS() && !root.navigator?.vibrate && typeof root.HTMLInputElement === 'function' && 'switch' in root.HTMLInputElement.prototype;
+let borrowed = null;
+function borrowTap(e) {
+  const t = e.changedTouches?.[0]; if (!t || e.touches?.length || root.Kis?.store?.local.haptics === false) return;
   const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a?.isContentEditable) return;
-  if (!iosTicker?.isConnected) {
-    iosTicker = document.createElement('label'); iosTicker.setAttribute('aria-hidden', 'true');
-    iosTicker.style.cssText = 'position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
-    iosTicker.innerHTML = '<input type="checkbox" switch tabindex="-1">'; document.body.append(iosTicker);
-  }
-  iosTicker.click();
+  const hit = document.elementFromPoint(t.clientX, t.clientY);
+  const host = hit?.closest?.('button, a[href], [role=switch], [role=button], [role=tab], [role=radio]');
+  if (!host || host.closest('label, input, textarea, select, [contenteditable]')) return;
+  const lab = document.createElement('label'); lab.setAttribute('aria-hidden', 'true'); lab.className = 'ios-tap';
+  lab.style.cssText = `position:fixed;left:${t.clientX - 22}px;top:${t.clientY - 22}px;width:44px;height:44px;margin:0;padding:0;border:0;opacity:0;z-index:2147483647;pointer-events:auto`;
+  host.append(lab);
+  // A transformed or filtered ancestor moves "fixed"; put it back under the finger.
+  const r = lab.getBoundingClientRect(); lab.style.left = `${t.clientX - 22 - (r.left - (t.clientX - 22))}px`; lab.style.top = `${t.clientY - 22 - (r.top - (t.clientY - 22))}px`;
+  borrowed = lab; setTimeout(() => { lab.remove(); if (borrowed === lab) borrowed = null; }, 450);
 }
+function iosTick() {
+  const lab = borrowed; if (!lab?.isConnected || lab.firstChild) return;
+  const sw = document.createElement('input'); sw.type = 'checkbox'; sw.setAttribute('switch', ''); sw.tabIndex = -1;
+  sw.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0';
+  // The flip's own click stays here, so the button's handler does not run a second time.
+  sw.addEventListener('click', ev => ev.stopPropagation());
+  lab.append(sw); borrowed = null;
+}
+if (root.document && iosTicks()) root.document.addEventListener('touchend', borrowTap, { capture: true, passive: true });
+const canVibrate = () => typeof root.navigator?.vibrate === 'function' || iosTicks();
 const haptic = (kind = 'tap') => { try {
   if (root.Kis?.store?.local.haptics === false) return;
-  if (navigator.vibrate) { navigator.vibrate({ tap: 8, success: [12, 60, 22], warn: [35, 50, 35], tick: 4 }[kind] || 8); return; }
-  if (isIOS()) { iosTick(); for (let k = 1; k < ({ success: 2, warn: 3 }[kind] || 1); k++) setTimeout(iosTick, k * 90); }
+  if (navigator.vibrate) navigator.vibrate({ tap: 8, success: [12, 60, 22], warn: [35, 50, 35], tick: 4 }[kind] || 8);
+  else if (iosTicks()) iosTick();
 } catch {} };
 const ICON = {
   people: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6.5 6.5 0 0 1 3.5 6"/></svg>',
@@ -324,5 +341,5 @@ if (root.document) followKeyboard();
 
 root.KisUi = { isIOS, focusMark, focusRestore, topDialog, actionSheet, orderedPlaces, DAY_SHORT, MONTHS, PLACES, esc, number, money, moneyHtml, hours, hm, duration, startOfDay, shortDate, dayLabel, dayLabelLong, monthKey, monthName,
   isDark, placeOf, accent, accentInk, avatar, timeLabel, subtitle, upcoming, shiftCard, toast, sheet, closeTopSheet, anySheet, confirmSheet, copy, shareOrCopy, owedShare,
-  showText, haptic, ICON, logo, infoDot };
+  showText, haptic, canVibrate, ICON, logo, infoDot };
 })(globalThis);

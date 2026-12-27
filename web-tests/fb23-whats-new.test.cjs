@@ -59,10 +59,15 @@ test('2.4.2: four highlights, the same lines as Android', () => {
   if (fs.existsSync(kt)) { const src = fs.readFileSync(kt, 'utf8'); for (const line of W.NOTES['2.4.2']) assert.ok(src.includes(line), 'Android has: ' + line); }
 });
 
-test('2.4.3: this site is 2.4.3 with its two highlights, the same lines as Android', () => {
-  assert.equal(W.VERSION, '2.4.3');
+test('2.4.3: two highlights, the same lines as Android', () => {
   assert.deepEqual(W.NOTES['2.4.3'], ['אפשר לשמור משמרת אחת בכמה ימים: בוחרים ימים בלוח, והיא נשמרת באותן שעות ובאותם פרטים בכל אחד מהם.', 'הלוח מראה תאריך עברי, לועזי או את שניהם, לפי מה שבחרת בהגדרות.']);
   for (const line of W.NOTES['2.4.3']) assert.doesNotMatch(line, /תקלה|באג|תיקון/);
   const kt = path.join(__dirname, '..', 'app/src/main/java/com/example/ui/kis/KisWhatsNew.kt');
   if (fs.existsSync(kt)) { const src = fs.readFileSync(kt, 'utf8'); for (const line of W.NOTES['2.4.3']) assert.ok(src.includes(line), 'Android has: ' + line); }
+});
+
+test('2.4.4: this site is 2.4.4 (website only) with two feature lines', () => {
+  assert.equal(W.VERSION, '2.4.4');
+  assert.equal(W.NOTES['2.4.4'].length, 2);
+  for (const line of W.NOTES['2.4.4']) assert.doesNotMatch(line, /תקלה|באג|תיקון/);
 });
