@@ -7,7 +7,7 @@
 (function (root) {
 'use strict';
 /** This site's release (bump at publish, with the Android versionName). */
-const VERSION = '2.4.3';
+const VERSION = '2.4.4';
 // 2.3.0: placeholder draft; the final wording may be replaced at publish time. 3–5 short lines, features only.
 const NOTES = {
   '2.3.0': [
@@ -46,6 +46,11 @@ const NOTES = {
   '2.4.3': [
     'אפשר לשמור משמרת אחת בכמה ימים: בוחרים ימים בלוח, והיא נשמרת באותן שעות ובאותם פרטים בכל אחד מהם.',
     'הלוח מראה תאריך עברי, לועזי או את שניהם, לפי מה שבחרת בהגדרות.',
+  ],
+  // 2.4.4: website only (Dec 27 2026; the Android app stays 2.4.3). Draft lines; the owner may change the wording.
+  '2.4.4': [
+    'גם בעריכת משמרת אפשר לבחור עוד ימים בלוח, וכל יום נוסף נשמר כמשמרת חדשה.',
+    'מסך ההגדרות באייפון נקי ומסודר יותר: החשבון במקום אחד, והשם הפרטי ושם המשפחה בשורה אחת.',
   ],
 };
 const KEY = 'whatsNewSeen';

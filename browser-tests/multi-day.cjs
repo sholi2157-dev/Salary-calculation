@@ -42,7 +42,7 @@ const target=await p.evaluate(()=>window.Kis.store.data.entries.find(e=>e.notes=
 await p.evaluate(id=>window.KisEditor.open(window.Kis,{entry:window.Kis.store.data.entries.find(e=>e.id===id)}),target.id); await p.waitForSelector('[data-testid=edit-page]');
 assert.equal(await p.isDisabled('[data-testid=save-shift]'),true);
 await p.click('[data-testid=editor-other-date]'); await p.waitForSelector('[data-testid=days-sheet]');
-assert.match(await p.textContent('[data-testid=days-explain]'),/נשארת ביום שלה/);
+assert.match(await p.textContent('[data-testid=days-explain]'),/משמרת חדשה/);
 const eDays=[1,2].map(k=>((today-1+k)%last)+1);
 for(const x of eDays) await p.click(`[data-testid=month-day-${x}]`);
 await shot('web-edit-several-days-sheet');

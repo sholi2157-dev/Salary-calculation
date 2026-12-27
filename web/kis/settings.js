@@ -86,18 +86,18 @@ function render(el, app) {
     ['התראות', notifySubtitle(store)],
     ['עזרה', 'האפליקציה לאנדרואיד וההדרכה'], ['משוב ותקלות', 'דיווח על תקלה או הצעה'], ['חשבון', acct ? (acct.email || 'מחובר') : 'השם שלך · לא מחובר']]);
   const D = '<div class="divider"></div>';
-  const work = `${rowHtml('מקום ברירת מחדל', null, `<button class="chip act" data-a="places" data-testid="places-button">${esc(def || 'הוספה')}</button>`, 'נבחר לבד במשמרת חדשה')}
-    ${D}${rowHtml('מטבע ברירת מחדל', null, `<div class="seg">${['₪', '$'].map(c => `<button aria-pressed="${prefs.mainCurrency === c}" data-cur="${c}">${c}</button>`).join('')}</div>`, 'כל משמרת שומרת את המטבע שלה')}
-    ${D}${rowHtml('רישום אוטומטי של משמרות קבועות', null, `<button class="switch" role="switch" aria-checked="${store.local.autoConfirm !== false}" data-a="auto" aria-label="רישום אוטומטי" data-testid="auto-confirm"></button>`, 'כשהזמן נגמר היא נרשמת לבד. תמיד אפשר לבטל')}
-    ${rowHtml('משמרות קבועות', store.plans.series.length ? `${store.plans.series.length} פעילות` : null, '<button class="chip act" data-a="series" data-testid="series-button">ניהול</button>', 'נוצרות במסך ההוספה')}`;
+  const work = `${rowHtml('מקום ברירת מחדל', null, `<button class="chip act" data-a="places" data-testid="places-button">${esc(def || 'הוספה')}</button>`)}
+    ${D}${rowHtml('מטבע ברירת מחדל', null, `<div class="seg">${['₪', '$'].map(c => `<button aria-pressed="${prefs.mainCurrency === c}" data-cur="${c}">${c}</button>`).join('')}</div>`)}
+    ${D}${rowHtml('רישום אוטומטי של משמרות קבועות', null, `<button class="switch" role="switch" aria-checked="${store.local.autoConfirm !== false}" data-a="auto" aria-label="רישום אוטומטי" data-testid="auto-confirm"></button>`)}
+    ${rowHtml('משמרות קבועות', store.plans.series.length ? `${store.plans.series.length} פעילות` : null, '<button class="chip act" data-a="series" data-testid="series-button">ניהול</button>')}`;
   const look = `${rowHtml('ערכת צבעים', null, `<div class="seg">${[['system', 'אוטומטי'], ['light', 'בהיר'], ['dark', 'כהה']].map(([v, l]) => `<button aria-pressed="${theme === v}" data-theme="${v}" data-testid="theme-${v}">${l}</button>`).join('')}</div>`)}
     ${D}${rowHtml('תאריכים', null, `<div class="seg">${[['GREG', 'לועזי'], ['HEB', 'עברי'], ['BOTH', 'שניהם']].map(([v, l]) => `<button aria-pressed="${(store.local.dateMode || 'BOTH') === v}" data-date-mode="${v}" data-testid="date-mode-${v.toLowerCase()}">${l}</button>`).join('')}</div>`)}
-    ${typeof root.navigator?.vibrate === 'function' ? `${D}${rowHtml('רטט במגע', null, `<button class="switch" role="switch" aria-checked="${store.local.haptics !== false}" aria-label="רטט במגע" data-a="haptics"></button>`)}` : ''}`;
-  const notify = rowHtml('כל ההתראות', null, `<button class="switch" role="switch" aria-checked="${NOTIFY_KINDS.every(([k]) => notifyOn(store, k))}" aria-label="כל ההתראות" data-a="notify" data-testid="notify-all"></button>`, 'כולן יחד')
-    + NOTIFY_KINDS.map(([k, title, info, testid]) => `${D}${rowHtml(title, null, `<button class="switch" role="switch" aria-checked="${notifyOn(store, k)}" aria-label="${title}" data-notify="${k}" data-testid="${testid}"></button>`, info)}`).join('');
+    ${root.KisUi?.canVibrate?.() ? `${D}${rowHtml('רטט במגע', null, `<button class="switch" role="switch" aria-checked="${store.local.haptics !== false}" aria-label="רטט במגע" data-a="haptics"></button>`)}` : ''}`;
+  const notify = rowHtml('כל ההתראות', null, `<button class="switch" role="switch" aria-checked="${NOTIFY_KINDS.every(([k]) => notifyOn(store, k))}" aria-label="כל ההתראות" data-a="notify" data-testid="notify-all"></button>`)
+    + NOTIFY_KINDS.map(([k, title, info, testid]) => `${D}${rowHtml(title, null, `<button class="switch" role="switch" aria-checked="${notifyOn(store, k)}" aria-label="${title}" data-notify="${k}" data-testid="${testid}"></button>`)}`).join('');
   // Owner, Dec 26 2026: the backup lives in the account; copy, share and the Excel table are gone from the screen.
-  const backup = `${rowHtml('הורדת גיבוי', null, '<button class="chip act" data-a="download" data-testid="backup-download">הורדה</button>', 'קובץ אחד עם כל המשמרות וההגדרות')}
-    ${D}${rowHtml('ייבוא נתונים', null, '<button class="chip act" data-a="import" data-testid="import-button">בחירת קובץ</button>', 'מקובץ גיבוי או מטבלה')}`;
+  const backup = `${rowHtml('הורדת גיבוי', null, '<button class="chip act" data-a="download" data-testid="backup-download">הורדה</button>')}
+    ${D}${rowHtml('ייבוא נתונים', null, '<button class="chip act" data-a="import" data-testid="import-button">בחירת קובץ</button>')}`;
   const help = `${homeHint(store) ? `${rowHtml('הוספה למסך הבית', 'בספארי: שיתוף ← ״הוספה למסך הבית״', '<button class="chip act" data-a="home-hint-ok" data-testid="home-hint-ok">הבנתי</button>')}${D}` : ''}${rowHtml('האפליקציה לאנדרואיד', null, '<button class="chip act" data-a="android-download">הורדה והסבר</button>')}${D}${rowHtml('הצגת ההדרכה מחדש', null, '<button class="chip act" data-a="tour" data-testid="replay-tour">הצגה</button>')}`;
   const erase = `<button class="link" style="color:var(--danger,#c2362b);padding-inline:0;min-height:44px" data-a="erase" data-testid="account-erase">מחיקה מהמכשיר הזה</button>
     ${root.KisAccount.state.user ? '<button class="link" style="color:var(--danger,#c2362b);padding-inline:0;min-height:44px" data-a="erase-account" data-testid="account-erase-all">מחיקה מהחשבון ומכל המכשירים</button>' : ''}`;
@@ -115,9 +115,8 @@ function render(el, app) {
   ${sec('הפרטים שלי', `<div class="row ios-row ios-field ios-names"><span class="ios-title">שם</span>
     <input class="input" data-f="name" value="${esc(store.local.name || '')}" placeholder="שם פרטי" aria-label="שם פרטי" maxlength="40" data-testid="profile-name">
     <input class="input" data-f="last" value="${esc(store.local.lastName || '')}" placeholder="שם משפחה" aria-label="שם משפחה" maxlength="40" data-testid="profile-last-name"></div>`)}
-  ${sec('פרטים לקבלת תשלום', `<div data-testid="pay-fields">${PAY.map(([k, l, max, id, short]) => field(short, `<input class="input" data-pay="${k}" value="${esc(store.local[k] || '')}" placeholder="${l}" aria-label="${l}" maxlength="${max}" data-testid="${id}"${k === 'payBit' ? ' inputmode="tel"' : ''}>`)).join('')}</div>`,
-    'לא חובה. בכל שיתוף של דוח אפשר לבחור אם לצרף אותם, והם נשמרים רק במכשיר הזה.')}
-  ${sec('חשבון', `<div data-testid="account-card">${root.KisAccount.settingsHtml()}</div>${rowHtml('הסיכומים שלי', null, '<button class="chip act" data-a="recaps" data-testid="recaps-button">פתיחה</button>', 'כל הסיכומים החודשיים והשנתיים')}${backup}<div data-account-out>${root.KisAccount.signOutHtml()}</div>`)}
+  ${sec('פרטים לקבלת תשלום', `<div data-testid="pay-fields">${PAY.map(([k, l, max, id, short]) => field(short, `<input class="input" data-pay="${k}" value="${esc(store.local[k] || '')}" placeholder="${l}" aria-label="${l}" maxlength="${max}" data-testid="${id}"${k === 'payBit' ? ' inputmode="tel"' : ''}>`)).join('')}</div>`)}
+  ${sec('חשבון', `<div data-testid="account-card">${root.KisAccount.settingsHtml()}</div>${rowHtml('הסיכומים שלי', null, '<button class="chip act" data-a="recaps" data-testid="recaps-button">פתיחה</button>')}${backup}<div data-account-out>${root.KisAccount.signOutHtml()}</div>`)}
   ${sec('עזרה ומשוב', rowHtml('דיווח על תקלה או הצעה', null, '<button class="chip act" data-a="feedback-open" data-testid="feedback-open">כתיבה</button>') + D + help)}
   ${sec('', `<div class="ios-danger">${erase}</div>`)}
   </div>${brand}`;
@@ -131,10 +130,9 @@ function render(el, app) {
   ${group('עזרה', help)}
   ${group('חשבון', `<div class="row" style="padding:10px 0 4px"><input class="input grow" style="min-width:0" data-f="name" value="${esc(store.local.name || '')}" placeholder="שם פרטי" aria-label="שם פרטי" maxlength="40" data-testid="profile-name">
     <input class="input grow" style="min-width:0" data-f="last" value="${esc(store.local.lastName || '')}" placeholder="שם משפחה" aria-label="שם משפחה" maxlength="40" data-testid="profile-last-name"></div>
-    <div style="display:grid;gap:8px;padding:6px 0" data-testid="pay-fields"><b class="label">פרטים לקבלת תשלום (לא חובה)</b>
-      <span class="caption">בכל שיתוף של דוח אפשר לבחור אם לצרף אותם. נשמרים רק במכשיר הזה.</span>
+    <div style="display:grid;gap:8px;padding:6px 0" data-testid="pay-fields"><b class="label">פרטים לקבלת תשלום</b>
       ${PAY.map(([k, l, max, id]) => `<input class="input" data-pay="${k}" value="${esc(store.local[k] || '')}" placeholder="${l}" aria-label="${l}" maxlength="${max}" data-testid="${id}"${k === 'payBit' ? ' inputmode="tel"' : ''}>`).join('')}</div>
-    ${D}${rowHtml('הסיכומים שלי', null, '<button class="chip act" data-a="recaps" data-testid="recaps-button">פתיחה</button>', 'כל הסיכומים החודשיים והשנתיים')}
+    ${D}${rowHtml('הסיכומים שלי', null, '<button class="chip act" data-a="recaps" data-testid="recaps-button">פתיחה</button>')}
     ${D}${backup}
     ${D}<div data-testid="account-card">${root.KisAccount.settingsHtml()}</div>
     <div style="display:grid;justify-items:start;padding:4px 0">${erase}</div>`)}

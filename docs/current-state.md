@@ -339,3 +339,10 @@ dashboard, then the updated artifact deployed to the same eta origin.
 Current production remains 67f4e1a. No claim of collected traffic or live metrics.
 The connected tools have no analytics-enable operation; browser fallback requires
 owner approval under the current browser capability instructions.
+
+# Web 2.4.4 — 2026-12-27 (website only; Android stays 2.4.3)
+- iPhone Settings cleanup (above) plus: explanation lines removed from Settings rows, the payment-details note, the weekly-repeat and multi-day notes in the editor, the pass-through note and the download-count line (owner, Dec 27). Edit mode keeps one line: "כל יום נוסף יהיה משמרת חדשה".
+- iPhone vibration: the tap is borrowed (a label with a hidden switch under the finger), because iOS 26.5 ticks only on a real finger flip. "רטט במגע" shows where `navigator.vibrate` exists or Safari has the switch checkbox. Not verified on a real iPhone.
+- iPhone home-screen app: after the keyboard, the editor or a sheet closes, a short/shifted viewport is re-laid out so the tab bar stays at the bottom (not verified on a real iPhone).
+- Editor quick days: 6 days (3 before, today, 2 after), fitting the width. Android still shows 7: next app version.
+- Multi-day choice in edit (6b45636) merged in.

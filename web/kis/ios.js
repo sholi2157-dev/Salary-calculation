@@ -1,6 +1,6 @@
 // iPhone only (html.ios): the native touches CSS can't do. A sheet follows the finger down from its top (or from
 // anywhere once its content is scrolled to the top) and closes past a third of its height or on a quick flick,
-// exactly like a tap outside it.
+// exactly like a tap outside it. A switch ticks when a finger flips it (KisUi.haptic, "רטט במגע" respected).
 const ios = document.documentElement.classList.contains('ios');
 
 function dragToClose(sheet) {
@@ -80,6 +80,25 @@ if (ios) {
   swipeRows();
   new MutationObserver(list => { for (const m of list) for (const n of m.addedNodes) if (n.classList?.contains('scrim')) { const s = n.querySelector(':scope > .sheet'); if (s && !s.classList.contains('popover') && !s.classList.contains('ios-alert')) dragToClose(s); } })
     .observe(document.body, { childList: true });
+  document.addEventListener('click', e => { if (e.isTrusted && e.target.closest?.('.switch')) window.KisUi?.haptic?.('tick'); }, true);
+  // After the keyboard or a full-screen layer (editor, sheet) goes away, iOS can leave the page's viewport short or shifted,
+  // so the fixed tab bar floats in the middle of the screen (owner, Dec 27 2026, home-screen app). Once things settle, if
+  // the viewport is shorter than it has been or still offset, the page is re-laid out in one frame and its scroll kept.
+  let tall = innerHeight, timer = 0;
+  addEventListener('resize', () => { if (!document.activeElement?.matches?.('input, textarea, select')) tall = Math.max(tall, innerHeight); });
+  addEventListener('orientationchange', () => { tall = 0; setTimeout(() => { tall = innerHeight; }, 600); });
+  const revive = () => { clearTimeout(timer); timer = setTimeout(() => {
+    if (document.activeElement?.matches?.('input, textarea, select') || document.querySelector('.editor')) return;
+    const vv = window.visualViewport, short = tall - innerHeight > 4, moved = vv && vv.scale < 1.01 && (vv.offsetTop > 1 || innerHeight - vv.height > 4);
+    if (!short && !moved) return;
+    const x = scrollX, y = scrollY, root = document.documentElement;
+    root.style.display = 'none'; void root.offsetHeight; root.style.display = ''; void root.offsetHeight;
+    scrollTo(x, y); tall = Math.max(tall, innerHeight);
+  }, 160); };
+  document.addEventListener('focusout', e => { if (e.target.matches?.('input, textarea, select')) revive(); });
+  new MutationObserver(list => { for (const m of list) for (const n of m.removedNodes) if (n.classList?.contains('editor') || n.classList?.contains('scrim')) return revive(); })
+    .observe(document.body, { childList: true });
+  window.visualViewport?.addEventListener('resize', () => { if (!document.activeElement?.matches?.('input, textarea, select')) revive(); });
   // Large title: once the page's own title scrolls under the top edge, a small copy of it shows there (as in iOS).
   const bar = document.querySelector('.header-bar'), page = document.getElementById('page');
   if (bar && page) {

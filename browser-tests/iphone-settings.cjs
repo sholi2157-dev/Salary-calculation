@@ -22,9 +22,11 @@ const tid = t => `[data-testid="${t}"]`, rich = JSON.parse(fs.readFileSync('web-
       const at = `${name} ${scheme}`, { defaultBrowserType, ...dev } = pw.devices[name];
       const ctx = await browser.newContext({ ...dev, colorScheme: scheme, locale: 'he-IL', timezoneId: 'America/New_York', serviceWorkers: 'block', acceptDownloads: true });
       await ctx.route('**/*', route => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort());
+      // One phone pretends to have Safari's switch checkbox (Chromium has none), so the borrowed-tap tick is exercised here too.
+      if (name === 'iPhone 15' && scheme === 'light') await ctx.addInitScript(() => { if (!('switch' in HTMLInputElement.prototype)) Object.defineProperty(HTMLInputElement.prototype, 'switch', { configurable: true, get() { return this.hasAttribute('switch'); } }); });
       await ctx.addInitScript(d => { delete Navigator.prototype.vibrate; if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
         for (const [k, v] of Object.entries(d)) localStorage.setItem(k, JSON.stringify(v));
-        localStorage.setItem('kis_web_v1', JSON.stringify({ launched: 2, tourDone: true, whatsNewSeen: '2.4.3', notifyMonthly: false, name: 'ישראל', lastName: 'ישראלי' }));
+        localStorage.setItem('kis_web_v1', JSON.stringify({ launched: 2, tourDone: true, whatsNewSeen: '2.4.4', notifyMonthly: false, name: 'ישראל', lastName: 'ישראלי' }));
         localStorage.setItem('kis_ai_invited_v1', '1'); localStorage.setItem('kis_signin_skip_v1', '1'); }, rich);
       const page = await ctx.newPage(); page.setDefaultTimeout(10000); page.on('pageerror', e => errors.push(at + ': ' + e.message));
       const local = k => page.evaluate(k => window.Kis.store.local[k], k);
@@ -45,7 +47,9 @@ const tid = t => `[data-testid="${t}"]`, rich = JSON.parse(fs.readFileSync('web-
       // Nothing twice, nothing that cannot work, nothing sideways.
       const text = await page.innerText('#page');
       assert.equal(text.split('@example.invalid').length - 1, 1, at + ': the address shows once');
-      assert.doesNotMatch(text, /רטט/, at); assert.equal(await page.locator('.ios-profile').count(), 0);
+      const ticks = await page.evaluate(() => 'switch' in HTMLInputElement.prototype);
+      assert.equal(/רטט במגע/.test(text), ticks, at + ': "רטט במגע" only where a switch can tick');
+      assert.doesNotMatch(text, /לא חובה|נבחר לבד|כולן יחד|חיבור והרשאות|קובץ אחד עם/, at + ': no explanations under the rows'); assert.equal(await page.locator('.ios-profile').count(), 0);
       const titles = (await page.locator('#page .ios-title').allInnerTexts()).map(s => s.trim());
       assert.equal(new Set(titles).size, titles.length, at + ': a row appears twice: ' + titles);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 1, at + ': scrolls sideways');
@@ -80,6 +84,20 @@ const tid = t => `[data-testid="${t}"]`, rich = JSON.parse(fs.readFileSync('web-
       await rowTap('places-button'); await shut('places-sheet').catch(async () => { throw Error(at + ': places sheet: ' + await page.evaluate(() => document.querySelector('.sheet')?.dataset.testid)); });
       await rowTap('series-button'); await page.waitForSelector('.scrim'); await page.waitForTimeout(550); await page.keyboard.press('Escape'); await page.waitForSelector('.scrim', { state: 'detached' });
       for (const c of ['$', '₪']) { await page.click(`[data-cur="${c}"]`); assert.equal(await page.getAttribute(`[data-cur="${c}"]`, 'aria-pressed'), 'true'); }
+      if (ticks) {
+        // A finger on a switch: it flips once (not twice), and the tap carries one hidden switch flip for the tick.
+        const sw = page.locator(tid('auto-confirm')); await sw.evaluate(e => e.scrollIntoView({ block: 'center' })); await page.waitForTimeout(150); const r = await sw.boundingBox(); const was = await local('autoConfirm') !== false;
+        await page.evaluate(() => { window.__flips = 0; document.addEventListener('change', e => { if (e.target.matches('.ios-tap input[switch]')) window.__flips++; }, true); });
+        await page.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2); await page.waitForTimeout(100);
+        assert.equal(await local('autoConfirm') !== false, !was, at + ': the switch flipped once'); assert.equal(await page.evaluate(() => window.__flips), 1, at + ': one tick');
+        await page.waitForTimeout(500); assert.equal(await page.locator('.ios-tap').count(), 0, at + ': the borrowed label is gone');
+        await page.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2); await page.waitForTimeout(550);
+        assert.equal(await local('autoConfirm') !== false, was, at + ': and back');
+        // Turned off: no label, no tick.
+        await page.evaluate(() => window.Kis.store.setLocal('haptics', false)); await page.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2);
+        assert.equal(await page.locator('.ios-tap').count(), 0, at + ': nothing borrowed when vibration is off'); await page.waitForTimeout(100);
+        await page.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2); await page.evaluate(() => window.Kis.store.setLocal('haptics', true)); await page.waitForTimeout(500);
+      }
       const auto = await local('autoConfirm'); await page.click(tid('auto-confirm')); assert.notEqual(await local('autoConfirm') !== false, auto !== false); await page.click(tid('auto-confirm'));
       for (const t of ['light', 'dark', 'system']) { await page.click(tid('theme-' + t)); assert.equal(await local('theme'), t); assert.equal(await page.getAttribute(tid('theme-' + t), 'aria-pressed'), 'true'); }
       for (const m of ['greg', 'heb', 'both']) { await page.click(tid('date-mode-' + m)); assert.equal(await local('dateMode'), m.toUpperCase()); }

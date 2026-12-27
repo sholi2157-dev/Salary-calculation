@@ -1,5 +1,5 @@
 // M-46 (web, smaller items from the 2.3 design audit), on the real page:
-//  R-28 Home's pending flag is a full-width row.  R-30 Settings rows explain themselves in a visible line (no info dot per
+//  R-28 Home's pending flag is a full-width row.  R-30 Settings rows have no info dot (and, since Dec 27 2026, no explanation line) per
 //  row), feedback is the first category, import is not the one primary button in backup.  R-31 a place's
 //  handle is a button and the arrow keys move the place.  R-34 an empty History cannot copy a report of 0 shifts.
 //  R-35 History and Home have the same width on a computer.  R-36 on a computer the message stays inside the content
@@ -48,7 +48,8 @@ const server = http.createServer((q, r) => {
   assert.equal(order[order.length - 1], 'חשבון');
   await page.click('[data-testid="settings-open-עבודה"]');
   assert.equal(await page.locator('.set-group.on .row .info-dot').count(), 0, 'no info dot on a row');
-  assert.ok(await page.locator('.set-group.on .row .caption').count() >= 3, 'rows explain themselves in a visible line');
+  // Owner, Dec 27 2026: no explanation lines under the rows (supersedes R-30's visible line); a value such as "2 פעילות" may stay.
+  assert.doesNotMatch(await page.innerText('.set-group.on'), /נבחר לבד|שומרת את המטבע|נרשמת לבד|נוצרות במסך/, 'no explanation under the rows');
   await page.screenshot({ path: path.join(SHOTS, 'm46-settings-work.png'), fullPage: true });
   // Places: the handle is a button and the arrow keys move a place.
   await page.click('[data-testid=places-button]'); await page.waitForSelector('[data-testid=places-panel]');

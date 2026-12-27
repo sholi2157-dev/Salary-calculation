@@ -20,11 +20,12 @@ test('every rule in ios.css applies only on iPhone', () => {
   for (const s of selectors) for (const one of top(s)) assert.match(one, /^html\.ios\b/, one);
 });
 
-test('no vibration setting where the browser cannot vibrate (iPhone, computer Safari)', () => {
+test('vibration setting only where the browser can vibrate or tick (Android, iPhone with the switch checkbox)', () => {
   const ui = read('web/kis/ui.js'), settings = read('web/kis/settings.js');
-  assert.doesNotMatch(ui, /type="checkbox" switch/);
+  assert.doesNotMatch(ui, /\.click\(\)/, 'a script click never ticks on iOS 26.5+; the tap is borrowed instead');
   assert.match(ui, /local\.haptics === false\) return/);
-  assert.match(settings, /typeof root\.navigator\?\.vibrate === 'function' \? `\$\{D\}\$\{rowHtml\('רטט במגע'/);
+  assert.match(ui, /'switch' in root\.HTMLInputElement\.prototype/);
+  assert.match(settings, /root\.KisUi\?\.canVibrate\?\.\(\) \? `\$\{D\}\$\{rowHtml\('רטט במגע'/);
 });
 
 test('settings on an iPhone: inset grouped lists, backup in the account, copy/share/Excel gone (owner, Dec 26 2026)', () => {

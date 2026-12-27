@@ -392,7 +392,7 @@ function open(app, { entry = null, restore = null, onSaved = null } = {}) {
       const ms = addDays(start, i), n = heb ? hebDay(ms) : new Date(ms).getDate();
       return `<button aria-pressed="${chosen.has(ms)}" data-mday="${ms}" data-testid="month-day-${n}" aria-label="${U().esc(U().dayLabelLong(ms))}"${ms === today ? ' class="today"' : ''}>${heb ? H.gematria(n) : n}${both ? `<small>${H.gematria(hebDay(ms))}</small>` : ''}</button>`; })).join('');
     return `<div class="card days-card" data-testid="days-sheet"><b class="label">באילו ימים?</b>
-      <p class="caption" data-testid="days-explain" style="margin:0">${base ? 'אפשר לבחור יום אחד או כמה. המשמרת הזאת נשארת ביום שלה, ובכל יום נוסף שבוחרים תיווצר עוד משמרת באותן שעות ובאותם פרטים.' : 'אפשר לבחור יום אחד או כמה. המשמרת תישמר באותן שעות ובאותם פרטים בכל יום שבוחרים.'}</p>
+      ${base ? '<p class="caption" data-testid="days-explain" style="margin:0">כל יום נוסף יהיה משמרת חדשה</p>' : ''}
       <div class="month-head"><button class="chip" data-mstep="-1" data-testid="month-prev" aria-label="החודש הקודם">›</button>
         <div class="grow"><b class="label" data-testid="month-title">${title}</b>${sub ? `<small data-testid="month-title-heb">${sub}</small>` : ''}</div>
         <button class="chip" data-mstep="1" data-testid="month-next" aria-label="החודש הבא">‹</button></div>
@@ -431,7 +431,7 @@ function open(app, { entry = null, restore = null, onSaved = null } = {}) {
       <div class="meta-line" data-testid="editor-meta">${metaHtml(c)}</div>`;
 
     const body = host.querySelector('[data-body]');
-    const days = Array.from({ length: 7 }, (_, i) => (() => { const day = new Date(U().startOfDay(Date.now())); day.setDate(day.getDate() + i - 3); return day.getTime(); })());
+    const days = Array.from({ length: 6 }, (_, i) => (() => { const day = new Date(U().startOfDay(Date.now())); day.setDate(day.getDate() + i - 3); return day.getTime(); })());
     const extra = extraDays(), chosen = new Set([d.day, ...extra]);
     const canRepeat = !base && d.mode === 'CLOCK' && d.start != null && !extra.length;
     const repeatOn = d.repeat && canRepeat;
@@ -456,7 +456,6 @@ function open(app, { entry = null, restore = null, onSaved = null } = {}) {
       ${daysOpen ? monthCard(chosen) : ''}
       ${canRepeat && repeatOpen ? `<div class="card repeat-card" style="display:grid;gap:10px" data-testid="repeat-sheet"><div class="row" style="align-items:center"><span class="repeat-ico">${REPEAT}</span><b class="label grow">חוזרת כל שבוע</b>
           <button class="switch" role="switch" aria-checked="${d.repeat}" aria-label="חוזרת כל שבוע" data-a="repeat" data-testid="repeat-switch"></button></div>
-          <p class="caption" data-testid="repeat-explain" style="margin:0">עובד באותן שעות כל שבוע? מגדירים פעם אחת, והמשמרת תופיע מראש ב"מתוכנן" ותירשם לבד כשהיא נגמרת. אפשר לבטל בכל רגע.</p>
           ${d.repeat ? `<b class="label">בימים</b><div class="weekdays">${U().DAY_SHORT.map((n, i) => `<button aria-pressed="${repeatDays.has(i)}" data-wd="${i}" data-testid="repeat-day-${i}">${n}</button>`).join('')}</div>
             <label class="chip" style="position:relative;justify-self:start">עד ${U().shortDate(root.KisPlan.startMillis(until, '12:00'))}<input type="date" data-f="until" value="${until}" aria-label="עד תאריך" style="position:absolute;inset:0;opacity:0"></label>${untilBad ? '<p class="caption" role="alert" data-testid="repeat-until-error" style="margin:0;color:var(--danger)">תאריך הסיום לפני תאריך ההתחלה</p>' : ''}
             <p class="caption" data-testid="repeat-preview">${!preview ? '' : !preview.dates.length ? 'אין ימים בטווח שנבחר' : (created === 1 ? 'משמרת אחת תיכנס ללוח' : created + ' משמרות ייכנסו ללוח') + (preview.clashes.length ? ` · ${preview.clashes.length} חופפות למשמרת קיימת ולא ייווצרו` : '')}</p>
@@ -684,7 +683,7 @@ function open(app, { entry = null, restore = null, onSaved = null } = {}) {
       ${passNote(dr, evaluate(dr))}</div>`;
   }
   function passNote(dr, c) {
-    return '<span class="caption" data-testid="pass-through-note">ההחזר לא נספר בהכנסה שלך, רק במה שהמעסיק צריך לשלם</span>';
+    return '';
   }
   function jobTeamBlock(dr) {
     const { esc, moneyHtml } = U();
