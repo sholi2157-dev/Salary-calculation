@@ -809,13 +809,8 @@ button.grip { border: 0; background: none; padding: 0; min-width: 44px; min-heig
 .nav { border-color: transparent; }
 .nav .add { font-weight: 400; }
 
-/* The signature: the week is a paper slip in the pocket. The one filled card of the app, in the action colour
-   (denim in light, paper in dark), so the number you open the app for is the first thing you see. */
-.hero-card { background: var(--ink-fill); color: var(--on-ink); --muted: color-mix(in srgb, var(--on-ink) 74%, var(--ink-fill)); --line: color-mix(in srgb, var(--on-ink) 20%, transparent); }
-.hero-card #home-week-title { color: var(--muted) !important; }
-.hero-card .progress { background: color-mix(in srgb, var(--on-ink) 14%, transparent); }
-.hero-card .hero.zero { color: var(--on-ink); opacity: .9; }
-
+/* Home's week card stays the calm card the owner chose on Dec 19 (direction A): the page's own surface, the big
+   number in ink. A filled, inverted "slip" was tried on Dec 27 and rejected (harsh contrast in light and dark). */
 /* Settings: one list, not a stack of separate boxes. The categories share one sheet with hairlines between them;
    the open one still opens in place. */
 @media (max-width: 899px) {
