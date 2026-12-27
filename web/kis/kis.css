@@ -824,3 +824,10 @@ button.grip { border: 0; background: none; padding: 0; min-width: 44px; min-heig
   .set-group:first-child { border-top: 0; }
   .set-group.on { background: color-mix(in srgb, var(--ink) 3%, var(--surface)); }
 }
+
+/* deslop-ui pass (owner, Dec 27): facts sit side by side with space between them instead of "·" joins; marks have no ring;
+   a picked day keeps its weight so nothing shifts. */
+.split { display: inline-flex; flex-wrap: wrap; column-gap: 12px; row-gap: 2px; }
+.hero-foot { column-gap: 14px; }
+.avatar { box-shadow: none; }
+.days button[aria-pressed="true"] { font-weight: 600; }

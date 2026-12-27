@@ -78,8 +78,8 @@ function render(el, app, opts = {}) {
   else {
     const weeks = []; for (const e of rows) { const w = root.KisHome.weekStart(e.date); if (weeks.at(-1)?.[0] === w) weeks.at(-1)[1].push(e); else weeks.push([w, [e]]); }
     // Owner, Dec 19 (mockup): one card per week; its head says how many shifts and how much (per currency, never mixed).
-    const weekMeta = l => { const t = root.KisHome.sortedTotals(l); return [l.length === 1 ? 'משמרת אחת' : l.length + ' משמרות', ...t.map(([c, v]) => U().money(v, c))].join(' · '); };
-    list = weeks.map(([w, l]) => `<section class="week" aria-label="${esc(weekLabel(w))}"><div class="week-head"><span>${esc(weekLabel(w))}</span><span data-week-meta>${esc(weekMeta(l))}</span></div>
+    const weekMeta = l => { const t = root.KisHome.sortedTotals(l); return [l.length === 1 ? 'משמרת אחת' : l.length + ' משמרות', ...t.map(([c, v]) => U().money(v, c))]; };
+    list = weeks.map(([w, l]) => `<section class="week" aria-label="${esc(weekLabel(w))}"><div class="week-head"><span>${esc(weekLabel(w))}</span><span class="split" data-week-meta>${weekMeta(l).map(x => `<span>${esc(x)}</span>`).join('')}</span></div>
       <div class="week-card">${l.map(e => shiftCard(e, store, { selected: state.selection.has(e.id), paidWord: true })).join('')}</div></section>`).join('');
   }
 
@@ -97,7 +97,7 @@ function render(el, app, opts = {}) {
       ${n ? '<button class="chip" data-a="reset" data-testid="history-reset">הצגת הכול</button>' : ''}</div>
     ${f.period === 'MONTH' ? `<div class="row" style="align-items:center"><h2 class="grow" style="font:1.375rem/1.75rem var(--display);margin:0" data-testid="history-month" aria-live="polite">${esc(U().monthName(f.month))}</h2>
       <button class="icon-btn" aria-label="חודש קודם" data-a="prev">${ICON.prev}</button><button class="icon-btn" aria-label="חודש הבא" data-a="next">${ICON.next}</button></div>` : ''}
-    ${rows.length ? `<section class="card" style="margin-top:10px" data-testid="history-total" aria-label="סיכום המשמרות המוצגות"><div class="caption">${rows.length} משמרות · ${U().duration(rows.reduce((s, e) => s + e.hours, 0))} שעות${(h => h > 0 ? ` · מתוכן ${U().duration(h)} עוד לא עברו` : '')(rows.filter(e => U().upcoming(e)).reduce((s, e) => s + e.hours, 0))}</div>
+    ${rows.length ? `<section class="card" style="margin-top:10px" data-testid="history-total" aria-label="סיכום המשמרות המוצגות"><div class="caption split"><span>${rows.length} משמרות</span><span>${U().duration(rows.reduce((s, e) => s + e.hours, 0))} שעות</span>${(h => h > 0 ? `<span>מתוכן ${U().duration(h)} עוד לא עברו</span>` : '')(rows.filter(e => U().upcoming(e)).reduce((s, e) => s + e.hours, 0))}</div>
       <div style="display:flex;gap:14px">${totals.length ? totals.map(([c, v]) => `<b class="amount">${moneyHtml(v, c)}</b>`).join('') : '<b class="amount">—</b>'}</div>
       ${pending ? `<button class="pending-flag" data-a="pending" data-testid="history-pending">${pending === 1 ? 'משמרת אחת מחכה לתעריף' : pending + ' משמרות מחכות לתעריף'} <span class="ic" aria-hidden="true">${U().ICON.next}</span></button>` : ''}</section>` : ''}`}
   <div class="list" style="margin-top:8px;${sel.length ? 'padding-bottom:150px' : ''}" data-testid="history-list">${list}</div>

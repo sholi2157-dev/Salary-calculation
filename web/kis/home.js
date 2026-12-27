@@ -28,9 +28,9 @@ function tiles(today, done) {
 function allTimeFoot(done) {
   const { moneyHtml } = U(), all = sortedTotals(done);
   const count = done.length === 1 ? 'משמרת אחת' : done.length + ' משמרות';
-  const money = all.length ? all.map(([c, v]) => `<b class="amount" data-testid="home-all-${c}">${moneyHtml(v, c)}</b>`).join('<span aria-hidden="true">·</span>')
+  const money = all.length ? all.map(([c, v]) => `<b class="amount" data-testid="home-all-${c}">${moneyHtml(v, c)}</b>`).join('')
     : done.length ? '<b class="amount" style="color:var(--pending)">עוד לא ידוע</b>' : `<b class="amount">${moneyHtml(0, '₪')}</b>`;
-  return `<div class="hero-foot" data-testid="home-all"><span class="caption grow">מכל הזמנים · ${count}</span>${money}</div>`;
+  return `<div class="hero-foot" data-testid="home-all"><span class="caption grow split"><span>מכל הזמנים</span><span>${count}</span></span>${money}</div>`;
 }
 
 /** Direction A: what waits, in one card. Money unpaid over 30 days, one row per workplace and currency (the text is shared
@@ -88,9 +88,8 @@ function render(el, app) {
   <div class="home-top"><section class="hero-card" data-testid="home-hero" aria-labelledby="home-week-title">
     <h2 class="label" id="home-week-title" style="color:var(--muted);font-weight:500;margin:0">השבוע</h2>
     <div style="display:flex;gap:18px;align-items:flex-end;overflow-x:auto;margin-top:6px">${hero}</div>
-    ${totalH > 0 ? `<div class="progress">${byCat.map(([c, h]) => `<span style="width:${Math.max(1, h / totalH * 100)}%;background:${accent(placeOf(c, store))};margin-inline-end:3px;border-radius:3px"></span>`).join('')}</div>` : ''}
-    <div class="legend" style="${totalH > 0 ? '' : 'margin-top:8px'}"><span data-testid="home-week-count">${!week.length ? 'אין משמרות השבוע' : week.length === 1 ? 'משמרת אחת השבוע' : week.length + ' משמרות השבוע'}</span>
-      ${plannedWeek ? `<span>עוד ${plannedWeek} מתוכננות</span>` : ''}${byCat.slice(0, 3).map(([c]) => `<span><i style="background:${accent(placeOf(c, store))}"></i>${esc(c)}</span>`).join('')}</div>
+        <div class="legend" style="margin-top:8px"><span data-testid="home-week-count">${!week.length ? 'אין משמרות השבוע' : week.length === 1 ? 'משמרת אחת השבוע' : week.length + ' משמרות השבוע'}</span>
+      ${plannedWeek ? `<span>עוד ${plannedWeek} מתוכננות</span>` : ''}</div>
     ${today.length ? '' : allTimeFoot(done)}
   </section>
   <div class="home-side">${today.length ? tiles(today, done) : ''}
