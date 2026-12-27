@@ -352,9 +352,9 @@ function open(app, { entry = null, restore = null, onSaved = null } = {}) {
 
   let lastRepeatBlocked = false, lastRepeatOn = false;
   // Owner 2026-11-27: one new shift can be saved on several days picked in a month calendar (same hours and details).
-  const extraDays = () => base ? [] : (d.moreDays || []).filter(x => x !== d.day);
+  const extraDays = () => (d.moreDays || []).filter(x => x !== d.day);
   const dayCount = () => 1 + extraDays().length;
-  const saveLabel = () => lastRepeatOn ? 'יצירת הסדרה' : base ? (changed() ? 'שמירת שינויים' : 'אין שינויים') : dayCount() > 1 ? `שמירת ${dayCount()} משמרות` : 'שמירה';
+  const saveLabel = () => lastRepeatOn ? 'יצירת הסדרה' : dayCount() > 1 ? `שמירת ${dayCount()} משמרות` : base ? (changed() ? 'שמירת שינויים' : 'אין שינויים') : 'שמירה';
   function metaHtml(c) {
     const { moneyHtml } = U();
     const total = base && c.canSave ? root.KisPay.pay(toEntry(d, base)) : c.total;
@@ -392,7 +392,7 @@ function open(app, { entry = null, restore = null, onSaved = null } = {}) {
       const ms = addDays(start, i), n = heb ? hebDay(ms) : new Date(ms).getDate();
       return `<button aria-pressed="${chosen.has(ms)}" data-mday="${ms}" data-testid="month-day-${n}" aria-label="${U().esc(U().dayLabelLong(ms))}"${ms === today ? ' class="today"' : ''}>${heb ? H.gematria(n) : n}${both ? `<small>${H.gematria(hebDay(ms))}</small>` : ''}</button>`; })).join('');
     return `<div class="card days-card" data-testid="days-sheet"><b class="label">באילו ימים?</b>
-      <p class="caption" data-testid="days-explain" style="margin:0">אפשר לבחור יום אחד או כמה. המשמרת תישמר באותן שעות ובאותם פרטים בכל יום שבוחרים.</p>
+      <p class="caption" data-testid="days-explain" style="margin:0">${base ? 'אפשר לבחור יום אחד או כמה. המשמרת הזאת נשארת ביום שלה, ובכל יום נוסף שבוחרים תיווצר עוד משמרת באותן שעות ובאותם פרטים.' : 'אפשר לבחור יום אחד או כמה. המשמרת תישמר באותן שעות ובאותם פרטים בכל יום שבוחרים.'}</p>
       <div class="month-head"><button class="chip" data-mstep="-1" data-testid="month-prev" aria-label="החודש הקודם">›</button>
         <div class="grow"><b class="label" data-testid="month-title">${title}</b>${sub ? `<small data-testid="month-title-heb">${sub}</small>` : ''}</div>
         <button class="chip" data-mstep="1" data-testid="month-next" aria-label="החודש הבא">‹</button></div>
@@ -444,8 +444,7 @@ function open(app, { entry = null, restore = null, onSaved = null } = {}) {
     body.innerHTML = `
       <div class="days">${days.map(ms => `<button aria-pressed="${chosen.has(ms)}" data-day="${ms}"><small>${ms === days[3] ? 'היום' : U().DAY_SHORT[new Date(ms).getDay()]}</small>${root.KisHebrew.getMode() === 'HEB' ? root.KisHebrew.gematria(root.KisHebrew.fromMillis(ms)[2]) : new Date(ms).getDate()}</button>`).join('')}</div>
       <div class="extras-row" data-testid="editor-extras-row">
-        ${base ? `<label class="chip cal-chip" data-testid="editor-other-date" aria-label="${days.includes(d.day) ? 'תאריך אחר' : 'תאריך: ' + esc(U().dayLabelLong(d.day))}">${CAL}${days.includes(d.day) ? '' : `<span>${root.KisHebrew.getMode() === 'HEB' ? root.KisHebrew.day(d.day) : new Date(d.day).getDate() + '.' + (new Date(d.day).getMonth() + 1)}</span>`}
-          <input type="date" data-f="date" value="${root.KisHistory.iso(d.day)}" aria-label="תאריך אחר"></label>` : `<button class="chip cal-chip" data-a="days-open" data-testid="editor-other-date" aria-pressed="${extra.length > 0 || !days.includes(d.day)}" aria-expanded="${daysOpen}" aria-label="${extra.length ? 'נבחרו ' + chosen.size + ' ימים' : 'בחירת ימים בלוח'}">${CAL}${extra.length ? `<span>${chosen.size} ימים</span>` : days.includes(d.day) ? '' : `<span>${root.KisHebrew.getMode() === 'HEB' ? root.KisHebrew.day(d.day) : new Date(d.day).getDate() + '.' + (new Date(d.day).getMonth() + 1)}</span>`}</button>`}
+        <button class="chip cal-chip" data-a="days-open" data-testid="editor-other-date" aria-pressed="${extra.length > 0 || !days.includes(d.day)}" aria-expanded="${daysOpen}" aria-label="${extra.length ? 'נבחרו ' + chosen.size + ' ימים' : 'בחירת ימים בלוח'}">${CAL}${extra.length ? `<span>${chosen.size} ימים</span>` : days.includes(d.day) ? '' : `<span>${root.KisHebrew.getMode() === 'HEB' ? root.KisHebrew.day(d.day) : new Date(d.day).getDate() + '.' + (new Date(d.day).getMonth() + 1)}</span>`}</button>
         ${d.mode === 'JOB' ? '' : d.rateUnknown ? '<button class="chip warn" data-a="rate-unknown" data-testid="rate-unknown" aria-pressed="true">תעריף חסר</button>'
           : `<label class="chip rate-chip" data-testid="rate-field">${esc(d.currency)}<input inputmode="decimal" data-f="rate" value="${esc(d.rate)}" placeholder="?" aria-label="תעריף לשעה" data-testid="rate-input" style="width:${rateWidth(d.rate)}">לשעה</label>`}
         ${plusButton(d, clockMode)}
@@ -454,7 +453,7 @@ function open(app, { entry = null, restore = null, onSaved = null } = {}) {
       ${extrasRow(d, clockMode)}
       ${d.mode === 'GROUP' ? groupBlock(d) : ''}
       ${d.mode === 'JOB' && d.team ? jobTeamBlock(d) : ''}
-      ${!base && daysOpen ? monthCard(chosen) : ''}
+      ${daysOpen ? monthCard(chosen) : ''}
       ${canRepeat && repeatOpen ? `<div class="card repeat-card" style="display:grid;gap:10px" data-testid="repeat-sheet"><div class="row" style="align-items:center"><span class="repeat-ico">${REPEAT}</span><b class="label grow">חוזרת כל שבוע</b>
           <button class="switch" role="switch" aria-checked="${d.repeat}" aria-label="חוזרת כל שבוע" data-a="repeat" data-testid="repeat-switch"></button></div>
           <p class="caption" data-testid="repeat-explain" style="margin:0">עובד באותן שעות כל שבוע? מגדירים פעם אחת, והמשמרת תופיע מראש ב"מתוכנן" ותירשם לבד כשהיא נגמרת. אפשר לבטל בכל רגע.</p>
@@ -512,8 +511,9 @@ function open(app, { entry = null, restore = null, onSaved = null } = {}) {
     all('[data-mstep]').forEach(b => b.onclick = () => { daysMonth = +b.dataset.mstep < 0 ? daysPrev : daysNext; draw(); });
     all('[data-mday]').forEach(b => b.onclick = () => { const ms = +b.dataset.mday, s = new Set([d.day, ...extraDays()]);
       if (s.has(ms)) { if (s.size > 1) s.delete(ms); } else s.add(ms);
-      const list = [...s].sort((a, b) => a - b); U().haptic('tick');
-      set({ day: list[0], moreDays: list.slice(1), repeat: list.length > 1 ? false : d.repeat }); });
+      // The shift keeps its own day while that day stays chosen (an edit is not moved); otherwise the earliest day.
+      const list = [...s].sort((a, b) => a - b), day = s.has(d.day) ? d.day : list[0]; U().haptic('tick');
+      set({ day, moreDays: list.filter(x => x !== day), repeat: list.length > 1 ? false : d.repeat }); });
     q('[data-a=days-done]')?.addEventListener('click', () => { daysOpen = false; draw(); host.querySelector('[data-testid=editor-other-date]')?.focus({ preventScroll: true }); });
     q('[data-a=repeat]')?.addEventListener('click', () => set({ repeat: !d.repeat }));
     q('[data-a=repeat-open]')?.addEventListener('click', () => { repeatOpen = !repeatOpen; plusOpen = false; draw(); if (repeatOpen) host.querySelector('[data-testid=repeat-sheet]')?.scrollIntoView({ block: 'nearest' }); });
@@ -607,7 +607,17 @@ function open(app, { entry = null, restore = null, onSaved = null } = {}) {
     if (unusual && !confirmedUnusual) { U().confirmSheet(`לשמור ${unusual}?`, 'זה יותר מהרגיל, אז כדאי לבדוק את השעות והתעריף.', 'שמירה', () => { confirmedUnusual = true; save(); }, false); return; }
     const row = toEntry(d, base);
     try {
-      if (base) { store.replaceEntry(base.id, row, base); close(true); U().haptic('success'); U().toast('השינויים נשמרו ✓', 'ביטול', () => store.replaceEntry(base.id, base)); onSaved?.(base.id); }
+      if (base) {
+        // Owner 2026-11-29: an edit can also pick more days; this shift keeps its edit and a copy is added on each extra day.
+        const extra = extraDays();
+        store.replaceEntry(base.id, row, base);
+        const ids = extra.length ? store.addEntries(extra.sort((a, b) => a - b).map(day => toEntry({ ...d, day }, null))) : [];
+        close(true); U().haptic('success');
+        U().toast(ids.length ? (ids.length === 1 ? 'נשמר, ונוספה עוד משמרת אחת ✓' : `נשמר, ונוספו עוד ${ids.length} משמרות ✓`) : 'השינויים נשמרו ✓', 'ביטול', () => {
+          store.replaceEntry(base.id, base);
+          if (!ids.length) return;
+          const gone = store.data.entries.filter(e => ids.includes(e.id)); store.update(x => { x.entries = x.entries.filter(e => !ids.includes(e.id)); }); return gone; });
+        onSaved?.(base.id); }
       else {
         const extra = extraDays();
         if (extra.length) {
