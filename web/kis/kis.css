@@ -6,47 +6,46 @@
 @font-face { font-family: 'Secular One'; src: url(../fonts/secular_one.ttf) format('truetype'); font-display: swap; }
 @font-face { font-family: Heebo; src: url(../fonts/heebo.ttf) format('truetype'); font-display: swap; }
 
-/* 2.5 "פנקס" (Dec 2026): the pocket ledger. A sage-grey page instead of smoke grey (still no white glare), off-white
-   sheets, bottle-green ink for actions and the selected thing, so colour means "you can press / you picked this".
-   Every text pair is at least 4.5:1. Dark mode is bottle-green night with paper-coloured actions. */
+/* 2.5 "פנקס" (Dec 2026), palette "ג'ינס ופליז": a pocket of jeans. Denim blue for the page and the filled actions,
+   brass for the + button (the one thing you press most), paper for the filled card in dark. Every text pair ≥ 4.5:1. */
 :root {
-  --bg: #DCE2DE; --surface: #F1F4F2; --sunk: #D0D8D3; --ink-fill: #183A2F; --ink: #10201A; --muted: #47584F; --line: #C3CDC7;
+  --bg: #DADFE8; --surface: #F0F2F6; --sunk: #CDD3DE; --ink-fill: #23345C; --ink: #121A2B; --muted: #485268; --line: #C2C9D5;
   --pending: #8A4900; --pending-soft: #F1E0BC; --paid: #006A45; --danger: #A92520; --on-danger: #FFFFFF;
-  --line-strong: #66766E; --accent: #183A2F; --accent-ink: #F1F4F2; --on-paid: #FFFFFF; --control-on: var(--ink-fill); --control-knob: #F1F4F2;
-  --nav: rgba(241,244,242,.96); --nav-ink: #3D4E46; --nav-on: #183A2F; --nav-on-ink: #F1F4F2;
-  --bar: rgba(241,244,242,.98); --on-bar: #10201A; --on-ink: #F1F4F2;
-  --selected-bg: var(--ink-fill); --selected-ink: #F1F4F2; --selected-edge: var(--ink-fill);
-  --disabled-bg: #D3DAD5; --disabled-ink: #869189;
+  --line-strong: #657088; --accent: #8E6119; --accent-ink: #FFFFFF; --on-paid: #FFFFFF; --control-on: var(--ink-fill); --control-knob: #F0F2F6;
+  --nav: rgba(240,242,246,.96); --nav-ink: #3F4960; --nav-on: #23345C; --nav-on-ink: #F0F2F6;
+  --bar: rgba(240,242,246,.98); --on-bar: #121A2B; --on-ink: #F0F2F6;
+  --selected-bg: var(--ink-fill); --selected-ink: #F0F2F6; --selected-edge: var(--ink-fill);
+  --disabled-bg: #D3D8E1; --disabled-ink: #878FA0;
   --r-tag: 8px; --r-sm: 12px; --r-md: 16px; --r-lg: 24px; --btn-lg: 56px; --btn-md: 48px; --btn-sm: 44px;
-  --pick-bg: var(--selected-bg); --pick-ink: var(--selected-ink); --pick-edge: var(--selected-edge); --tile: var(--surface); --tile-edge: #C8D1CB;
+  --pick-bg: var(--selected-bg); --pick-ink: var(--selected-ink); --pick-edge: var(--selected-edge); --tile: var(--surface); --tile-edge: #C8CEDA;
   --track: var(--sunk); --tab-on: var(--selected-bg); --tab-on-ink: var(--selected-ink); --tab-shadow: inset 0 0 0 2px var(--selected-edge);
-  --glow: #183A2F; --glow-a: 0; --glow-b: 0; --shadow: 0 10px 24px rgba(16,32,26,.16);
-  --live-bg: var(--surface); --live-line: var(--line); --brand-line: #183A2F; --recap-bg: #CFE0D6; --recap-ink: #183A2F;
-  --story-a: #1F4A3B; --story-b: #2F6B52;
+  --glow: #23345C; --glow-a: 0; --glow-b: 0; --shadow: 0 10px 24px rgba(18,26,43,.16);
+  --live-bg: var(--surface); --live-line: var(--line); --brand-line: #23345C; --recap-bg: #D3DAEA; --recap-ink: #23345C;
+  --story-a: #23345C; --story-b: #3B5591;
   --text: Rubik, Heebo, system-ui, sans-serif; --display: 'Secular One', Rubik, Heebo, sans-serif;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0E1916; --surface: #16231F; --sunk: #213029; --ink: #EDF2EE; --ink-fill: #E8E1CD; --muted: #A3B4AB; --line: #2A3B34;
-    --pending: #F2B65A; --pending-soft: #3B2B10; --paid: #7ADBB1; --danger: #FF9A8A; --on-danger: #2B0E0B;
-    --line-strong: #62766C; --accent: #E8E1CD; --accent-ink: #13201B; --on-paid: #04170F; --control-on: #E8E1CD; --control-knob: #13201B;
-    --nav: rgb(28 42 37 / .94); --nav-ink: #A3B4AB; --nav-on: #E8E1CD; --nav-on-ink: #13201B; --bar: #22332C; --on-bar: #EDF2EE; --on-ink: #13201B;
-    --live-bg: #1C2B26; --live-line: #2F433B; --brand-line: #E8E1CD; --recap-bg: #22362E; --recap-ink: #E8E1CD; --story-a: #173A2F; --story-b: #2C5A47;
-    --glow: #E8E1CD; --glow-a: 0; --glow-b: 0; --shadow: 0 10px 28px rgba(0,0,0,.55); color-scheme: dark;
-    --selected-bg: #2D473C; --selected-ink: #EDF2EE; --selected-edge: #E8E1CD; --disabled-bg: #1D2925; --disabled-ink: #5C6A63;
+    --bg: #111725; --surface: #192133; --sunk: #243048; --ink: #EEF1F7; --ink-fill: #EFE9DC; --muted: #A9B3C7; --line: #2B3650;
+    --pending: #FF9E6B; --pending-soft: #3D2418; --paid: #6FD6A8; --danger: #FF8F86; --on-danger: #2B0E0B;
+    --line-strong: #66728C; --accent: #E3B66E; --accent-ink: #1A1408; --on-paid: #04170F; --control-on: #EFE9DC; --control-knob: #151A26;
+    --nav: rgb(30 39 58 / .94); --nav-ink: #A9B3C7; --nav-on: #EFE9DC; --nav-on-ink: #151A26; --bar: #243048; --on-bar: #EEF1F7; --on-ink: #151A26;
+    --live-bg: #1E2740; --live-line: #2F3B58; --brand-line: #E3B66E; --recap-bg: #26304C; --recap-ink: #E3B66E; --story-a: #1F2B4A; --story-b: #34477A;
+    --glow: #E3B66E; --glow-a: 0; --glow-b: 0; --shadow: 0 10px 28px rgba(0,0,0,.55); color-scheme: dark;
+    --selected-bg: #2D3A58; --selected-ink: #EEF1F7; --selected-edge: #E3B66E; --disabled-bg: #1C2436; --disabled-ink: #5D6678;
     --pick-bg: var(--selected-bg); --pick-ink: var(--selected-ink); --pick-edge: var(--selected-edge); --tile: color-mix(in srgb, var(--ink) 8%, transparent); --tile-edge: transparent;
     --track: color-mix(in srgb, var(--ink) 8%, transparent); --tab-on: var(--selected-bg); --tab-on-ink: var(--selected-ink); --tab-shadow: inset 0 0 0 2px var(--selected-edge);
   }
 }
 :root[data-theme="dark"] {
-    --bg: #0E1916; --surface: #16231F; --sunk: #213029; --ink: #EDF2EE; --ink-fill: #E8E1CD; --muted: #A3B4AB; --line: #2A3B34;
-    --pending: #F2B65A; --pending-soft: #3B2B10; --paid: #7ADBB1; --danger: #FF9A8A; --on-danger: #2B0E0B;
-    --line-strong: #62766C; --accent: #E8E1CD; --accent-ink: #13201B; --on-paid: #04170F; --control-on: #E8E1CD; --control-knob: #13201B;
-    --nav: rgb(28 42 37 / .94); --nav-ink: #A3B4AB; --nav-on: #E8E1CD; --nav-on-ink: #13201B; --bar: #22332C; --on-bar: #EDF2EE; --on-ink: #13201B;
-    --live-bg: #1C2B26; --live-line: #2F433B; --brand-line: #E8E1CD; --recap-bg: #22362E; --recap-ink: #E8E1CD; --story-a: #173A2F; --story-b: #2C5A47;
-    --glow: #E8E1CD; --glow-a: 0; --glow-b: 0; --shadow: 0 10px 28px rgba(0,0,0,.55); color-scheme: dark;
-    --selected-bg: #2D473C; --selected-ink: #EDF2EE; --selected-edge: #E8E1CD; --disabled-bg: #1D2925; --disabled-ink: #5C6A63;
+    --bg: #111725; --surface: #192133; --sunk: #243048; --ink: #EEF1F7; --ink-fill: #EFE9DC; --muted: #A9B3C7; --line: #2B3650;
+    --pending: #FF9E6B; --pending-soft: #3D2418; --paid: #6FD6A8; --danger: #FF8F86; --on-danger: #2B0E0B;
+    --line-strong: #66728C; --accent: #E3B66E; --accent-ink: #1A1408; --on-paid: #04170F; --control-on: #EFE9DC; --control-knob: #151A26;
+    --nav: rgb(30 39 58 / .94); --nav-ink: #A9B3C7; --nav-on: #EFE9DC; --nav-on-ink: #151A26; --bar: #243048; --on-bar: #EEF1F7; --on-ink: #151A26;
+    --live-bg: #1E2740; --live-line: #2F3B58; --brand-line: #E3B66E; --recap-bg: #26304C; --recap-ink: #E3B66E; --story-a: #1F2B4A; --story-b: #34477A;
+    --glow: #E3B66E; --glow-a: 0; --glow-b: 0; --shadow: 0 10px 28px rgba(0,0,0,.55); color-scheme: dark;
+    --selected-bg: #2D3A58; --selected-ink: #EEF1F7; --selected-edge: #E3B66E; --disabled-bg: #1C2436; --disabled-ink: #5D6678;
     --pick-bg: var(--selected-bg); --pick-ink: var(--selected-ink); --pick-edge: var(--selected-edge); --tile: color-mix(in srgb, var(--ink) 8%, transparent); --tile-edge: transparent;
     --track: color-mix(in srgb, var(--ink) 8%, transparent); --tab-on: var(--selected-bg); --tab-on-ink: var(--selected-ink); --tab-shadow: inset 0 0 0 2px var(--selected-edge);
 }
@@ -811,7 +810,7 @@ button.grip { border: 0; background: none; padding: 0; min-width: 44px; min-heig
 .nav .add { font-weight: 400; }
 
 /* The signature: the week is a paper slip in the pocket. The one filled card of the app, in the action colour
-   (bottle green in light, paper in dark), so the number you open the app for is the first thing you see. */
+   (denim in light, paper in dark), so the number you open the app for is the first thing you see. */
 .hero-card { background: var(--ink-fill); color: var(--on-ink); --muted: color-mix(in srgb, var(--on-ink) 74%, var(--ink-fill)); --line: color-mix(in srgb, var(--on-ink) 20%, transparent); }
 .hero-card #home-week-title { color: var(--muted) !important; }
 .hero-card .progress { background: color-mix(in srgb, var(--on-ink) 14%, transparent); }
