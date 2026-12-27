@@ -793,6 +793,8 @@ button.grip { border: 0; background: none; padding: 0; min-width: 44px; min-heig
 /* Quiet controls: flat sunk fills instead of outlines, so the filled ones are the only loud thing. */
 .chip { border-color: transparent; background: var(--sunk); }
 .history-tool, .round-btn, .apk-entry { border-color: transparent; background: var(--surface); }
+/* History's filter button is a chip that must match the search and share buttons beside it. */
+.title-row [data-testid="history-filters"]:not([aria-pressed="true"]):not(.on) { background: var(--surface); }
 .nudges button, .clock-card .nudges { border-color: transparent; }
 .places button { border-color: transparent; background: var(--sunk); }
 .places button[aria-pressed="true"] { box-shadow: none; }
