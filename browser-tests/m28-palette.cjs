@@ -1,4 +1,4 @@
-// M-28 (web, Kis 2 palette): the real page in light and dark uses the approved tokens. A dark primary button is #EDF0F6
+// M-28 (web, Kis 2 palette): the real page in light and dark uses the approved tokens. A dark primary button is paper #EFE9DC (2.5)
 // with dark text (D-4), a switch that is on is ink (not money green), the + button is the brand colour with readable
 // text, a danger button has readable text, and nothing is pure #121212 grey. Saves light/dark screenshots of Home and
 // Settings to SCREENSHOT_DIR (default /tmp/m28-shots). Synthetic data only (web-tests/fixtures/synthetic/rich-v2.json).
@@ -15,8 +15,8 @@ const server = http.createServer((q, r) => {
   r.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' }); fs.createReadStream(f).pipe(r);
 });
 const EXPECT = {
-  light: { bg: 'rgb(217, 220, 226)', primary: 'rgb(35, 42, 58)', onPrimary: 'rgb(237, 239, 242)', add: 'rgb(74, 62, 214)', addInk: 'rgb(255, 255, 255)', danger: 'rgb(176, 42, 36)', onDanger: 'rgb(255, 255, 255)' },
-  dark: { bg: 'rgb(15, 18, 22)', primary: 'rgb(237, 240, 246)', onPrimary: 'rgb(15, 18, 22)', add: 'rgb(147, 152, 255)', addInk: 'rgb(21, 21, 58)', danger: 'rgb(255, 145, 131)', onDanger: 'rgb(43, 14, 11)' },
+  light: { bg: 'rgb(218, 223, 232)', primary: 'rgb(35, 52, 92)', onPrimary: 'rgb(240, 242, 246)', add: 'rgb(142, 97, 25)', addInk: 'rgb(255, 255, 255)', danger: 'rgb(169, 37, 32)', onDanger: 'rgb(255, 255, 255)' },
+  dark: { bg: 'rgb(17, 23, 37)', primary: 'rgb(239, 233, 220)', onPrimary: 'rgb(21, 26, 38)', add: 'rgb(227, 182, 110)', addInk: 'rgb(26, 20, 8)', danger: 'rgb(255, 143, 134)', onDanger: 'rgb(43, 14, 11)' },
 };
 (async () => {
  await new Promise(r => server.listen(0, '127.0.0.1', r));

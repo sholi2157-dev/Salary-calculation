@@ -81,10 +81,10 @@ function render(el, app) {
   // The short line under each card's name on a phone.
   IOS = !!root.document?.documentElement?.classList?.contains('ios');
   // The short line under each card's name on a phone (classic layout).
-  subs = Object.fromEntries([['עבודה', def ? `מקום ברירת מחדל: ${def}` : 'מקומות, מטבע ומשמרות קבועות'],
+  subs = Object.fromEntries([['עבודה', def ? `מקום ברירת מחדל: ${def}` : null],
     ['מראה ותחושה', ({ system: 'אוטומטי', light: 'בהיר', dark: 'כהה' })[theme] || 'אוטומטי'],
     ['התראות', notifySubtitle(store)],
-    ['עזרה', 'האפליקציה לאנדרואיד וההדרכה'], ['משוב ותקלות', 'דיווח על תקלה או הצעה'], ['חשבון', acct ? (acct.email || 'מחובר') : 'השם שלך · לא מחובר']]);
+    ['עזרה', null], ['משוב ותקלות', null], ['חשבון', acct ? (acct.email || 'מחובר') : 'לא מחובר']]);
   const D = '<div class="divider"></div>';
   const work = `${rowHtml('מקום ברירת מחדל', null, `<button class="chip act" data-a="places" data-testid="places-button">${esc(def || 'הוספה')}</button>`)}
     ${D}${rowHtml('מטבע ברירת מחדל', null, `<div class="seg">${['₪', '$'].map(c => `<button aria-pressed="${prefs.mainCurrency === c}" data-cur="${c}">${c}</button>`).join('')}</div>`)}

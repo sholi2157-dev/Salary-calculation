@@ -9,7 +9,7 @@ test('selected: chips, days and tabs use selected-*; segments use a filled accen
     const b = block(sel);
     assert.match(b, /--pick-bg: var\(--selected-bg\)/, sel); assert.match(b, /--tab-on: var\(--selected-bg\)/, sel);
   }
-  assert.match(block(':root[data-theme="dark"]'), /--selected-bg: #424853; --selected-ink: #EDF0F6; --selected-edge: #EDF0F6;/);
+  assert.match(block(':root[data-theme="dark"]'), /--selected-bg: #2D3A58; --selected-ink: #EEF1F7; --selected-edge: #E3B66E;/);
   assert.match(css, /\.chip\[aria-pressed="true"\], \.chip\.on \{ background: var\(--selected-bg\); color: var\(--selected-ink\); border: 2px solid var\(--selected-edge\); \}/);
   assert.match(css, /\.seg button\[aria-pressed="true"\] \{ background: var\(--accent\);[^}]*2px var\(--accent\)/);
 });

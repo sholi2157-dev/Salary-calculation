@@ -26,12 +26,12 @@ for (const [name, t] of [['light', light], ['dark', dark]]) {
     for (const bg of ['bg', 'surface']) assert.ok(ratio(hex(t, 'line-strong'), hex(t, bg)) >= 3, bg);
   });
 }
-test('dark primary button is #EDF0F6 with dark text (D-4), and the dark prefers-color-scheme block matches', () => {
-  assert.equal(hex(dark, 'ink').toUpperCase(), '#EDF0F6');
-  assert.equal(hex(dark, 'on-ink').toUpperCase(), '#0F1216');
-  // FB23-F2: filled actions use --ink-fill, which is the ink itself in dark (D-4 unchanged) and a softer slate in light.
+test('dark primary button is paper #EFE9DC with dark text (2.5 "פנקס", D-4 kept: a light button on a dark page), and the dark prefers-color-scheme block matches', () => {
+  assert.equal(hex(dark, 'ink').toUpperCase(), '#EEF1F7');
+  assert.equal(hex(dark, 'on-ink').toUpperCase(), '#151A26');
+  // FB23-F2: filled actions use --ink-fill: paper in dark, denim in light (2.5).
   assert.match(css, /\.btn\.primary \{ background: var\(--ink-fill\); color: var\(--on-ink\); \}/);
-  assert.equal(hex(dark, 'ink-fill').toUpperCase(), '#EDF0F6');
+  assert.equal(hex(dark, 'ink-fill').toUpperCase(), '#EFE9DC');
   assert.ok(lum(hex(light, 'ink-fill')) > lum(hex(light, 'ink')), 'light fills are softer than the text ink');
   const media = block(':root:not([data-theme="light"])');
   for (const k of Object.keys(block(':root[data-theme="dark"]'))) assert.equal(media[k], block(':root[data-theme="dark"]')[k], k);
