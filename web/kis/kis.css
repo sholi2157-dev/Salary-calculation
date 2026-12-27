@@ -32,7 +32,7 @@
   :root:not([data-theme="light"]) {
     --bg: #0F1216; --surface: #181B20; --sunk: #282C34; --ink: #EDF0F6; --ink-fill: var(--ink); --muted: #B3B9C5; --line: #32373F;
     --pending: #F6B75C; --pending-soft: #3E2B0F; --paid: #45D09E; --danger: #FF9183; --on-danger: #2B0E0B;
-    --line-strong: #717681; --accent: #9398FF; --accent-ink: #15153A; --on-paid: #011C11; --control-on: var(--ink); --control-knob: #0F1216;
+    --line-strong: #717681; --accent: #9398FF; --accent-ink: #15153A; --on-paid: #011C11; --control-on: color-mix(in srgb, var(--ink) 42%, transparent); --control-knob: #FFFFFF;
     --nav: rgb(33 37 43 / .92); --nav-ink: #B3B9C5; --nav-on: #EDF0F6; --nav-on-ink: #0F1216; --bar: #2D323A; --on-bar: #EDF0F6; --on-ink: #0F1216;
     --live-bg: #2D323A; --live-line: #3A404A; --brand-line: #9398FF; --recap-bg: #2C2E56; --recap-ink: #C9CCFF;
     --glow: #9398FF; --glow-a: .24; --glow-b: .12; --shadow: 0 10px 28px rgba(0,0,0,.6); color-scheme: dark;
@@ -44,7 +44,7 @@
 :root[data-theme="dark"] {
   --bg: #0F1216; --surface: #181B20; --sunk: #282C34; --ink: #EDF0F6; --ink-fill: var(--ink); --muted: #B3B9C5; --line: #32373F;
   --pending: #F6B75C; --pending-soft: #3E2B0F; --paid: #45D09E; --danger: #FF9183; --on-danger: #2B0E0B;
-    --line-strong: #717681; --accent: #9398FF; --accent-ink: #15153A; --on-paid: #011C11; --control-on: var(--ink); --control-knob: #0F1216;
+    --line-strong: #717681; --accent: #9398FF; --accent-ink: #15153A; --on-paid: #011C11; --control-on: color-mix(in srgb, var(--ink) 42%, transparent); --control-knob: #FFFFFF;
   --nav: rgb(33 37 43 / .92); --nav-ink: #B3B9C5; --nav-on: #EDF0F6; --nav-on-ink: #0F1216; --bar: #2D323A; --on-bar: #EDF0F6; --on-ink: #0F1216;
     --live-bg: #2D323A; --live-line: #3A404A; --brand-line: #9398FF; --recap-bg: #2C2E56; --recap-ink: #C9CCFF;
   --glow: #9398FF; --glow-a: .24; --glow-b: .12; --shadow: 0 10px 28px rgba(0,0,0,.6); color-scheme: dark;
@@ -108,6 +108,9 @@ button { cursor: pointer; }
 .chip.warn { background: var(--pending-soft); color: var(--pending); border-color: transparent; }
 .chip.dashed { border-style: dashed; }
 .chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+/* A scrolling row of chips runs to the edges of its card or sheet (all pad 16px), with room above and below, so the box never
+   cuts a chip at its side or edge (owner, Dec 27 2026). A wrapping row (.wrap) stays inside. */
+.chips:not(.wrap) { margin: -6px -16px; padding: 6px 16px; scroll-padding-inline: 16px; }
 .seg { display: inline-flex; background: var(--sunk); border-radius: 12px; padding: 3px; gap: 2px; flex-wrap: wrap; }
 .seg button { min-width: 44px; min-height: 44px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); padding: 0 12px; font-weight: 600; font-size: 0.8125rem; }
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); box-shadow: inset 0 0 0 2px var(--accent); }
@@ -233,7 +236,8 @@ button { cursor: pointer; }
 .modes { display: flex; background: var(--track); border-radius: 12px; padding: 3px; gap: 2px; }
 .modes button { flex: 1; min-height: 44px; border: 0; border-radius: 8px; background: transparent; font-weight: 600; font-size: 0.875rem; color: var(--muted); }
 .modes button[aria-pressed="true"] { background: var(--tab-on); color: var(--tab-on-ink); box-shadow: var(--tab-shadow); }
-.places { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.places { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: -10px calc(-1 * var(--edge, 16px)); padding: 10px var(--edge, 16px); scroll-padding-inline: var(--edge, 16px); }
+/* The row runs to the screen edges with room above and below, so no pill or its shadow is cut by a box (owner, Dec 27 2026). */
 .places button { min-height: 44px; border-radius: 99px; border: 1.5px solid color-mix(in srgb, var(--ink) 25%, transparent); background: color-mix(in srgb, var(--surface) 60%, transparent);
   padding: 0 14px; font-weight: 600; font-size: 0.875rem; white-space: nowrap; }
 .places button[aria-pressed="true"] { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); }
@@ -661,7 +665,7 @@ button.grip { border: 0; background: none; padding: 0; min-width: 44px; min-heig
   .hello > .logo { display: none; }
   .title-row:has(.history-tool) { gap: 4px; }
   .history-tool { width: 40px; height: 40px; }
-  .editor-top { padding-inline: 12px; }
+  .editor-top { padding-inline: 12px; --edge: 12px; }
   .top-row h1 { white-space: nowrap; font-size: .9375rem; }
   .editor .team-pill svg { display: none; }
   .top-row .pill { padding-inline: 12px; }
