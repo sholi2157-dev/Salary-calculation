@@ -1,5 +1,5 @@
 // M-30 (web, components D-3): on the real page in light and dark, a selected chip and a selected segment use the same
-// selected-* recipe (dark: #424853 with a light 2px edge, never a solid white tile); buttons are 56/48/44px; a disabled
+// selected-* recipe (2.5: dark #2D473C with a paper 2px edge, light filled bottle green, never a solid white tile); buttons are 56/48/44px; a disabled
 // button uses its colours rather than opacity; the pending flag and the message sign are SVG icons, not font glyphs; and
 // settings actions are action chips with a chevron. Saves light/dark screenshots to SCREENSHOT_DIR (default
 // /tmp/m30-shots). Synthetic data only (web-tests/fixtures/synthetic/rich-v2.json).
@@ -51,7 +51,7 @@ const server = http.createServer((q, r) => {
    assert.equal(got.chipBg, got.sel, `${scheme}: selected chip uses selected-bg`);
    assert.equal(got.segBg, got.accent, `${scheme}: selected segment has a filled accent`);
    assert.equal(got.chipEdge, '2px'); assert.match(got.segShadow, /inset/);
-   assert.equal(got.sel, scheme === 'dark' ? 'rgb(66, 72, 83)' : 'rgb(237, 239, 242)');
+   assert.equal(got.sel, scheme === 'dark' ? 'rgb(45, 71, 60)' : 'rgb(24, 58, 47)');
    assert.equal(got.offOpacity, '1', 'disabled uses colours, not opacity');
    assert.deepEqual(got.heights, [56, 48, 44]);
    assert.ok(got.toastSvg, 'toast sign is an SVG');

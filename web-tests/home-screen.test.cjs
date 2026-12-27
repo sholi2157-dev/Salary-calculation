@@ -4,7 +4,7 @@ const manifest = JSON.parse(fs.readFileSync('web/manifest.webmanifest', 'utf8'))
 const png = f => { const b = fs.readFileSync(f); assert.equal(b.toString('latin1', 1, 4), 'PNG', f); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
 const local = src => (assert.match(src, /^\/web\/icons\/[\w-]+\.png$/), src.slice(1));
 
-test('manifest: Hebrew RTL name, standalone, same-origin scope, smoke-grey colours', () => {
+test('manifest: Hebrew RTL name, standalone, same-origin scope, page colours', () => {
   assert.equal(manifest.name, 'כיס'); assert.equal(manifest.short_name, 'כיס');
   assert.equal(manifest.lang, 'he'); assert.equal(manifest.dir, 'rtl');
   assert.equal(manifest.display, 'standalone'); assert.equal(manifest.start_url, '/'); assert.equal(manifest.scope, '/'); assert.equal(manifest.id, '/');

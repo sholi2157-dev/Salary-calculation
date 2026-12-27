@@ -6,51 +6,49 @@
 @font-face { font-family: 'Secular One'; src: url(../fonts/secular_one.ttf) format('truetype'); font-display: swap; }
 @font-face { font-family: Heebo; src: url(../fonts/heebo.ttf) format('truetype'); font-display: swap; }
 
+/* 2.5 "פנקס" (Dec 2026): the pocket ledger. A sage-grey page instead of smoke grey (still no white glare), off-white
+   sheets, bottle-green ink for actions and the selected thing, so colour means "you can press / you picked this".
+   Every text pair is at least 4.5:1. Dark mode is bottle-green night with paper-coloured actions. */
 :root {
-  /* Light (2.3.0, owner's choice "אפור עשן"): no pure-white glare. A mid-grey page with off-white cards, so cards stand out
-     by tone instead of white-on-white; deeper navy ink and muted keep text contrast; purple only on actions. Dark is unchanged. */
-  --bg: #D9DCE2; --surface: #EDEFF2; --sunk: #CDD1D8; --ink-fill: #232A3A; --ink: #141925; --muted: #4C5466; --line: #C3C8D1;
-  --pending: #8A4900; --pending-soft: #F3DFB6; --paid: #00664A; --danger: #A92520; --on-danger: #FFFFFF;
-  /* M-28 (Kis 2): a strong line for edges that are a control's only mark, brand kept apart from workplaces, ink switch. */
-  --line-strong: #6C7384; --accent: #4A3ED6; --accent-ink: #FFFFFF; --on-paid: #FFFFFF; --control-on: var(--ink-fill); --control-knob: #EDEFF2;
-  --nav: rgba(237,239,242,.94); --nav-ink: #3F475A; --nav-on: #D7D4F7; --nav-on-ink: #2A2480;
-  --bar: rgba(237,239,242,.97); --on-bar: #141925; --on-ink: #EDEFF2;
-  /* M-30: one "selected" recipe for every chip, day, currency, tab and segment (2px edge), disabled colours instead of
-     opacity, 4 radii and 3 button heights (touch targets stay at least 44px). */
-  --selected-bg: var(--surface); --selected-ink: var(--ink); --selected-edge: var(--ink);
-  --disabled-bg: #D4D8DE; --disabled-ink: #8A91A0;
+  --bg: #DCE2DE; --surface: #F1F4F2; --sunk: #D0D8D3; --ink-fill: #183A2F; --ink: #10201A; --muted: #47584F; --line: #C3CDC7;
+  --pending: #8A4900; --pending-soft: #F1E0BC; --paid: #006A45; --danger: #A92520; --on-danger: #FFFFFF;
+  --line-strong: #66766E; --accent: #183A2F; --accent-ink: #F1F4F2; --on-paid: #FFFFFF; --control-on: var(--ink-fill); --control-knob: #F1F4F2;
+  --nav: rgba(241,244,242,.96); --nav-ink: #3D4E46; --nav-on: #183A2F; --nav-on-ink: #F1F4F2;
+  --bar: rgba(241,244,242,.98); --on-bar: #10201A; --on-ink: #F1F4F2;
+  --selected-bg: var(--ink-fill); --selected-ink: #F1F4F2; --selected-edge: var(--ink-fill);
+  --disabled-bg: #D3DAD5; --disabled-ink: #869189;
   --r-tag: 8px; --r-sm: 12px; --r-md: 16px; --r-lg: 24px; --btn-lg: 56px; --btn-md: 48px; --btn-sm: 44px;
-  --pick-bg: var(--selected-bg); --pick-ink: var(--selected-ink); --pick-edge: var(--selected-edge); --tile: var(--surface); --tile-edge: #C9CED6;
+  --pick-bg: var(--selected-bg); --pick-ink: var(--selected-ink); --pick-edge: var(--selected-edge); --tile: var(--surface); --tile-edge: #C8D1CB;
   --track: var(--sunk); --tab-on: var(--selected-bg); --tab-on-ink: var(--selected-ink); --tab-shadow: inset 0 0 0 2px var(--selected-edge);
-  --glow: #5145E8; --glow-a: .10; --glow-b: .04; --shadow: 0 10px 24px rgba(20,25,37,.18);
-  /* 2.3.0 (approved choices): a light raised live card with a brand line, and a soft recap banner. */
-  --live-bg: var(--surface); --live-line: var(--line); --brand-line: #4A3ED6; --recap-bg: #DCDDF5; --recap-ink: #3A33B8;
+  --glow: #183A2F; --glow-a: 0; --glow-b: 0; --shadow: 0 10px 24px rgba(16,32,26,.16);
+  --live-bg: var(--surface); --live-line: var(--line); --brand-line: #183A2F; --recap-bg: #CFE0D6; --recap-ink: #183A2F;
+  --story-a: #1F4A3B; --story-b: #2F6B52;
   --text: Rubik, Heebo, system-ui, sans-serif; --display: 'Secular One', Rubik, Heebo, sans-serif;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0F1216; --surface: #181B20; --sunk: #282C34; --ink: #EDF0F6; --ink-fill: var(--ink); --muted: #B3B9C5; --line: #32373F;
-    --pending: #F6B75C; --pending-soft: #3E2B0F; --paid: #45D09E; --danger: #FF9183; --on-danger: #2B0E0B;
-    --line-strong: #717681; --accent: #9398FF; --accent-ink: #15153A; --on-paid: #011C11; --control-on: color-mix(in srgb, var(--ink) 42%, transparent); --control-knob: #FFFFFF;
-    --nav: rgb(33 37 43 / .92); --nav-ink: #B3B9C5; --nav-on: #EDF0F6; --nav-on-ink: #0F1216; --bar: #2D323A; --on-bar: #EDF0F6; --on-ink: #0F1216;
-    --live-bg: #2D323A; --live-line: #3A404A; --brand-line: #9398FF; --recap-bg: #2C2E56; --recap-ink: #C9CCFF;
-    --glow: #9398FF; --glow-a: .24; --glow-b: .12; --shadow: 0 10px 28px rgba(0,0,0,.6); color-scheme: dark;
-    --selected-bg: #424853; --selected-ink: #EDF0F6; --selected-edge: #EDF0F6; --disabled-bg: #21252B; --disabled-ink: #5F636C;
-  --pick-bg: var(--selected-bg); --pick-ink: var(--selected-ink); --pick-edge: var(--selected-edge); --tile: color-mix(in srgb, var(--ink) 10%, transparent); --tile-edge: transparent;
-    --track: color-mix(in srgb, var(--ink) 10%, transparent); --tab-on: var(--selected-bg); --tab-on-ink: var(--selected-ink); --tab-shadow: inset 0 0 0 2px var(--selected-edge);
+    --bg: #0E1916; --surface: #16231F; --sunk: #213029; --ink: #EDF2EE; --ink-fill: #E8E1CD; --muted: #A3B4AB; --line: #2A3B34;
+    --pending: #F2B65A; --pending-soft: #3B2B10; --paid: #7ADBB1; --danger: #FF9A8A; --on-danger: #2B0E0B;
+    --line-strong: #62766C; --accent: #E8E1CD; --accent-ink: #13201B; --on-paid: #04170F; --control-on: #E8E1CD; --control-knob: #13201B;
+    --nav: rgb(28 42 37 / .94); --nav-ink: #A3B4AB; --nav-on: #E8E1CD; --nav-on-ink: #13201B; --bar: #22332C; --on-bar: #EDF2EE; --on-ink: #13201B;
+    --live-bg: #1C2B26; --live-line: #2F433B; --brand-line: #E8E1CD; --recap-bg: #22362E; --recap-ink: #E8E1CD; --story-a: #173A2F; --story-b: #2C5A47;
+    --glow: #E8E1CD; --glow-a: 0; --glow-b: 0; --shadow: 0 10px 28px rgba(0,0,0,.55); color-scheme: dark;
+    --selected-bg: #2D473C; --selected-ink: #EDF2EE; --selected-edge: #E8E1CD; --disabled-bg: #1D2925; --disabled-ink: #5C6A63;
+    --pick-bg: var(--selected-bg); --pick-ink: var(--selected-ink); --pick-edge: var(--selected-edge); --tile: color-mix(in srgb, var(--ink) 8%, transparent); --tile-edge: transparent;
+    --track: color-mix(in srgb, var(--ink) 8%, transparent); --tab-on: var(--selected-bg); --tab-on-ink: var(--selected-ink); --tab-shadow: inset 0 0 0 2px var(--selected-edge);
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0F1216; --surface: #181B20; --sunk: #282C34; --ink: #EDF0F6; --ink-fill: var(--ink); --muted: #B3B9C5; --line: #32373F;
-  --pending: #F6B75C; --pending-soft: #3E2B0F; --paid: #45D09E; --danger: #FF9183; --on-danger: #2B0E0B;
-    --line-strong: #717681; --accent: #9398FF; --accent-ink: #15153A; --on-paid: #011C11; --control-on: color-mix(in srgb, var(--ink) 42%, transparent); --control-knob: #FFFFFF;
-  --nav: rgb(33 37 43 / .92); --nav-ink: #B3B9C5; --nav-on: #EDF0F6; --nav-on-ink: #0F1216; --bar: #2D323A; --on-bar: #EDF0F6; --on-ink: #0F1216;
-    --live-bg: #2D323A; --live-line: #3A404A; --brand-line: #9398FF; --recap-bg: #2C2E56; --recap-ink: #C9CCFF;
-  --glow: #9398FF; --glow-a: .24; --glow-b: .12; --shadow: 0 10px 28px rgba(0,0,0,.6); color-scheme: dark;
-  --selected-bg: #424853; --selected-ink: #EDF0F6; --selected-edge: #EDF0F6; --disabled-bg: #21252B; --disabled-ink: #5F636C;
-  --pick-bg: var(--selected-bg); --pick-ink: var(--selected-ink); --pick-edge: var(--selected-edge); --tile: color-mix(in srgb, var(--ink) 10%, transparent); --tile-edge: transparent;
-  --track: color-mix(in srgb, var(--ink) 10%, transparent); --tab-on: var(--selected-bg); --tab-on-ink: var(--selected-ink); --tab-shadow: inset 0 0 0 2px var(--selected-edge);
+    --bg: #0E1916; --surface: #16231F; --sunk: #213029; --ink: #EDF2EE; --ink-fill: #E8E1CD; --muted: #A3B4AB; --line: #2A3B34;
+    --pending: #F2B65A; --pending-soft: #3B2B10; --paid: #7ADBB1; --danger: #FF9A8A; --on-danger: #2B0E0B;
+    --line-strong: #62766C; --accent: #E8E1CD; --accent-ink: #13201B; --on-paid: #04170F; --control-on: #E8E1CD; --control-knob: #13201B;
+    --nav: rgb(28 42 37 / .94); --nav-ink: #A3B4AB; --nav-on: #E8E1CD; --nav-on-ink: #13201B; --bar: #22332C; --on-bar: #EDF2EE; --on-ink: #13201B;
+    --live-bg: #1C2B26; --live-line: #2F433B; --brand-line: #E8E1CD; --recap-bg: #22362E; --recap-ink: #E8E1CD; --story-a: #173A2F; --story-b: #2C5A47;
+    --glow: #E8E1CD; --glow-a: 0; --glow-b: 0; --shadow: 0 10px 28px rgba(0,0,0,.55); color-scheme: dark;
+    --selected-bg: #2D473C; --selected-ink: #EDF2EE; --selected-edge: #E8E1CD; --disabled-bg: #1D2925; --disabled-ink: #5C6A63;
+    --pick-bg: var(--selected-bg); --pick-ink: var(--selected-ink); --pick-edge: var(--selected-edge); --tile: color-mix(in srgb, var(--ink) 8%, transparent); --tile-edge: transparent;
+    --track: color-mix(in srgb, var(--ink) 8%, transparent); --tab-on: var(--selected-bg); --tab-on-ink: var(--selected-ink); --tab-shadow: inset 0 0 0 2px var(--selected-edge);
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -150,7 +148,7 @@ button { cursor: pointer; }
 .hello-actions { margin-inline-start: auto; display: flex; gap: 6px; }
 .round-btn { position: relative; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); display: grid; place-items: center; font-weight: 700; font-size: 1.0625rem; }
 .round-btn svg { width: 22px; height: 22px; }
-.round-btn .dot { position: absolute; top: 8px; inset-inline-end: 8px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent, #5145E8); }
+.round-btn .dot { position: absolute; top: 8px; inset-inline-end: 8px; width: 9px; height: 9px; border-radius: 50%; background: var(--pending); }
 .info-dot { width: 44px; height: 44px; color: var(--muted); flex: none; }
 .info-dot svg { width: 20px; height: 20px; }
 .title-row { display: flex; align-items: center; gap: 0; }
@@ -340,8 +338,6 @@ button { cursor: pointer; }
 .key-sink { position: fixed; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; font-size: 1rem; pointer-events: none; }
 /* Light: the add page glows in the chosen place's colour, so the page keeps to one colour. */
 .editor .kis-glow { --glow: var(--acc); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .editor .kis-glow { --glow: #9398FF; } }
-:root[data-theme="dark"] .editor .kis-glow { --glow: #9398FF; }
 
 /* Update notice keeps the existing manager's ids */
 .header-bar { display: none; }
@@ -398,7 +394,7 @@ button { cursor: pointer; }
 
 /* Recap entries and tiles (web/kis/summary.js) */
 .story-entry { display: flex; align-items: center; gap: 12px; border: 0; border-radius: 16px; padding: 16px; color: #fff; text-align: start;
-  background: linear-gradient(120deg, #5145E8, #7D3CF0); font: inherit; }
+  background: linear-gradient(120deg, var(--story-a), var(--story-b)); font: inherit; }
 .story-entry > span:first-child { flex: 1; display: grid; gap: 2px; }
 .story-entry b { font: 1.375rem/1.75rem var(--display); }
 .story-entry small { opacity: .85; font-size: 0.8125rem; }
@@ -462,7 +458,7 @@ button { cursor: pointer; }
 .story .hbars i { display: block; height: calc(var(--h) * 100%); min-height: 3px; border-radius: 3px; background: rgb(255 255 255 / .35); transform-origin: bottom; animation: grow .6s cubic-bezier(.2, .9, .2, 1) both; animation-delay: var(--d); }
 .story .reveal { justify-self: start; min-height: 46px; border-radius: 99px; border: 2px solid #fff; background: none; color: #fff; font: 700 0.9375rem var(--text); padding-inline: 20px; }
 .story .reveal.solid { background: #fff; color: #121212; justify-self: stretch; min-height: 54px; font-size: 1rem; }
-.story .poster { border-radius: 24px; padding: 20px; background: linear-gradient(150deg, #5145E8, #7D3CF0); display: grid; gap: 16px; box-shadow: 0 20px 50px rgb(0 0 0 / .4); color: #fff; }
+.story .poster { border-radius: 24px; padding: 20px; background: linear-gradient(150deg, var(--story-a), var(--story-b)); display: grid; gap: 16px; box-shadow: 0 20px 50px rgb(0 0 0 / .4); color: #fff; }
 .story .poster .pt { display: flex; justify-content: space-between; align-items: center; font: 1.375rem var(--display); }
 .story .poster .pg { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; }
 .story .poster .pg small { display: block; opacity: .8; font-size: 0.8125rem; }
@@ -753,3 +749,77 @@ button.grip { border: 0; background: none; padding: 0; min-width: 44px; min-heig
 .dt-link { border: 0; background: none; color: var(--pending); font: inherit; font-weight: 600; min-height: 44px; padding: 0 6px; }
 .detail-actions.dt-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .dt-actions .btn svg { width: 18px; height: 18px; flex: none; }
+
+/* ==== 2.5 "פנקס" (Dec 2026): the pocket ledger ====================================================================
+   Same pages, same order, same buttons in the same places. What changes is the material:
+   - no glow: a quiet, even page; the colour lives in what you press and what you picked (one filled "selected" recipe);
+   - money is set like a ledger: every amount in a row is Rubik with even-width digits, so the column lines up down the page;
+   - Secular One is kept for the few big numbers and page titles only, section headings are quiet;
+   - workplaces are round marks tinted in their colour instead of loud gradient squares. */
+.kis-glow, .launch::before { display: none; }
+.page-title { font-size: 2.125rem; line-height: 2.5rem; letter-spacing: -.01em; }
+.section-title { margin: 26px 2px 8px; }
+.section-title h2 { font: 600 1rem/1.5rem var(--text); color: var(--muted); }
+.card, .hero-card, .owed, .week-card, .set-group, .tile { border-radius: var(--r-lg); }
+.tile { border: 0; background: var(--surface); }
+
+/* The ledger column. */
+.shift .pay, .owed-sum, .hero-foot .amount, .tiles .amount, .dt-amount, .gd-w .pay { font-family: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.shift .pay { font-size: 1.125rem; line-height: 1.375rem; }
+.owed-sum { font-size: 1.125rem; }
+.tiles .amount { font-size: 1.375rem; }
+.week-head { padding: 14px 4px 2px; font-size: 0.875rem; color: var(--ink); font-weight: 600; }
+.week-head span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* The week: the one big number of the app, alone on its card. */
+.hero-card { padding: 18px 20px 16px; }
+.hero { font-size: 4.25rem; line-height: 4.25rem; letter-spacing: -.02em; }
+.hero.zero { font-size: 3rem; line-height: 3.25rem; color: var(--muted); }
+
+/* Workplace marks: round, tinted, the letter in the place's own colour. */
+.avatar { border-radius: 50%; background: color-mix(in srgb, var(--av) 22%, var(--surface)) !important; color: color-mix(in srgb, var(--av) 70%, var(--ink)) !important;
+  font-weight: 700; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--av) 45%, transparent); }
+.owed-row .avatar { border-radius: 50%; }
+.avatar.planned { box-shadow: none; }
+.dt-letter { border-radius: 50%; }
+
+/* One selected recipe, filled: chips, days, segments, tabs, currency. */
+.chip[aria-pressed="true"], .chip.on, .icon-chip[aria-pressed="true"], .weekdays button[aria-pressed="true"], .month-grid button[aria-pressed="true"] {
+  background: var(--selected-bg); color: var(--selected-ink); border: 2px solid var(--selected-edge); }
+.days button[aria-pressed="true"], .modes button[aria-pressed="true"] { background: var(--selected-bg); color: var(--selected-ink); box-shadow: inset 0 0 0 2px var(--selected-edge); }
+.days button[aria-pressed="true"] small { color: inherit; opacity: .8; }
+.shift.selected, .week-card .shift.selected { background: color-mix(in srgb, var(--selected-bg) 14%, var(--surface)); box-shadow: inset 0 0 0 2px var(--selected-edge); border-color: transparent; }
+
+/* Quiet controls: flat sunk fills instead of outlines, so the filled ones are the only loud thing. */
+.chip { border-color: transparent; background: var(--sunk); }
+.history-tool, .round-btn, .apk-entry { border-color: transparent; background: var(--surface); }
+.nudges button, .clock-card .nudges { border-color: transparent; }
+.places button { border-color: transparent; background: var(--sunk); }
+.places button[aria-pressed="true"] { box-shadow: none; }
+.pill { border-color: transparent; background: var(--sunk); }
+.time-box.on { background: var(--surface); border-color: var(--acc); }
+.set-group, .set-row { border-color: transparent; }
+.whats-new { border-color: transparent; }
+
+/* The live shift: the clock on a plain raised card, no brand stripe. */
+.live { border: 0; border-radius: var(--r-lg); box-shadow: none; }
+
+/* Navigation: the same floating bar, solid, the page you're on filled. */
+.nav { border-color: transparent; }
+.nav .add { font-weight: 400; }
+
+/* The signature: the week is a paper slip in the pocket. The one filled card of the app, in the action colour
+   (bottle green in light, paper in dark), so the number you open the app for is the first thing you see. */
+.hero-card { background: var(--ink-fill); color: var(--on-ink); --muted: color-mix(in srgb, var(--on-ink) 74%, var(--ink-fill)); --line: color-mix(in srgb, var(--on-ink) 20%, transparent); }
+.hero-card #home-week-title { color: var(--muted) !important; }
+.hero-card .progress { background: color-mix(in srgb, var(--on-ink) 14%, transparent); }
+.hero-card .hero.zero { color: var(--on-ink); opacity: .9; }
+
+/* Settings: one list, not a stack of separate boxes. The categories share one sheet with hairlines between them;
+   the open one still opens in place. */
+@media (max-width: 899px) {
+  .set-groups { gap: 0; background: var(--surface); border-radius: var(--r-lg); overflow: hidden; }
+  .set-group, .set-group.on { border-radius: 0; background: transparent; border: 0; border-top: 1px solid var(--line); }
+  .set-group:first-child { border-top: 0; }
+  .set-group.on { background: color-mix(in srgb, var(--ink) 3%, var(--surface)); }
+}
