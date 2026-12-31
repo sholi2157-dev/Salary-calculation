@@ -26,7 +26,7 @@ const tid = t => `[data-testid="${t}"]`, rich = JSON.parse(fs.readFileSync('web-
       if (name === 'iPhone 15' && scheme === 'light') await ctx.addInitScript(() => { if (!('switch' in HTMLInputElement.prototype)) Object.defineProperty(HTMLInputElement.prototype, 'switch', { configurable: true, get() { return this.hasAttribute('switch'); } }); });
       await ctx.addInitScript(d => { delete Navigator.prototype.vibrate; if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
         for (const [k, v] of Object.entries(d)) localStorage.setItem(k, JSON.stringify(v));
-        localStorage.setItem('kis_web_v1', JSON.stringify({ launched: 2, tourDone: true, whatsNewSeen: '2.4.4', notifyMonthly: false, name: 'ישראל', lastName: 'ישראלי' }));
+        localStorage.setItem('kis_web_v1', JSON.stringify({ launched: 2, tourDone: true, whatsNewSeen: '2.5.0', notifyMonthly: false, name: 'ישראל', lastName: 'ישראלי' }));
         localStorage.setItem('kis_ai_invited_v1', '1'); localStorage.setItem('kis_signin_skip_v1', '1'); }, rich);
       const page = await ctx.newPage(); page.setDefaultTimeout(10000); page.on('pageerror', e => errors.push(at + ': ' + e.message));
       const local = k => page.evaluate(k => window.Kis.store.local[k], k);
@@ -83,7 +83,7 @@ const tid = t => `[data-testid="${t}"]`, rich = JSON.parse(fs.readFileSync('web-
       // Work, look, notifications.
       await rowTap('places-button'); await shut('places-sheet').catch(async () => { throw Error(at + ': places sheet: ' + await page.evaluate(() => document.querySelector('.sheet')?.dataset.testid)); });
       await rowTap('series-button'); await page.waitForSelector('.scrim'); await page.waitForTimeout(550); await page.keyboard.press('Escape'); await page.waitForSelector('.scrim', { state: 'detached' });
-      for (const c of ['$', '₪']) { await page.click(`[data-cur="${c}"]`); assert.equal(await page.getAttribute(`[data-cur="${c}"]`, 'aria-pressed'), 'true'); }
+      for (const c of ['$', '₪']) { await page.click(`[data-cur="${c}"]`); if (await page.locator(tid('currency-all')).count()) { await page.waitForTimeout(550); await page.click(tid('currency-all')); await page.waitForSelector(tid('main-currency-sheet'), { state: 'detached' }); } assert.equal(await page.getAttribute(`[data-cur="${c}"]`, 'aria-pressed'), 'true'); }
       if (ticks) {
         // A finger on a switch: it flips once (not twice), and the tap carries one hidden switch flip for the tick.
         const sw = page.locator(tid('auto-confirm')); await sw.evaluate(e => e.scrollIntoView({ block: 'center' })); await page.waitForTimeout(150); const r = await sw.boundingBox(); const was = await local('autoConfirm') !== false;

@@ -213,6 +213,11 @@ function createStore(storage, { now = () => Date.now() } = {}) {
   function startTimer(category, rate, currency) {
     return transact(n => { if (timer()) return false; n.timer = { id: uid(), category, rate: rate ?? 0, currency, startedAt: now(), rateUnknown: rate == null }; return true; });
   }
+  /** The running shift's own currency, as in the app: its start, place and rate stay. False when another shift runs by now. */
+  function setTimerCurrency(id, currency) {
+    if (!['₪', '$'].includes(currency)) return false;
+    return transact(n => { if (!n.timer || n.timer.id !== id) return false; n.timer = { ...n.timer, currency }; return true; });
+  }
   function cancelTimer() { const t = timer(); storage.removeItem(timerKey); emit(); return t; }
   function restoreTimer(t) { storage.setItem(timerKey, JSON.stringify(t)); emit(); }
 
@@ -221,7 +226,7 @@ function createStore(storage, { now = () => Date.now() } = {}) {
 
   return {
     load, update, updatePlans, transact, restoreDamaged, setLocal, addEntries, replaceEntry, deleteEntries, restoreEntries, markPlanDays, setPaid, restorePaid, restoreRates,
-    timer, startTimer, cancelTimer, restoreTimer, exception, uid,
+    timer, startTimer, setTimerCurrency, cancelTimer, restoreTimer, exception, uid,
     get data() { return data; }, get plans() { return plans; }, get local() { return local; }, get broken() { return broken; },
     /** The plans file could not be read; it is kept untouched (rawPlans) and plan changes are refused until it is restored. */
     get plansBroken() { return plansBroken; }, rawPlans: () => storage.getItem(PLANS),

@@ -1,0 +1,36 @@
+name: iPhone motion
+# The iPhone's motion (web/kis/ios-motion.js) in Safari's engine and in Chromium: every button is pressed and its motion checked.
+on:
+  pull_request:
+    paths: ['web/kis/**', 'index.html', 'browser-tests/ios-motion.cjs', '.github/workflows/ios-motion.yml']
+permissions:
+  contents: read
+jobs:
+  motion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [webkit, chromium]
+        pages: ['home', 'history', 'settings', 'new']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm run build
+      - run: npm install --prefix /tmp/browser-qa --no-audit --no-fund playwright@1.62.1
+      - run: /tmp/browser-qa/node_modules/.bin/playwright install --with-deps ${{ matrix.browser }}
+      - run: node browser-tests/ios-motion.cjs
+        env:
+          PLAYWRIGHT_MODULE: /tmp/browser-qa/node_modules/playwright
+          BROWSER: ${{ matrix.browser }}
+          PAGES: ${{ matrix.pages }}
+          WORKERS: 4
+          SCREENSHOT_DIR: browser-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-motion-${{ matrix.browser }}-${{ matrix.pages }}
+          path: browser-evidence/

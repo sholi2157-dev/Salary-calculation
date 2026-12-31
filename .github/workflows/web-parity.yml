@@ -32,9 +32,11 @@ jobs:
           node browser-tests/storage-full.cjs
           node browser-tests/signin-modal.cjs
           node browser-tests/zero-rate.cjs
+          node browser-tests/currency.cjs
           node browser-tests/review-targets.cjs
           node browser-tests/fb08-retro-rate.cjs
           node browser-tests/updates.cjs
+          node browser-tests/offline-shell.cjs
           node browser-tests/rc15.cjs
           node browser-tests/audit.cjs
           node browser-tests/home-screen.cjs

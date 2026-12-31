@@ -1,10 +1,10 @@
 /* A build owns a complete shell. Never mix a new HTML file with old JS/CSS. */
 const BUILD='__WEB_BUILD_ID__';
-const CACHE='salary-web--review-fixes-20261116-'+BUILD;
+const CACHE='salary-web--ios-look-20261231-'+BUILD;
 const versioned=path=>path.startsWith('/web/')?path+'?v='+BUILD:path;
 // Navigation requests reject redirected responses supplied by a worker.
 function navigationResponse(response){return response?.redirected?new Response(response.body,{status:response.status,statusText:response.statusText,headers:response.headers}):response;}
-const SHELL=['/','/index.html','/web/kis/kis.css','/web/kis/ios.css','/web/kis/glass/glass.css','/web/fonts/heebo.ttf','/web/fonts/rubik_regular.ttf','/web/fonts/rubik_medium.ttf','/web/fonts/rubik_semibold.ttf','/web/fonts/rubik_bold.ttf','/web/fonts/secular_one.ttf','/web/features.js','/web/build.js','/web/updates.js','/web/transfer.js','/web/categories.js','/web/runtime.js','/web/v2/rules.js','/web/v2/pay.js','/web/v2/plan.js','/web/v2/share.js','/web/v2/hebdate.js','/web/v2/summary.js','/web/sync/protocol.js','/web/sync/engine.js','/web/sync/firestore.js','/web/sync/erase.js','/web/kis/ui.js','/web/kis/store.js','/web/kis/plans.js','/web/kis/download.js','/web/kis/home.js','/web/kis/history.js','/web/kis/editor.js','/web/kis/settings.js','/web/kis/summary.js','/web/kis/launch.js','/web/kis/whatsnew.js','/web/kis/account.js','/web/kis/app.js'];
+const SHELL=['/','/index.html','/web/kis/kis.css','/web/kis/ios.css','/web/kis/ios-look.css','/web/kis/ios-motion.js','/web/kis/ios.js','/web/kis/glass/nav-glass.js','/web/kis/glass/glass.js','/web/kis/glass/liquid-glass.js','/web/kis/glass/spring.js','/web/kis/glass/glass.css','/web/fonts/heebo.ttf','/web/fonts/rubik_regular.ttf','/web/fonts/rubik_medium.ttf','/web/fonts/rubik_semibold.ttf','/web/fonts/rubik_bold.ttf','/web/fonts/secular_one.ttf','/web/features.js','/web/build.js','/web/updates.js','/web/transfer.js','/web/categories.js','/web/runtime.js','/web/v2/rules.js','/web/v2/pay.js','/web/v2/plan.js','/web/v2/share.js','/web/v2/hebdate.js','/web/v2/summary.js','/web/sync/protocol.js','/web/sync/engine.js','/web/sync/firestore.js','/web/sync/erase.js','/web/kis/ui.js','/web/kis/store.js','/web/kis/plans.js','/web/kis/download.js','/web/kis/home.js','/web/kis/history.js','/web/kis/editor.js','/web/kis/settings.js','/web/kis/summary.js','/web/kis/launch.js','/web/kis/whatsnew.js','/web/kis/account.js','/web/kis/app.js'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
  try{
@@ -33,9 +33,10 @@ self.addEventListener('fetch',event=>{
  }
  if(event.request.mode==='navigate'&&(url.pathname==='/'||url.pathname==='/index.html')){
   // Ordinary online navigation always asks the server. Only offline failures
-  // use the complete installed shell; never overwrite it with a partial build.
+  // use the complete installed shell; never overwrite it with a partial build. A redirect or a sign-in page is the
+  // server's own answer and goes to the browser.
   event.respondWith((async()=>{
-   try { const response=await fetch(new Request(event.request,{cache:'no-store'}));if(response.ok)return navigationResponse(response); } catch {}
+   try { const response=await fetch(new Request(event.request,{cache:'no-store'}));if(response.ok||response.type==='opaqueredirect'||response.status===401||response.status===403)return navigationResponse(response); } catch {}
    return navigationResponse(await(await caches.open(CACHE)).match('/index.html'));
   })());return;
  }
@@ -44,6 +45,8 @@ self.addEventListener('fetch',event=>{
   // identities prevent its JS/CSS falling back to another document's version.
   const cached=await caches.match(event.request);
   if(cached)return cached;
-  return fetch(new Request(event.request,{cache:'no-cache'}));
+  // Modules import each other without a version: online from the server, offline from this build's own shell.
+  try { return await fetch(new Request(event.request,{cache:'no-cache'})); }
+  catch(error){ const own=url.search?null:await(await caches.open(CACHE)).match(versioned(url.pathname)); if(own)return own; throw error; }
  })());
 });

@@ -194,7 +194,22 @@ function applyRateFromToday(s, exceptions, rate, today, waiting) {
  return { series: { ...s, hourlyRate: rate }, changes: [...pins, ...cleared] };
 }
 
+/**
+ * Another currency (and rate) for a series from `today` on. A series has one currency, so the days before today stay on the
+ * old series with their old rate and currency, and a new one goes on from today. Hours changed for one day stay with it.
+ * Returns the same shape as split().
+ */
+function applyCurrencyFromToday(s, exceptions, rate, currency, today, newId, now, recorded) {
+ const res = split(s, exceptions, today, newId, { rate, now, recorded });
+ const gone = new Map(res.moved.filter(x => x.cancelled).map(x => [x.date, x])), moved = new Map(gone);
+ for (const x of res.dropped) {
+  const y = { ...x, seriesId: newId, rateOverridden: false, hourlyRate: null, cancelled: x.cancelled || gone.has(x.date) };
+  if (y.cancelled || y.hold || y.startTime != null || y.endTime != null) moved.set(x.date, y);
+ }
+ return { ...res, new: { ...res.new, currency }, moved: [...moved.values()].sort((a, b) => cmp(a.date, b.date)) };
+}
+
 const api = { PLANNED, AWAITING, key, dateOfKey, days, mask, exception, dateOf, startMillis, endMillis, endUntil, overlapsAt, occurrences, toConfirm, splitCatchUp, AUTO_MAX_DAYS, toEntry,
- overlaps, preview, split, applyRateFromToday };
+ overlaps, preview, split, applyRateFromToday, applyCurrencyFromToday };
 if (node) module.exports = api; else root.KisPlan = api;
 })(globalThis);

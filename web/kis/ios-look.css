@@ -1,0 +1,45 @@
+/* The iPhone look (owner, Dec 31 2026): the iPhone's own font and shapes. Light takes the colour of this week's main workplace
+   (--job, and --job-deep for white words on it; set by web/kis/app.js), dark is the system's black. Same screens, order and
+   texts as everywhere; this file only recolours and reshapes, after kis.css and ios.css. Android and the computer keep theirs. */
+html.ios { --job: #3A6EA5; --job-deep: #325F8E; --text: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; --display: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --r-card: 26px; --r-row: 22px; --r-field: 14px; --r-avatar: 50%; --r-menu: 30px; --r-md: 99px; --r-sm: 99px;
+  --bg: color-mix(in oklab, var(--job) 17%, #EEF0F4); --surface: color-mix(in oklab, var(--job) 4%, #FDFDFE); --sunk: color-mix(in oklab, var(--job) 13%, #E9EBEF);
+  --ink: color-mix(in oklab, var(--job) 30%, #08090C); --ink-fill: var(--ink); --on-ink: #FFFFFF; --muted: color-mix(in oklab, var(--job) 22%, #474B55); --line: color-mix(in oklab, var(--job) 15%, #DCDEE4);
+  --accent: var(--job-deep); --accent-ink: #FFFFFF; --control-on: var(--accent); --control-knob: #FFFFFF;
+  --nav-on: var(--accent); --nav-on-ink: #FFFFFF; --nav-ink: var(--ink); --lg-tint: color-mix(in srgb, var(--surface) 55%, transparent); --lg-lens: var(--accent); --lg-active: #FFFFFF;
+  --recap-bg: var(--surface); --recap-ink: var(--ink); --brand-line: var(--accent); --glow: var(--accent); --live-bg: var(--surface); }
+@media (prefers-color-scheme: dark) { html.ios:not([data-theme="light"]) { --bg: #000000; --surface: #1C1C1E; --sunk: #2C2C2E; --ink: #FFFFFF; --ink-fill: #FFFFFF; --on-ink: #000000; --muted: #A2A2A9; --line: #38383A;
+  --accent: #4BA3FF; --accent-ink: #00152E; --control-on: #30B653; --control-knob: #FFFFFF; --nav-on: #3A3A3E; --nav-on-ink: #6DB5FF; --nav-ink: #EDEDF0; --lg-tint: rgb(30 30 32 / .6); --lg-lens: rgb(255 255 255 / .14); --lg-active: #6DB5FF;
+  --recap-bg: var(--surface); --recap-ink: var(--ink); --brand-line: var(--accent); --glow: var(--accent); --live-bg: var(--surface); } }
+html.ios[data-theme="dark"] { --bg: #000000; --surface: #1C1C1E; --sunk: #2C2C2E; --ink: #FFFFFF; --ink-fill: #FFFFFF; --on-ink: #000000; --muted: #A2A2A9; --line: #38383A;
+  --accent: #4BA3FF; --accent-ink: #00152E; --control-on: #30B653; --control-knob: #FFFFFF; --nav-on: #3A3A3E; --nav-on-ink: #6DB5FF; --nav-ink: #EDEDF0; --lg-tint: rgb(30 30 32 / .6); --lg-lens: rgb(255 255 255 / .14); --lg-active: #6DB5FF;
+  --recap-bg: var(--surface); --recap-ink: var(--ink); --brand-line: var(--accent); --glow: var(--accent); --live-bg: var(--surface); }
+
+html.ios .kis-glow { display: none; }
+html.ios :is(.page-title, .section-title h2, .amount, .hero, .shift .pay, .sheet h2, h1, h2) { font-family: var(--display); font-weight: 700; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+html.ios .money .cur { font-family: var(--text); }
+html.ios :is(.card, .hero-card, .tile) { border: 0; box-shadow: none; }
+html.ios .card, html.ios .hero-card { border-radius: var(--r-card); }
+html.ios .shift { border-radius: var(--r-row); }
+html.ios :is(.tile, .now, .field input, .field select, .field textarea, .input) { border-radius: var(--r-field); }
+html.ios :is(.field input, .field select, .field textarea, .input) { border: 0; background: var(--sunk); }
+html.ios :is(.field input, .field textarea, .input):focus { outline: 2px solid var(--accent); outline-offset: 0; }
+html.ios .avatar:not(.planned) { border-radius: var(--r-avatar); }
+
+/* Glass belongs to what floats: the tab bar, top buttons, menus and sheets. Content stays solid. */
+html.ios .btn.primary:not([disabled]):not([aria-disabled="true"]) { background: var(--accent); color: var(--accent-ink); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 1px 0 rgb(255 255 255 / .28); }
+html.ios .now { background: var(--surface); box-shadow: none; }
+html.ios :is(.scrim.pop > .sheet.popover) { border-radius: var(--r-menu); background: color-mix(in srgb, var(--surface) 70%, transparent);
+  -webkit-backdrop-filter: blur(26px) saturate(2); backdrop-filter: blur(26px) saturate(2);
+  box-shadow: inset 0 1px 0 var(--g-top), inset 0 0 0 .5px var(--g-rim), 0 22px 60px rgb(0 0 0 / .26), 0 3px 12px rgb(0 0 0 / .12); animation: none; }
+html.ios .scrim.pop { background: rgb(0 0 0 / .1); }
+html.ios .scrim > .sheet:not(.popover):not(.ios-alert) { border-radius: 34px 34px 0 0; }
+
+/* Press: the control swells a little and lights up from under the finger, then springs back. */
+html.ios .ios-press { transform: scale(1.05) !important; opacity: 1 !important; transition: transform .16s cubic-bezier(.3, .7, .4, 1) !important;
+  background-image: radial-gradient(90px circle at var(--px) var(--py), rgb(255 255 255 / .55), transparent 70%) !important; }
+html.ios :is(.btn, .now).ios-press { transform: scale(1.025) !important; }
+@media (prefers-reduced-motion: reduce) { html.ios .ios-press { transform: none !important; } }
+
+html.ios .scrim.pop > .sheet.popover { padding-inline: 16px; } /* rows of chips reach 16px to each side; less than that made the menu scroll sideways */
+html.ios .whats-new h2 { font-weight: 700 !important; } /* its size is set on the element */

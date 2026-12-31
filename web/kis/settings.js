@@ -87,7 +87,7 @@ function render(el, app) {
     ['עזרה', 'האפליקציה לאנדרואיד וההדרכה'], ['משוב ותקלות', 'דיווח על תקלה או הצעה'], ['חשבון', acct ? (acct.email || 'מחובר') : 'השם שלך · לא מחובר']]);
   const D = '<div class="divider"></div>';
   const work = `${rowHtml('מקום ברירת מחדל', null, `<button class="chip act" data-a="places" data-testid="places-button">${esc(def || 'הוספה')}</button>`)}
-    ${D}${rowHtml('מטבע ברירת מחדל', null, `<div class="seg">${['₪', '$'].map(c => `<button aria-pressed="${prefs.mainCurrency === c}" data-cur="${c}">${c}</button>`).join('')}</div>`)}
+    ${D}${rowHtml('מטבע ברירת מחדל', null, U().currencySeg(prefs.mainCurrency, 'cur', 'main-currency'))}
     ${D}${rowHtml('רישום אוטומטי של משמרות קבועות', null, `<button class="switch" role="switch" aria-checked="${store.local.autoConfirm !== false}" data-a="auto" aria-label="רישום אוטומטי" data-testid="auto-confirm"></button>`)}
     ${rowHtml('משמרות קבועות', store.plans.series.length ? `${store.plans.series.length} פעילות` : null, '<button class="chip act" data-a="series" data-testid="series-button">ניהול</button>')}`;
   const look = `${rowHtml('ערכת צבעים', null, `<div class="seg">${[['system', 'אוטומטי'], ['light', 'בהיר'], ['dark', 'כהה']].map(([v, l]) => `<button aria-pressed="${theme === v}" data-theme="${v}" data-testid="theme-${v}">${l}</button>`).join('')}</div>`)}
@@ -178,7 +178,7 @@ function render(el, app) {
   const hintOk = q('[data-a=home-hint-ok]'); if (hintOk) hintOk.onclick = () => store.setLocal('homeHintDone', true);
   q('[data-a=places]').onclick = () => placesSheet(app);
   el.querySelectorAll('[data-a=recaps]').forEach(b => b.onclick = () => root.KisSummaryUi.archive(app));
-  el.querySelectorAll('[data-cur]').forEach(b => b.onclick = () => store.update(d => { d.webPreferences = root.WorkCategories.preferences({ ...d.webPreferences, mainCurrency: b.dataset.cur }); }));
+  el.querySelectorAll('[data-cur]').forEach(b => b.onclick = () => setMainCurrency(app, b.dataset.cur, b));
   q('[data-a=series]').onclick = () => root.KisPlans.seriesSheet(app);
   el.querySelectorAll('[data-theme]').forEach(b => b.onclick = () => { store.setLocal('theme', b.dataset.theme); app.applyTheme(); });
   // Owner feedback 2.3.1: civil, Hebrew or both, in the app, the shared reports and History's weeks.
@@ -260,7 +260,7 @@ function importSheet(app) {
     const prefsRow = el.querySelector('[data-f=prefsRow]'), prefsText = el.querySelector('[data-f=prefsText]'), prefsBox = el.querySelector('[data-f=prefs]');
     const check = () => {
       try {
-        const data = root.WorkTransfer.decode(t.value);
+        const data = root.WorkTransfer.decode(t.value, name => root.WorkCategories.currency(name, store.data.webPreferences));
         const keys = new Set(store.data.entries.map(e => e.seriesKey).filter(Boolean));
         const fresh = root.WorkTransfer.missing(store.data.entries, data.entries, { table: data.fromTable === true }).filter(e => !e.seriesKey || !keys.has(e.seriesKey));
         const series = (data.series || []).filter(s => !store.plans.series.some(x => x.id === s.id));
@@ -312,6 +312,7 @@ function importSheet(app) {
             if (prefsBox.checked) { merged.mainCurrency = p.mainCurrency; if (d.categories.some(c => c.name === p.defaultCategory)) merged.defaultCategory = p.defaultCategory; }
             d.webPreferences = root.WorkCategories.preferences(merged);
           }
+          root.WorkTransfer.pinCurrencies(d, existing, rows, plans.series);
           return rows;
         });
         close(); U().toast(`נוספו ${add.length} משמרות ✓`);
@@ -444,6 +445,21 @@ function eraseAccountSheet(app) {
 
 /** FB-08: what the "שינוי רטרואקטיבי" switch does, off and on. */
 const RETRO_HINT = ['התעריף החדש יחול רק על משמרות חדשות', 'גם משמרות שעוד לא שולמו יעודכנו לתעריף החדש. משמרות ששולמו לא משתנות'];
+/**
+ * The default currency. Workplaces have a currency of their own (what a new shift takes), so when some would stay different
+ * the person says whether they change too; closing the question changes nothing. No saved amount is ever converted.
+ */
+function setMainCurrency(app, currency, anchor) {
+  const { store } = app, C = root.WorkCategories;
+  if (currency === store.data.webPreferences.mainCurrency) return;
+  const set = everywhere => store.update(d => { d.webPreferences = C.setMain(d.categories, d.webPreferences, currency, everywhere); });
+  const rest = C.others(store.data.categories, store.data.webPreferences, currency);
+  if (!rest.length) return set(true);
+  U().actionSheet(`גם מקומות העבודה עוברים ל-${currency}?`, [
+    { label: rest.length === 1 ? `כן, גם ${rest[0]}` : 'כן, כל המקומות', testid: 'currency-all', onClick: () => { set(true); U().toast('המטבע עודכן. משמרות שמורות לא השתנו'); } },
+    { label: 'לא, רק מקומות חדשים', testid: 'currency-new', onClick: () => set(false) },
+  ], 'main-currency-sheet', anchor);
+}
 /** Add or edit one workplace. Renaming moves its shifts and plans; stored amounts change only with "שינוי רטרואקטיבי" on (FB-08). */
 function placeSheet(app, oldName, done) {
   const { store } = app, { esc } = U(), cat = store.data.categories.find(c => c.name === oldName);
@@ -460,7 +476,7 @@ function placeForm(app, oldName, el, close, done, title = '') {
     el.innerHTML = `${title}
       <label class="field">שם<input class="input" data-f="n" value="${esc(oldName || '')}" data-testid="place-name"></label>
       <div class="row"><label class="field grow">תעריף לשעה<input class="input" inputmode="decimal" data-f="r" value="${cat ? cat.defaultRate : ''}" data-testid="place-rate"></label>
-        <div class="field"><span>מטבע</span><div class="seg">${['₪', '$'].map(c => `<button aria-pressed="${cur === c}" data-c="${c}">${c}</button>`).join('')}</div></div></div>
+        <div class="field"><span>מטבע</span>${U().currencySeg(cur, 'c', 'place-currency')}</div></div>
       ${cat ? `<div class="row" style="align-items:center"><div class="grow"><span style="font-weight:500">שינוי רטרואקטיבי</span><div class="caption" data-f="retro-hint" data-testid="place-retro-hint">${RETRO_HINT[0]}</div></div>
         <button class="switch" role="switch" aria-checked="false" aria-label="שינוי רטרואקטיבי" data-a="retro" data-testid="place-retro"></button></div>` : ''}
       <span class="caption">צבע</span><div class="chips">${U().PLACES.map((p, i) => `<button class="chip" aria-pressed="${i === color}" aria-label="${p.name}" data-col="${i}" style="width:44px;padding:0;background:${p.from}"></button>`).join('')}</div>
@@ -469,7 +485,7 @@ function placeForm(app, oldName, el, close, done, title = '') {
     let money = cur, retro = false;
     el.querySelector('[data-a=retro]')?.addEventListener('click', e => { retro = !retro; e.currentTarget.setAttribute('aria-checked', String(retro));
       el.querySelector('[data-f=retro-hint]').textContent = RETRO_HINT[retro ? 1 : 0]; });
-    el.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { money = b.dataset.c; el.querySelectorAll('[data-c]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
+    U().bindCurrency(el, 'c', c => { money = c; });
     el.querySelectorAll('[data-col]').forEach(b => b.onclick = () => { color = +b.dataset.col; el.querySelectorAll('[data-col]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
     el.querySelector('[data-a=ok]').onclick = () => {
       const name = el.querySelector('[data-f=n]').value.trim(), rate = Number((el.querySelector('[data-f=r]').value || '0').trim().replace(',', '.'));

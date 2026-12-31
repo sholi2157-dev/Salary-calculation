@@ -62,6 +62,7 @@ const server = http.createServer((q, r) => {
    // FB23 F7: both currencies visibly select immediately, including after a settings redraw.
    for (const currency of ['$', '₪']) {
     await page.locator(`[data-cur="${currency}"]`).click();
+    if (await page.locator('[data-testid=currency-all]').count()) await page.click('[data-testid=currency-all]');
     assert.equal(await page.locator(`[data-cur="${currency}"]`).getAttribute('aria-pressed'), 'true');
     const colours = await page.locator(`[data-cur="${currency}"]`).evaluate(el => ({
       selected: getComputedStyle(el).backgroundColor,

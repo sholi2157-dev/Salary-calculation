@@ -101,7 +101,7 @@ test('M-06/CW-14: bulk completion rejects invalid/overflow rates before preview 
   const store = { data: { entries: [{ id: 'missing', hours: 2, bonus: 0, currency: '₪', payKnown: false }, known] },
     update: fn => { writes++; fn(store.data); } };
   H.state.selection = new Set(['missing', 'known']);
-  globalThis.KisUi = { ...ui, money: String, haptic() {}, toast() {}, sheet: (id, render) => render({
+  globalThis.KisUi = { ...ui, money: String, haptic() {}, toast() {}, currencySeg: () => '', bindCurrency() {}, sheet: (id, render) => render({
     set innerHTML(v) {}, querySelector: q => q === '[data-f=r]' ? input : q === '[data-a=ok]' ? ok : preview,
   }, () => {}) };
   try {

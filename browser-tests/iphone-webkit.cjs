@@ -28,7 +28,7 @@ const DEV = [['se', devices['iPhone SE']], ['iphone15', devices['iPhone 15']], [
       await ctx.route('**/*', route => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort());
       await ctx.addInitScript(d => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
         for (const [k, v] of Object.entries(d)) localStorage.setItem(k, JSON.stringify(v));
-        localStorage.setItem('kis_web_v1', JSON.stringify({ launched: 2, tourDone: true, whatsNewSeen: '2.4.4', notifyMonthly: false }));
+        localStorage.setItem('kis_web_v1', JSON.stringify({ launched: 2, tourDone: true, whatsNewSeen: '2.5.0', notifyMonthly: false }));
         localStorage.setItem('kis_ai_invited_v1', '1'); localStorage.setItem('kis_signin_skip_v1', '1'); }, rich);
       const page = await ctx.newPage(); page.on('pageerror', e => errors.push(key + ': ' + e.message));
       const sideways = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);

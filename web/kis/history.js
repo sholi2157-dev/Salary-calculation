@@ -168,9 +168,11 @@ function bindSelection(el, app, sel, redraw) {
 function bulkRate(app, after) {
   const { store } = app, targets = store.data.entries.filter(e => state.selection.has(e.id) && !e.payKnown && e.kind !== 'job');
   if (!targets.length) return;
+  // Shifts without a rate have no amount yet, so their currency can still be chosen. Null: several, each keeps its own.
+  let currency = new Set(targets.map(e => e.currency)).size === 1 ? targets[0].currency : null;
   U().sheet('rate-sheet', (el, close) => {
     el.innerHTML = `<h2>השלמת תעריף</h2><p class="caption">${targets.length === 1 ? 'למשמרת אחת בלי תעריף' : `ל-${targets.length} משמרות בלי תעריף`}. משמרות עם סכום ידוע לא משתנות.</p>
-      <label class="field">תעריף לשעה<input class="input" inputmode="decimal" data-f="r" data-testid="bulk-rate-input"></label><p class="caption" data-f="p"></p><button class="btn primary" data-a="ok" data-testid="bulk-rate-apply" disabled>החלה</button>`;
+      <div class="row" style="align-items:flex-end"><label class="field grow">תעריף לשעה<input class="input" inputmode="decimal" data-f="r" data-testid="bulk-rate-input"></label>${U().currencySeg(currency, 'bc', 'bulk-rate-currency')}</div><p class="caption" data-f="p"></p><button class="btn primary" data-a="ok" data-testid="bulk-rate-apply" disabled>החלה</button>`;
     const input = el.querySelector('[data-f=r]'), ok = el.querySelector('[data-a=ok]'), p = el.querySelector('[data-f=p]');
     const records = targets.map(e => ({ id: e.id, isJob: false, start: e.isTimeRange ? e.startTime : null, end: e.isTimeRange ? e.endTime : null,
       breakMinutes: e.isTimeRange && e.startTime && e.endTime ? Math.max(0, Math.round(root.KisRules.span(e.startTime, e.endTime).minutes - e.hours * 60)) : 0, hours: e.hours, rate: null, bonus: e.bonus || 0 }));
@@ -178,14 +180,15 @@ function bulkRate(app, after) {
     const valid = r => r != null && r >= 0 && root.KisRules.bulkRate(records, r).updated.every(x => Number.isFinite(x.total));
     input.oninput = () => { const r = rateOf(); ok.disabled = !valid(r); p.textContent = ok.disabled && input.value.trim() ? 'התעריף לא תקין' : '';
       if (!ok.disabled) { // ₪ and $ are never added together
-        const res = root.KisRules.bulkRate(records, r), cur = new Map(targets.map(e => [e.id, e.currency])), by = {};
+        const res = root.KisRules.bulkRate(records, r), cur = new Map(targets.map(e => [e.id, currency || e.currency])), by = {};
         for (const x of res.updated) by[cur.get(x.id)] = (by[cur.get(x.id)] || 0) + x.total;
         p.textContent = 'יתווסף: ' + Object.entries(by).map(([c, v]) => U().money(Math.round(v * 100) / 100, c)).join(' · '); } };
+    U().bindCurrency(el, 'bc', c => { currency = c; input.oninput(); });
     ok.onclick = () => {
       const rate = rateOf(), byId = new Map(targets.map(e => [e.id, e])), before = [];
       if (!valid(rate)) return;
       store.update(d => d.entries.forEach(e => { const t = byId.get(e.id); if (!t || e.payKnown || e.kind === 'job') return; before.push({ ...e });
-        e.hourlyRate = rate; e.totalEarnings = root.KisPay.money(e.hours, rate, e.bonus || 0); e.payKnown = true; }));
+        e.hourlyRate = rate; e.totalEarnings = root.KisPay.money(e.hours, rate, e.bonus || 0); e.payKnown = true; if (currency) e.currency = currency; }));
       state.selection.clear(); close(); U().haptic('success');
       U().toast(before.length === 1 ? 'תעריף הושלם למשמרת אחת ✓' : `תעריף הושלם ל-${before.length} משמרות ✓`, 'ביטול', () =>
         store.update(d => d.entries.forEach((e, i) => { const old = before.find(b => b.id === e.id); if (old) d.entries[i] = old; }))); after?.();

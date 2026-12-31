@@ -51,6 +51,13 @@ function orderedPlaces(store) {
   return store.data.categories.map((c, i) => [c, i]).sort((a, b) => (at.get(a[0].name) ?? 1e9) - (at.get(b[0].name) ?? 1e9) || a[1] - b[1]).map(x => x[0]);
 }
 const accent = p => isDark() ? p.accentDark : p.from;
+/** #RRGGBB made deeper until white words on it have a contrast of at least 6.5:1 (so it also reads on the tinted page). */
+function deeper(hex) {
+  let rgb = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) * .86);
+  const light = c => c.map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0);
+  while (1.05 / (light(rgb) + .05) < 6.5) rgb = rgb.map(v => v * .95);
+  return '#' + rgb.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+}
 const accentInk = p => isDark() ? p.accentDarkInk : p.on;
 function avatar(name, store, planned = false, size = 44) {
   const p = placeOf(name, store);
@@ -129,6 +136,13 @@ function placePopover(el, anchor) {
   const below = vh - r.bottom - 20, above = r.top - 20, down = below >= 280 || below >= above;
   Object.assign(el.style, { left: left + 'px', width: w + 'px', maxHeight: Math.max(200, down ? below : above) + 'px', top: down ? r.bottom + 8 + 'px' : 'auto', bottom: down ? 'auto' : vh - r.top + 8 + 'px' });
   el.style.setProperty('--pop-origin', `${Math.round(r.left + r.width / 2 - left)}px ${down ? 0 : '100%'}`);
+}
+/** The one ₪ / $ choice: [attr] is the button's data name, [current] the chosen one (null: none is chosen yet). */
+const currencySeg = (current, attr, testid = '') => `<div class="seg" role="group" aria-label="מטבע"${testid ? ` data-testid="${testid}"` : ''}>${[['₪', 'שקל'], ['$', 'דולר']].map(([c, name]) => `<button aria-pressed="${c === current}" aria-label="${name}" data-${attr}="${c}">${c}</button>`).join('')}</div>`;
+/** Marks the pressed one without redrawing, so what is typed beside it stays. */
+function bindCurrency(el, attr, onPick) {
+  const all = [...el.querySelectorAll(`[data-${attr}]`)];
+  all.forEach(b => b.onclick = () => { all.forEach(x => x.setAttribute('aria-pressed', String(x === b))); onPick(b.getAttribute('data-' + attr)); });
 }
 /** A bottom sheet. render(el) fills it; Escape and the scrim close it. Returns close(). */
 function sheet(testid, render, { onClose, anchor, alert } = {}) {
@@ -345,6 +359,6 @@ function followKeyboard() {
 if (root.document) followKeyboard();
 
 root.KisUi = { isIOS, focusMark, focusRestore, topDialog, actionSheet, orderedPlaces, DAY_SHORT, MONTHS, PLACES, esc, number, money, moneyHtml, hours, hm, duration, startOfDay, shortDate, dayLabel, dayLabelLong, monthKey, monthName,
-  isDark, placeOf, accent, accentInk, avatar, timeLabel, subtitle, upcoming, shiftCard, toast, sheet, closeTopSheet, anySheet, confirmSheet, copy, shareOrCopy, owedShare,
+  isDark, deeper, placeOf, accent, accentInk, avatar, timeLabel, subtitle, upcoming, shiftCard, toast, currencySeg, bindCurrency, sheet, closeTopSheet, anySheet, confirmSheet, copy, shareOrCopy, owedShare,
   showText, haptic, canVibrate, ICON, logo, infoDot };
 })(globalThis);

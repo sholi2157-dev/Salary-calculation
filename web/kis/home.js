@@ -10,7 +10,7 @@ function weekStart(ms) { const d = new Date(U().startOfDay(ms)); d.setDate(d.get
 function tile(label, rows, caption, testid, only, amountId) {
   const { moneyHtml, esc } = U(), t = only ? [only] : sortedTotals(rows);
   const money = t.length ? t.map(([c, v]) => `<b class="amount" data-testid="${amountId || testid}-${c}" style="font-size:1.375rem">${moneyHtml(v, c)}</b>`).join('')
-    : rows.length ? `<b class="amount" style="font-size:1.25rem;color:var(--pending)">עוד לא ידוע</b>` : `<b class="amount" style="font-size:1.375rem">${moneyHtml(0, '₪')}</b>`;
+    : rows.length ? `<b class="amount" style="font-size:1.25rem;color:var(--pending)">עוד לא ידוע</b>` : `<b class="amount" style="font-size:1.375rem">${moneyHtml(0, root.Kis?.store.data.webPreferences.mainCurrency || '₪')}</b>`;
   return `<div class="tile" data-testid="${testid}"><span class="caption">${esc(label)}</span>${money}${caption ? `<span class="caption">${esc(caption)}</span>` : ''}</div>`;
 }
 
@@ -25,11 +25,11 @@ function tiles(today, done) {
 }
 
 /** Home direction A (owner, Dec 19): all time is the hero's last line (a shift today brings the two tiles instead). */
-function allTimeFoot(done) {
+function allTimeFoot(done, main) {
   const { moneyHtml } = U(), all = sortedTotals(done);
   const count = done.length === 1 ? 'משמרת אחת' : done.length + ' משמרות';
   const money = all.length ? all.map(([c, v]) => `<b class="amount" data-testid="home-all-${c}">${moneyHtml(v, c)}</b>`).join('<span aria-hidden="true">·</span>')
-    : done.length ? '<b class="amount" style="color:var(--pending)">עוד לא ידוע</b>' : `<b class="amount">${moneyHtml(0, '₪')}</b>`;
+    : done.length ? '<b class="amount" style="color:var(--pending)">עוד לא ידוע</b>' : `<b class="amount">${moneyHtml(0, main)}</b>`;
   return `<div class="hero-foot" data-testid="home-all"><span class="caption grow">מכל הזמנים · ${count}</span>${money}</div>`;
 }
 
@@ -63,9 +63,9 @@ function render(el, app) {
   const plans = app.occurrences();
   const wFrom = root.KisPlan.dateOf(weekStart(now)), wTo = root.KisRules.civilFromDays(root.KisRules.daysFromCivil(wFrom) + 6);
   const plannedWeek = plans.filter(o => !root.KisPlans.isAwaiting(o) && o.date >= wFrom && o.date <= wTo).length;
-  const t = store.timer();
+  const t = store.timer(), main = store.data.webPreferences.mainCurrency; // an empty total is shown in the default currency
   const hero = weekTotals.length ? weekTotals.map(([c, v], i) => `<b class="hero" data-testid="home-total-${c}" style="${i ? 'font-size:1.875rem;color:var(--muted)' : ''}">${moneyHtml(v, c)}</b>`).join('')
-    : week.length ? '<b class="hero" style="font-size:2.5rem;color:var(--pending)" data-testid="home-total">עוד לא ידוע</b>' : `<b class="hero zero" data-testid="home-total">${moneyHtml(0, '₪')}</b>`;
+    : week.length ? '<b class="hero" style="font-size:2.5rem;color:var(--pending)" data-testid="home-total">עוד לא ידוע</b>' : `<b class="hero zero" data-testid="home-total">${moneyHtml(0, main)}</b>`;
 
   const nextItems = (() => {
     const waiting = plans.filter(root.KisPlans.isAwaiting).slice(-3).map(o => ({ o }));
@@ -91,11 +91,11 @@ function render(el, app) {
     ${totalH > 0 ? `<div class="progress">${byCat.map(([c, h]) => `<span style="width:${Math.max(1, h / totalH * 100)}%;background:${accent(placeOf(c, store))};margin-inline-end:3px;border-radius:3px"></span>`).join('')}</div>` : ''}
     <div class="legend" style="${totalH > 0 ? '' : 'margin-top:8px'}"><span data-testid="home-week-count">${!week.length ? 'אין משמרות השבוע' : week.length === 1 ? 'משמרת אחת השבוע' : week.length + ' משמרות השבוע'}</span>
       ${plannedWeek ? `<span>עוד ${plannedWeek} מתוכננות</span>` : ''}${byCat.slice(0, 3).map(([c]) => `<span><i style="background:${accent(placeOf(c, store))}"></i>${esc(c)}</span>`).join('')}</div>
-    ${today.length ? '' : allTimeFoot(done)}
+    ${today.length ? '' : allTimeFoot(done, main)}
   </section>
   <div class="home-side">${today.length ? tiles(today, done) : ''}
     ${owedCard(aging, pending, review, store)}
-    <section class="now-row" data-testid="now-row">${t ? liveCard(t) : '<button class="now" data-act="start" data-testid="live-start"><span class="dot"></span>אני מתחיל עכשיו</button>'}</section>
+    <section class="now-row" data-testid="now-row">${t ? liveCard(t) : '<button class="now" data-act="start" data-testid="live-start"><span class="dot"></span>התחלת משמרת עכשיו</button>'}</section>
   ${fresh.map(scope => `<button class="story-entry home-recap" data-recap="${scope}" data-testid="home-recap-${scope}"><span><b>${esc(scope.length === 4 ? `השנה ${scope} שלך בכיס` : `${U().MONTHS[Number(scope.slice(5)) - 1]} שלך בכיס`)}</b><small>${scope.length === 4 ? 'הסיכום השנתי מוכן' : 'הסיכום החודשי מוכן'}</small></span>${U().logo(34)}</button>`).join('')}</div></div>
   <div class="home-cols">
   ${nextItems.length ? `<section class="home-block"><div class="section-title"><h2>הבא בתור</h2><button class="link" data-act="all-planned" data-testid="next-all">הכול</button></div>
@@ -124,7 +124,7 @@ function render(el, app) {
 }
 
 function liveCard(t) {
-  return `<div class="live" data-testid="live-card"><div class="row" style="align-items:center"><span class="grow label">משמרת פעילה · ${U().esc(t.category)}</span></div>
+  return `<div class="live" data-testid="live-card"><div class="row" style="align-items:center"><span class="grow label">משמרת פעילה · ${U().esc(t.category)}</span>${U().currencySeg(t.currency, 'live-cur', 'live-currency')}</div>
     <div class="clock" data-live-clock data-testid="live-clock">00:00:00</div>
     ${earning(t) ? `<div class="live-money money" data-testid="live-money"><span class="cur">${U().esc(t.currency)}</span><span data-live-money>0.00</span></div>` : ''}
     <div class="row"><button class="btn grow stop" data-act="stop" data-testid="live-stop">סיום ושמירה</button>
@@ -146,6 +146,7 @@ function bindLive(el, app, t) {
   };
   draw(); tick = setInterval(() => { if (!clock.isConnected) clearInterval(tick); else draw(); }, 1000);
   el.querySelector('[data-act=stop]').onclick = () => app.stopLive();
+  U().bindCurrency(el, 'live-cur', c => { if (c !== t.currency && !app.store.setTimerCurrency(t.id, c)) U().toast('המשמרת הפעילה השתנתה'); app.refresh(); });
   el.querySelector('[data-act=cancel]').onclick = () => {
     const id = app.store.timer()?.id;
     U().confirmSheet('לבטל את המשמרת הפעילה?', 'הזמן שנצבר לא יישמר.', 'לבטל בלי לשמור', () => app.cancelLive(id));

@@ -21,7 +21,7 @@ const app = {
   applyTextChoices() { const l = store.local, mode = root.KisHebrew.MODES.includes(l.dateMode) ? l.dateMode : 'BOTH';
     root.KisHebrew.setMode(mode); root.KisShare.setTextChoices(mode, [['payZelle', 'zelle'], ['payBit', 'bit'], ['payBank', 'bank']].filter(([k]) => String(l[k] || '').trim()).map(([, v]) => v)); },
   applyTheme() { const t = store.local.theme || 'system'; if (t === 'system') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content', U().isDark() ? '#0F1216' : '#D9DCE2'); },
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', U().isDark() ? '#0F1216' : '#D9DCE2'); looked = ''; look(); },
   openNew() { if (!store.data.categories.length) return root.KisSettings.placeSheet(app, null, () => root.KisEditor.open(app)); root.KisEditor.open(app); },
   openDetail(id) { const e = store.data.entries.find(x => x.id === id); if (e) detail(e); },
   startLive, stopLive, cancelLive(id) {
@@ -33,7 +33,27 @@ const app = {
 };
 root.Kis = app;
 
+/**
+ * iPhone: the light look takes the colour of the week's main workplace (none yet: the default one; no workplaces at all: a calm blue), and a deeper one that
+ * white words are readable on. The browser's own bar takes the page's colour. Kept for the next open, so it starts right.
+ */
+let looked = '';
+function look() {
+  const doc = document.documentElement; if (!doc?.classList?.contains('ios')) return;
+  const now = Date.now(), hours = {};
+  for (const e of store.data?.entries || []) if (e.date <= now && e.date >= root.KisHome.weekStart(now)) hours[e.category] = (hours[e.category] || 0) + (Number(e.hours) || 0);
+  const name = Object.entries(hours).sort((a, b) => b[1] - a[1])[0]?.[0] || root.WorkCategories.defaultName(store.data?.categories || [], store.data?.webPreferences || {});
+  const known = (store.data?.categories || []).some(c => c.name === name) || name in hours;
+  const job = known ? U().placeOf(name, store).from : '#3A6EA5', key = job + U().isDark(); if (key === looked) return; looked = key;
+  const colours = { '--job': job, '--job-deep': U().deeper(job) };
+  for (const [k, v] of Object.entries(colours)) doc.style.setProperty(k, v);
+  try { const v = JSON.stringify(colours); if (localStorage.getItem('kis_look_v1') !== v) localStorage.setItem('kis_look_v1', v); } catch { /* a full browser: only the first moment of the next open differs */ }
+  // color-mix comes back as oklab(); a pixel gives the plain colour the browser's bar understands.
+  try { const c = document.createElement('canvas').getContext('2d'); c.fillStyle = getComputedStyle(document.body).backgroundColor; c.fillRect(0, 0, 1, 1);
+    const [r, g, b] = c.getImageData(0, 0, 1, 1).data; document.querySelector('meta[name=theme-color]')?.setAttribute('content', `rgb(${r}, ${g}, ${b})`); } catch { /* keeps the plain one */ }
+}
 function render() {
+  look();
   if (app.editorOpen) return; // the editor owns the screen; the pages redraw when it closes
   const main = document.getElementById('page');
   const opts = app.pageOpts || {}; app.pageOpts = {};
@@ -172,18 +192,19 @@ function startLive() {
   if (!cats.length) return root.KisSettings.placeSheet(app, null, () => startLive());
   const def = root.WorkCategories.defaultName(cats, store.data.webPreferences);
   U().sheet('live-start-sheet', (el, close) => {
-    let cat = def;
-    const draw = () => { const c = cats.find(x => x.name === cat);
+    let cat = def, currency = null;
+    const draw = () => { const c = cats.find(x => x.name === cat); currency = root.WorkCategories.currency(cat, store.data.webPreferences);
       el.innerHTML = `<h2>מתחילים משמרת</h2><div class="chips">${cats.map(x => `<button class="chip" aria-pressed="${x.name === cat}" data-c="${U().esc(x.name)}">${U().esc(x.name)}</button>`).join('')}</div>
         <div class="row" style="align-items:flex-end"><label class="field grow">תעריף לשעה<input class="input" inputmode="decimal" data-f="r" value="${c ? c.defaultRate : ''}" placeholder="לא חובה"></label>
-        <div class="seg">${['₪', '$'].map(m => `<button aria-pressed="${root.WorkCategories.currency(cat, store.data.webPreferences) === m}" disabled>${m}</button>`).join('')}</div></div>
+        ${U().currencySeg(currency, 'm', 'live-start-currency')}</div>
 <p class="caption" data-f="err" role="alert" data-testid="live-error" style="margin:0;color:var(--danger)"></p><button class="btn primary" data-a="go" data-testid="live-go">התחלה</button>`;
       el.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { cat = b.dataset.c; draw(); });
+      U().bindCurrency(el, 'm', m => { currency = m; }); // this shift only; the place keeps its own
       // A decimal comma means a decimal point (40,5 = 40.5); anything else that is not a rate is said, not ignored (audit M-09).
       el.querySelector('[data-a=go]').onclick = () => { const raw = el.querySelector('[data-f=r]').value.trim(), r = root.KisRules.inputNumber(raw);
         if (raw && !(r != null && r >= 0 && r < 100000)) { el.querySelector('[data-f=err]').textContent = 'התעריף לא תקין'; U().haptic('warn'); return; }
         let started = false;
-        try { started = store.startTimer(cat, r, root.WorkCategories.currency(cat, store.data.webPreferences)); } catch (e) { el.querySelector('[data-f=err]').textContent = e.message; return; }
+        try { started = store.startTimer(cat, r, currency); } catch (e) { el.querySelector('[data-f=err]').textContent = e.message; return; }
         close(); render();
         if (started) U().haptic('success'); else { U().haptic('warn'); U().toast('כבר רצה משמרת (אולי בחלון אחר). אפשר לסיים אותה ולהתחיל חדשה'); } };
     };
