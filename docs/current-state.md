@@ -1,3 +1,14 @@
+# Web currency fix — 2026-12-31 (draft PR #123, not live)
+
+One rule on every screen: a workplace's own currency, else the default. Fixed: the "start now" sheet had a locked ₪/$; a running
+shift's currency could not be changed (Android could); changing the default left every existing place behind without saying so
+(now asks: all places / only new ones, and "only new" also keeps places that merely followed the old default); completing a
+missing rate and editing a recurring shift had no currency choice; a pasted table without a currency was always ₪; a place
+created by an import ignored its shifts' currency; an empty Home always showed ₪0; the assistant's add_shift takes a currency.
+A recurring shift's new currency starts today (`KisPlan.applyCurrencyFromToday`: the old series ends yesterday). No stored
+amount or currency changes except by those explicit actions. Android is unchanged: its default-currency switch and its table
+import still have the old behaviour. Checks: `web-tests/currency-sync.test.cjs`, `browser-tests/currency.cjs`.
+
 # Web iPhone Settings cleanup — 2026-12-26 (review branch, not live)
 
 Branch `claude/project-thread-8e5cbl` from `release/2.4-web` at `1b6ffb9`. iPhone layout: no profile card (the account shows

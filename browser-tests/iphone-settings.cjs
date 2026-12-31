@@ -83,7 +83,7 @@ const tid = t => `[data-testid="${t}"]`, rich = JSON.parse(fs.readFileSync('web-
       // Work, look, notifications.
       await rowTap('places-button'); await shut('places-sheet').catch(async () => { throw Error(at + ': places sheet: ' + await page.evaluate(() => document.querySelector('.sheet')?.dataset.testid)); });
       await rowTap('series-button'); await page.waitForSelector('.scrim'); await page.waitForTimeout(550); await page.keyboard.press('Escape'); await page.waitForSelector('.scrim', { state: 'detached' });
-      for (const c of ['$', '₪']) { await page.click(`[data-cur="${c}"]`); assert.equal(await page.getAttribute(`[data-cur="${c}"]`, 'aria-pressed'), 'true'); }
+      for (const c of ['$', '₪']) { await page.click(`[data-cur="${c}"]`); if (await page.locator(tid('currency-all')).count()) await page.click(tid('currency-all')); assert.equal(await page.getAttribute(`[data-cur="${c}"]`, 'aria-pressed'), 'true'); }
       if (ticks) {
         // A finger on a switch: it flips once (not twice), and the tap carries one hidden switch flip for the tick.
         const sw = page.locator(tid('auto-confirm')); await sw.evaluate(e => e.scrollIntoView({ block: 'center' })); await page.waitForTimeout(150); const r = await sw.boundingBox(); const was = await local('autoConfirm') !== false;

@@ -172,18 +172,19 @@ function startLive() {
   if (!cats.length) return root.KisSettings.placeSheet(app, null, () => startLive());
   const def = root.WorkCategories.defaultName(cats, store.data.webPreferences);
   U().sheet('live-start-sheet', (el, close) => {
-    let cat = def;
-    const draw = () => { const c = cats.find(x => x.name === cat);
+    let cat = def, currency = null;
+    const draw = () => { const c = cats.find(x => x.name === cat); currency = root.WorkCategories.currency(cat, store.data.webPreferences);
       el.innerHTML = `<h2>מתחילים משמרת</h2><div class="chips">${cats.map(x => `<button class="chip" aria-pressed="${x.name === cat}" data-c="${U().esc(x.name)}">${U().esc(x.name)}</button>`).join('')}</div>
         <div class="row" style="align-items:flex-end"><label class="field grow">תעריף לשעה<input class="input" inputmode="decimal" data-f="r" value="${c ? c.defaultRate : ''}" placeholder="לא חובה"></label>
-        <div class="seg">${['₪', '$'].map(m => `<button aria-pressed="${root.WorkCategories.currency(cat, store.data.webPreferences) === m}" disabled>${m}</button>`).join('')}</div></div>
+        ${U().currencySeg(currency, 'm', 'live-start-currency')}</div>
 <p class="caption" data-f="err" role="alert" data-testid="live-error" style="margin:0;color:var(--danger)"></p><button class="btn primary" data-a="go" data-testid="live-go">התחלה</button>`;
       el.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { cat = b.dataset.c; draw(); });
+      U().bindCurrency(el, 'm', m => { currency = m; }); // this shift only; the place keeps its own
       // A decimal comma means a decimal point (40,5 = 40.5); anything else that is not a rate is said, not ignored (audit M-09).
       el.querySelector('[data-a=go]').onclick = () => { const raw = el.querySelector('[data-f=r]').value.trim(), r = root.KisRules.inputNumber(raw);
         if (raw && !(r != null && r >= 0 && r < 100000)) { el.querySelector('[data-f=err]').textContent = 'התעריף לא תקין'; U().haptic('warn'); return; }
         let started = false;
-        try { started = store.startTimer(cat, r, root.WorkCategories.currency(cat, store.data.webPreferences)); } catch (e) { el.querySelector('[data-f=err]').textContent = e.message; return; }
+        try { started = store.startTimer(cat, r, currency); } catch (e) { el.querySelector('[data-f=err]').textContent = e.message; return; }
         close(); render();
         if (started) U().haptic('success'); else { U().haptic('warn'); U().toast('כבר רצה משמרת (אולי בחלון אחר). אפשר לסיים אותה ולהתחיל חדשה'); } };
     };

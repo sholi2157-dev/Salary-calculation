@@ -125,6 +125,13 @@ function placePopover(el, anchor) {
   Object.assign(el.style, { left: left + 'px', width: w + 'px', maxHeight: Math.max(200, down ? below : above) + 'px', top: down ? r.bottom + 8 + 'px' : 'auto', bottom: down ? 'auto' : vh - r.top + 8 + 'px' });
   el.style.setProperty('--pop-origin', `${Math.round(r.left + r.width / 2 - left)}px ${down ? 0 : '100%'}`);
 }
+/** The one ₪ / $ choice: [attr] is the button's data name, [current] the chosen one (null: none is chosen yet). */
+const currencySeg = (current, attr, testid = '') => `<div class="seg" role="group" aria-label="מטבע"${testid ? ` data-testid="${testid}"` : ''}>${[['₪', 'שקל'], ['$', 'דולר']].map(([c, name]) => `<button aria-pressed="${c === current}" aria-label="${name}" data-${attr}="${c}">${c}</button>`).join('')}</div>`;
+/** Marks the pressed one without redrawing, so what is typed beside it stays. */
+function bindCurrency(el, attr, onPick) {
+  const all = [...el.querySelectorAll(`[data-${attr}]`)];
+  all.forEach(b => b.onclick = () => { all.forEach(x => x.setAttribute('aria-pressed', String(x === b))); onPick(b.getAttribute('data-' + attr)); });
+}
 /** A bottom sheet. render(el) fills it; Escape and the scrim close it. Returns close(). */
 function sheet(testid, render, { onClose, anchor, alert } = {}) {
   const scrim = document.createElement('div');
@@ -340,6 +347,6 @@ function followKeyboard() {
 if (root.document) followKeyboard();
 
 root.KisUi = { isIOS, focusMark, focusRestore, topDialog, actionSheet, orderedPlaces, DAY_SHORT, MONTHS, PLACES, esc, number, money, moneyHtml, hours, hm, duration, startOfDay, shortDate, dayLabel, dayLabelLong, monthKey, monthName,
-  isDark, placeOf, accent, accentInk, avatar, timeLabel, subtitle, upcoming, shiftCard, toast, sheet, closeTopSheet, anySheet, confirmSheet, copy, shareOrCopy, owedShare,
+  isDark, placeOf, accent, accentInk, avatar, timeLabel, subtitle, upcoming, shiftCard, toast, currencySeg, bindCurrency, sheet, closeTopSheet, anySheet, confirmSheet, copy, shareOrCopy, owedShare,
   showText, haptic, canVibrate, ICON, logo, infoDot };
 })(globalThis);

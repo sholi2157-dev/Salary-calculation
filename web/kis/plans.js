@@ -118,6 +118,15 @@ function act(app, o, what) {
   } else if (what === 'hours') hoursSheet(app, o);
 }
 
+/** Writes a "from now on" change (KisPlan.split and applyCurrencyFromToday) in one commit. */
+function applySplit(store, split) {
+  store.updatePlans(p => {
+    p.exceptions = p.exceptions.filter(x => !split.dropped.some(d => d.seriesId === x.seriesId && d.date === x.date));
+    p.series = p.series.filter(x => x.id !== split.oldId);
+    if (split.old) p.series.push(split.old);
+    p.series.push(split.new); p.exceptions.push(...split.moved);
+  });
+}
 function hoursSheet(app, o) {
   const { store } = app;
   U().sheet('plan-hours-sheet', (el, close) => {
@@ -131,12 +140,7 @@ function hoursSheet(app, o) {
       const series = store.plans.series.find(x => x.id === o.seriesId); if (!series) return;
       const recorded = new Set(store.data.entries.map(x => x.seriesKey).filter(Boolean));
       const split = root.KisPlan.split(series, store.plans.exceptions, o.date, store.uid(), { start: s, end: e, now: Date.now(), recorded });
-      store.updatePlans(p => {
-        p.exceptions = p.exceptions.filter(x => !split.dropped.some(d => d.seriesId === x.seriesId && d.date === x.date));
-        p.series = p.series.filter(x => x.id !== split.oldId);
-        if (split.old) p.series.push(split.old);
-        p.series.push(split.new); p.exceptions.push(...split.moved);
-      });
+      applySplit(store, split);
       close(); U().toast('השעות עודכנו מעכשיו והלאה ✓');
     };
   });
@@ -183,11 +187,18 @@ function rateSheet(app, id, after) {
   const { store } = app, s = store.plans.series.find(x => x.id === id); if (!s) return;
   U().sheet('series-rate-sheet', (el, close) => {
     el.innerHTML = `<h2>תעריף חדש לסדרה</h2><p class="caption">יחול מהיום והלאה. מה שכבר נרשם לא משתנה.</p>
-      <label class="field">לשעה (${U().esc(s.currency)})<input class="input" inputmode="decimal" value="${s.hourlyRate ?? ''}" data-f="r"></label><button class="btn primary" data-a="ok">החלה</button>`;
+      <div class="row" style="align-items:flex-end"><label class="field grow">לשעה<input class="input" inputmode="decimal" value="${s.hourlyRate ?? ''}" data-f="r" data-testid="series-rate"></label>
+      ${s.untilDate >= root.KisPlan.dateOf(Date.now()) ? U().currencySeg(s.currency, 'sc', 'series-currency') : ''}</div><button class="btn primary" data-a="ok">החלה</button>`;
+    let currency = s.currency; U().bindCurrency(el, 'sc', c => { currency = c; });
     el.querySelector('[data-a=ok]').onclick = () => {
       const rate = root.KisRules.inputNumber(el.querySelector('[data-f=r]').value);
       if (rate == null || rate < 0 || !Number.isFinite(root.KisPay.money(root.KisRules.span(s.startTime, s.endTime).minutes / 60, rate))) return U().toast('התעריף לא תקין');
       const today = root.KisPlan.dateOf(Date.now());
+      if (currency !== s.currency) {
+        const recorded = new Set(store.data.entries.map(x => x.seriesKey).filter(Boolean));
+        applySplit(store, root.KisPlan.applyCurrencyFromToday(s, store.plans.exceptions, rate, currency, today, store.uid(), Date.now(), recorded));
+        close(); after?.(); return;
+      }
       const waiting = root.KisPlan.occurrences([s], store.plans.exceptions, new Set(store.data.entries.map(e => e.seriesKey).filter(Boolean)), s.fromDate, today, Date.now()).filter(isAwaiting);
       const { series: updated, changes } = root.KisPlan.applyRateFromToday(s, store.plans.exceptions, rate, today, waiting);
       store.updatePlans(p => { p.series = p.series.map(x => x.id === s.id ? updated : x);

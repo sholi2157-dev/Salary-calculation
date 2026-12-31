@@ -8,6 +8,18 @@ function preferences(value={}) {
 }
 function defaultName(categories,prefs){return categories.some(c=>c.name===prefs.defaultCategory)?prefs.defaultCategory:categories.find(c=>c.name==='עצמאי')?.name||categories[0]?.name||'עצמאי';}
 function currency(name,prefs){return Object.hasOwn(prefs.categoryCurrencies,name)?prefs.categoryCurrencies[name]:prefs.mainCurrency;}
+/** The workplaces whose currency would not be [currency]: what a change of the default has to ask about. */
+function others(categories,prefs,currency){return categories.map(c=>c.name).filter(n=>api.currency(n,prefs)!==currency);}
+/**
+ * A new default currency. [everywhere]: every workplace takes it; otherwise each existing workplace keeps the currency it
+ * shows now, also one that only followed the old default. Saved shifts, recurring ones and a running one are not part of this.
+ */
+function setMain(categories,prefs,currency,everywhere){
+ const next=preferences(prefs);
+ for(const {name} of categories)Object.defineProperty(next.categoryCurrencies,name,{value:everywhere?currency:api.currency(name,prefs),enumerable:true,writable:true,configurable:true});
+ next.mainCurrency=currency;
+ return preferences(next);
+}
 function rename(data,oldName,newName,rate,money){
  const next=clone(data),name=newName.trim();
  if(!name)throw Error('יש להזין שם למקום העבודה');
@@ -32,5 +44,5 @@ function remove(data,name){
  delete next.webPreferences.categoryCurrencies[name];
  return next;
 }
-const api={preferences,defaultName,currency,rename,remove};if(typeof module!=='undefined')module.exports=api;else root.WorkCategories=api;
+const api={preferences,defaultName,currency,others,setMain,rename,remove};if(typeof module!=='undefined')module.exports=api;else root.WorkCategories=api;
 })(globalThis);

@@ -44,7 +44,8 @@ function date(text) {
  else throw Error('תאריך לא מזוהה: '+text+' — השתמש ביום/חודש/שנה');
  const v=new Date(y,m-1,d);check(v.getFullYear()===y&&v.getMonth()===m-1&&v.getDate()===d,'תאריך לא תקין');return v.getTime();
 }
-function decodeTable(input) {
+/** [currencyOf](place): the currency of a row that names none. */
+function decodeTable(input,currencyOf=()=>'₪') {
  const candidates=['\t',',',';','|'].flatMap(d=>{try{return [table(input.replace(/^\ufeff/,''),d)];}catch{return [];}}).filter(r=>r.length);
  const score=r=>r[0].filter(h=>Object.values(aliases).some(a=>a.includes(key(h)))).length;
  candidates.sort((a,b)=>score(b)-score(a));const rows=candidates[0];check(rows,'לא נמצאה טבלה תקינה');
@@ -64,7 +65,7 @@ function decodeTable(input) {
   const status=cell('paid').toLowerCase(),yes=['שולם','כן','true','paid','yes','1'],no=['','ממתין','לא','לא שולם','false','unpaid','no','0'];check([...yes,...no].includes(status),'סטטוס תשלום לא מזוהה');
   const start=cell('start')||null,end=cell('end')||null;check(Boolean(start)===Boolean(end),'חסרה שעת התחלה או סיום');for(const t of [start,end].filter(Boolean))check(/^(?:[01]?\d|2[0-3]):[0-5]\d$/.test(t),'שעה לא תקינה');
   const timestamp=date(cell('date'));
-  return normalize({category:cell('category'),date:timestamp,createdAt:timestamp,hours,hourlyRate:rate,totalEarnings:total,isPaid:yes.includes(status),notes:cell('notes'),currency:currencies[0]||'₪',startTime:start,endTime:end,isTimeRange:Boolean(start),kind:job?'job':'shift',payKnown,bonus:job?0:bonus});
+  return normalize({category:cell('category'),date:timestamp,createdAt:timestamp,hours,hourlyRate:rate,totalEarnings:total,isPaid:yes.includes(status),notes:cell('notes'),currency:currencies[0]||currencyOf(cell('category')),startTime:start,endTime:end,isTimeRange:Boolean(start),kind:job?'job':'shift',payKnown,bonus:job?0:bonus});
  }catch(e){throw Error(`שורה ${i+2}: ${e.message}`);}});
  // fromTable: a table (CSV/Excel) is not a backup (D-13); duplicates are found with tableKey, see missing().
  return {formatVersion:2,entries,categories:[...new Map(entries.map(e=>[e.category,{name:e.category,defaultRate:e.hourlyRate}])).values()],workers:[],fromTable:true};
@@ -132,8 +133,16 @@ function exceptionOf(x){
  return {seriesId:x.seriesId,date:x.date,cancelled:optBoolean(x.cancelled,false),hold:optBoolean(x.hold,false),startTime:x.startTime??null,endTime:x.endTime??null,rateOverridden:optBoolean(x.rateOverridden,false),hourlyRate:nullableRate(x.hourlyRate,'תעריף חריגה לא תקין')};
 }
 function androidPreferences(local){const currencies={};for(const [k,v] of Object.entries(local))if(k.startsWith('categoryCurrency:')&&['₪','$'].includes(v))Object.defineProperty(currencies,k.slice(17),{value:v,enumerable:true});return {mainCurrency:local.default_currency||'₪',defaultCategory:local.defaultCategory||'עצמאי',categoryCurrencies:currencies};}
-function decode(text){
- if(!/^[\s\ufeff]*[\[{]/.test(text))return decodeTable(text);
+/** A place that came with imported shifts and no currency of its own takes the one of its latest shift (or recurring
+ * shift), not the default. */
+function pinCurrencies(data,existing,rows,series=[]){
+ const own=data.webPreferences.categoryCurrencies;
+ for(const {name} of data.categories){if(existing.has(name)||Object.hasOwn(own,name))continue;
+  const last=rows.filter(e=>e.category===name).sort((a,b)=>b.date-a.date)[0];
+  const from=last||series.find(s=>s.category===name);if(from)Object.defineProperty(own,name,{value:from.currency,enumerable:true,writable:true,configurable:true});}
+}
+function decode(text,currencyOf){
+ if(!/^[\s\ufeff]*[\[{]/.test(text))return decodeTable(text,currencyOf);
  let root=JSON.parse(text.replace(/^\ufeff/,''));if(Array.isArray(root))root={entries:root};
  check([1,2,3].includes(root.formatVersion??1),'גרסת גיבוי לא נתמכת');check(Array.isArray(root.entries),'לא נמצאו משמרות בגיבוי');
  const categories=(root.categories||[]).map(c=>{check(typeof c.name==='string'&&c.name.trim(),'קטגוריה לא תקינה');return {name:c.name,defaultRate:number(c.defaultRate??40)};});
@@ -217,5 +226,5 @@ function spreadsheetCell(value){
  return /^[\s\u0000-\u001f\u200e\u200f\u202a-\u202e\u2066-\u2069]*[=+\-@]/.test(s)?"'"+s:s;
 }
 function csv(entries,delimiter=','){const fields=['category','date','hours','hourlyRate','totalEarnings','isPaid','notes','currency','startTime','endTime'];const quote=s=>'"'+spreadsheetCell(s).replace(/"/g,'""')+'"';return '\ufeff'+[fields.join(delimiter),...entries.map(e=>fields.map(k=>quote(k==='date'?new Date(e.date).toLocaleDateString('en-GB'):e[k])).join(delimiter))].join('\r\n');}
-const api={decode,decodeTable,normalize,missing,tableKey,missingPlans,encode,needsVersion3,planDate,totals,csv,number,table,rangeHours,inferredBreak};if(typeof module!=='undefined')module.exports=api;else root.WorkTransfer=api;
+const api={decode,decodeTable,pinCurrencies,normalize,missing,tableKey,missingPlans,encode,needsVersion3,planDate,totals,csv,number,table,rangeHours,inferredBreak};if(typeof module!=='undefined')module.exports=api;else root.WorkTransfer=api;
 })(globalThis);
