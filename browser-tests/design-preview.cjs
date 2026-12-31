@@ -15,6 +15,7 @@ const server = http.createServer((q, r) => {
   r.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
 });
 const problems = []; let pressed = 0, windows = 0;
+const PAGES = (process.env.PAGES || 'home,history,settings,new').split(','); // a part of the check, so parts can run side by side
 const BUTTONS = 'button:not([disabled]):not(.kd-tab):not([data-page])';
 
 (async () => {
@@ -69,7 +70,7 @@ const BUTTONS = 'button:not([disabled]):not(.kd-tab):not([data-page])';
     const before = (await state()).open;
     try { await b.click({ timeout: 1500 }); } catch { return null; } // covered by another control
     pressed++; await settle(520);
-    await page.waitForFunction(() => !document.getAnimations().some(a => a.playState === 'running' && a.effect.getComputedTiming().endTime !== Infinity), null, { timeout: 1500 }).catch(() => {});
+    await page.waitForFunction(() => !document.getAnimations().some(a => a.playState === 'running' && a.effect.getComputedTiming().endTime !== Infinity) && !document.querySelector('[data-kd-ghost]'), null, { timeout: 1500 }).catch(() => {});
     const s = await state(), from = await page.evaluate(() => window.__at);
     for (const m of s.seen) if (from && (Math.abs(m.x - from.x) > 6 || Math.abs(m.y - from.y) > 6)) bad(`${m.what} starts at ${Math.round(m.x)},${Math.round(m.y)} and not on the button at ${Math.round(from.x)},${Math.round(from.y)}`);
     if (s.seen.length > 1) bad('more than one thing moves: ' + s.seen.map(m => m.what).join(', '));
@@ -103,7 +104,7 @@ const BUTTONS = 'button:not([disabled]):not(.kd-tab):not([data-page])';
   const jobs = [];
   const SHEET = '.scrim:last-of-type .sheet';
   const first = await phone(), counts = {};
-  for (const where of ['home', 'history', 'settings']) {
+  for (const where of PAGES.filter(p => p !== 'new')) {
     await first.fresh(where); counts[where] = await first.page.locator(`#page ${BUTTONS}`).count();
     await first.watch(); // entering a page by its tab moves nothing
     for (const other of ['home', 'history', 'settings']) { await first.page.click(`[data-testid=tab-${other}]`); await first.settle(120); const s = await first.state(); if (s.seen.length) problems.push(`entering ${other}: ${s.seen.map(m => m.what)} moved`); }
@@ -117,6 +118,7 @@ const BUTTONS = 'button:not([disabled]):not(.kd-tab):not([data-page])';
       for (let j = 0; j < Math.min(inner, 14); j++) jobs.push(async t => { await t.fresh(where); if (!await t.press('#page', i, where)) return; await t.press(SHEET, j, got.name); await t.shut(got.name + ' (inside)'); });
     });
   }
+  if (PAGES.includes('new')) {
   await first.fresh('home'); await first.page.click('[data-testid=add-shift]'); await first.settle(600);
   const inEditor = await first.page.locator(`.editor ${BUTTONS}`).count();
   for (let i = 0; i < inEditor; i++) jobs.push(async t => { await t.fresh('home'); await t.page.click('[data-testid=add-shift]'); await t.settle(600); await t.press('.editor', i, 'new shift'); await t.shut('new shift'); });
@@ -127,12 +129,13 @@ const BUTTONS = 'button:not([disabled]):not(.kd-tab):not([data-page])';
     if (await count() !== had) problems.push('a double tap on + saved a shift');
     if ((await t.state()).open !== 'add-page') problems.push('a double tap on + did not leave the new shift open');
   });
+  }
   let busy = 0;
   await Promise.all(Array.from({ length: +process.env.WORKERS || 6 }, async (_, k) => {
     const t = k ? await phone() : first;
     while (jobs.length || busy) { const job = jobs.shift(); if (!job) { await new Promise(r => setTimeout(r, 100)); continue; } busy++; try { await job(t); } catch (e) { problems.push('the check itself failed: ' + e.message.split('\n')[0]); } busy--; }
   }));
-  console.log(`${process.env.BROWSER || 'chromium'}: ${pressed} buttons pressed, ${windows} windows opened, ${problems.length} problems`);
+  console.log(`${process.env.BROWSER || 'chromium'} ${PAGES}: ${pressed} buttons pressed, ${windows} windows opened, ${problems.length} problems`);
   [...new Set(problems)].forEach(p => console.log('  ✗ ' + p));
   await browser.close(); server.close(); process.exit(problems.length ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

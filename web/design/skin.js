@@ -65,9 +65,10 @@
   addEventListener('click', e => {
     // A quick second tap must not land on whatever has just slid under the finger (the save button opens where + was).
     if (e.isTrusted && e.detail > 0 && doc.dataset.skin && Date.now() - openedAt < 250) { e.preventDefault(); e.stopImmediatePropagation(); return; }
-    const b = buttonOf(e); tap = b ? record(b) : null;
+    const b = buttonOf(e), o = tap = b ? record(b) : null;
+    if (o) { o.live = true; setTimeout(() => { o.live = false; }); } // while the click is handled, however slow the phone is
   }, true);
-  const fresh = (o = tap, ms = 300) => !!(doc.dataset.skin && o && Date.now() - o.t < ms);
+  const fresh = (o = tap, ms = 300) => !!(doc.dataset.skin && o && (o.live || Date.now() - o.t < ms));
 
   // Where a window came from, as the screen is now. The page may have been redrawn, scrolled, or the row deleted.
   function home(o) {
