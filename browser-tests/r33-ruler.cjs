@@ -34,8 +34,8 @@ const server = http.createServer((q, r) => {
 
  const setTimes = async (page, start, end) => {
   await page.click('[data-testid=clock-start]'); await page.keyboard.type(start.replace(':', ''));
-  if (await page.locator('[data-testid=entry-next]').count()) await page.click('[data-testid=entry-next]'); else await page.click('[data-testid=clock-end]');
-  await page.keyboard.type(end.replace(':', '')); await page.click('[data-testid=entry-done]');
+  await page.keyboard.press('Enter'); // on to the end time
+  await page.keyboard.type(end.replace(':', '')); await page.keyboard.press('Enter');
   await page.waitForSelector('[data-testid=ruler]');
  };
  const read = page => page.locator('[data-testid=ruler]').evaluate(r => ({
