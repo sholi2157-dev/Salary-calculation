@@ -90,21 +90,26 @@ function shiftCard(e, store, { selected = false, tag = 'shift', paidWord = false
 /*
  * One message at a time, at the bottom above the navigation (design decision "משוב והודעות" B). A sign says what kind it
  * is: ✓ done, ↺ can be undone, ! went wrong (announced at once to a screen reader), nothing for plain information.
- * The kind is given, or read from the wording. A message with an action stays longer; an error stays until it is read.
+ * The kind is given, or read from the wording. A message with an action stays longer; an error stays longer, and only another error replaces it.
  */
-let toastTimer = null;
+let toastTimer = null, errorShown = false, waiting = null;
 const FAILED = /נכשל|לא הושלם|לא בוצע|לא תקין|לא הצליח|אין חיבור|אין שעה כזאת|אפשר עד/;
 function toast(text, action, onAction, kind) {
   const host = document.getElementById('toast');
   kind ||= FAILED.test(text) ? 'error' : /✓/.test(text) ? 'ok' : action ? 'undo' : 'info';
+  // A warning is never pushed aside by a lesser message: that one (the latest) waits, so an undo is not lost.
+  if (errorShown && kind !== 'error') { waiting = [text, action, onAction, kind]; return; }
+  errorShown = kind === 'error';
   const shown = kind === 'ok' ? String(text).replace(/\s*✓\s*/g, ' ').trim() : text;
   const sign = { ok: ICON.check, undo: ICON.undo, error: ICON.alert }[kind]; // M-30: SVG icons, not font glyphs
   host.setAttribute('role', kind === 'error' ? 'alert' : 'status');
   host.setAttribute('aria-live', kind === 'error' ? 'assertive' : 'polite');
   host.innerHTML = `<div class="t-${kind}" data-kind="${kind}">${sign ? `<span class="t-sign" aria-hidden="true">${sign}</span>` : ''}<span class="t-text">${esc(shown)}</span>${action ? `<button type="button" data-testid="toast-action">${esc(action)}</button>` : ''}</div>`;
   host.hidden = false;
-  if (action) host.querySelector('button').onclick = () => { host.hidden = true; onAction?.(); };
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => { host.hidden = true; }, kind === 'error' ? 8000 : action ? 6000 : 2600);
+  // The message is over (its time passed or its button was pressed): show the one that waited, if any.
+  const done = then => { host.hidden = true; errorShown = false; then?.(); const next = waiting; if (next && !errorShown) { waiting = null; toast(...next); } };
+  if (action) host.querySelector('button').onclick = () => { clearTimeout(toastTimer); done(onAction); };
+  clearTimeout(toastTimer); toastTimer = setTimeout(done, kind === 'error' ? 8000 : action ? 6000 : 2600);
 }
 
 /** A short list of actions for one thing (a worker, the reports of a shift), in a sheet: focus, Escape and the scrim as usual. */
