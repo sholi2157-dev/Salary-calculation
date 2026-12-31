@@ -25,6 +25,7 @@ async function phone(browser, device) {
   const page = await ctx.newPage(), errors = []; page.setDefaultTimeout(8000); page.on('pageerror', e => errors.push(e.message));
   await page.goto(`http://127.0.0.1:${server.address().port}`); await page.waitForSelector(tid('home-hero'));
   const at = `${engine} ${device}: `, wait = ms => page.waitForTimeout(ms), saved = () => page.evaluate(() => JSON.parse(localStorage.work_complete_backup));
+  const pick = async t => { await page.waitForSelector(tid(t)); await wait(550); await page.click(tid(t)); await closed('main-currency-sheet'); }; // a person presses once the menu has landed
   const chosen = root => page.locator(`${root} [aria-pressed="true"]`).textContent();
   const timer = () => page.evaluate(() => Kis.store.timer());
   const shot = async n => { if (OUT) { fs.mkdirSync(OUT, { recursive: true }); await wait(600); await page.screenshot({ path: path.join(OUT, `currency-${engine}-${device.replace(/\W/g, '')}-${n}.png`) }); } };
@@ -58,14 +59,14 @@ async function phone(browser, device) {
   await tab('settings'); await page.click('[data-cur="$"]'); await page.waitForSelector(tid('main-currency-sheet')); await shot('default');
   await page.keyboard.press('Escape'); await closed('main-currency-sheet'); assert.equal((await saved()).webPreferences.mainCurrency, '₪'); assert.equal(await chosen(tid('main-currency')), '₪');
   // Only new places: the existing ones keep ₪, a new place gets $.
-  await page.click('[data-cur="$"]'); await page.click(tid('currency-new')); await wait(100); assert.equal(await chosen(tid('main-currency')), '$');
+  await page.click('[data-cur="$"]'); await pick('currency-new'); await wait(100); assert.equal(await chosen(tid('main-currency')), '$');
   assert.deepEqual(await editorCurrency(), { 'מסעדה': '₪', 'אירועים': '₪' });
   await tab('settings'); await page.click(tid('places-button')); await page.click(tid('place-add')); await page.waitForSelector(tid('place-currency')); assert.equal(await chosen(tid('place-currency')), '$');
   await page.fill(tid('place-name'), 'חדש'); await page.fill(tid('place-rate'), '30'); await page.click(tid('place-save')); await wait(150); assert.match(await page.textContent(tid('place-row-חדש')), /\$30/); assert.match(await page.textContent(tid('place-row-מסעדה')), /₪50/);
   await page.keyboard.press('Escape'); await closed('places-sheet');
   // Every place: all of them, in every screen that starts a shift.
-  await page.click('[data-cur="₪"]'); await page.click(tid('currency-all')); await wait(100); assert.deepEqual(await editorCurrency(), { 'מסעדה': '₪', 'אירועים': '₪', 'חדש': '₪' });
-  await tab('settings'); await page.click('[data-cur="$"]'); await page.click(tid('currency-all')); await wait(100); assert.deepEqual(await editorCurrency(), { 'מסעדה': '$', 'אירועים': '$', 'חדש': '$' });
+  await page.click('[data-cur="₪"]'); await pick('currency-all'); await wait(100); assert.deepEqual(await editorCurrency(), { 'מסעדה': '₪', 'אירועים': '₪', 'חדש': '₪' });
+  await tab('settings'); await page.click('[data-cur="$"]'); await pick('currency-all'); await wait(100); assert.deepEqual(await editorCurrency(), { 'מסעדה': '$', 'אירועים': '$', 'חדש': '$' });
   await page.click(tid('live-start')); assert.equal(await chosen(tid('live-start-currency')), '$'); await page.keyboard.press('Escape'); await closed('live-start-sheet');
   // All of that left the saved shifts exactly as they were.
   assert.deepEqual((await saved()).entries.filter(e => e.id !== live.id), first, at + 'saved shifts');
