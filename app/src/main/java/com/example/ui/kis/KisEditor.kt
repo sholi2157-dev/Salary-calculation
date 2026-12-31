@@ -471,12 +471,10 @@ fun KisEditorPage(
             }
             Spacer(Modifier.height(8.dp))
         }
-        // ---------------- typing bar or save bar ----------------
-        // While a value is typed, a slim bar above the keyboard names it and closes it; the shift is saved from the save bar alone.
-        if (pad) TypingBar(label = keyLabel(target, d.currency), value = if (isDigits(target)) null else shown(target),
-            typing = buf.isNotEmpty(), next = if (target == KeyTarget.START && d.mode != EntryMode.HOURS && !d.groupByHours) "לשעת הסיום" else null,
-            onNext = { open(KeyTarget.END) }, onDone = ::done)
-        else SaveBar(check, if (repeatOn(d, repeat)) "יצירת הסדרה" else if (extraDays(moreDays, d.day).isNotEmpty()) "שמירת ${1 + extraDays(moreDays, d.day).size} משמרות" else saveLabel(d, changed),
+        // ---------------- save bar ----------------
+        // While a value is typed nothing sits above the keyboard (owner, Dec 31 2026, same as the website): the keyboard's own
+        // Next goes from the start time to the end time, and its Done (or closing it) ends the typing and keeps the value.
+        if (!pad) SaveBar(check, if (repeatOn(d, repeat)) "יצירת הסדרה" else if (extraDays(moreDays, d.day).isNotEmpty()) "שמירת ${1 + extraDays(moreDays, d.day).size} משמרות" else saveLabel(d, changed),
             check.canSave && (!d.editing || changed || extraDays(moreDays, d.day).isNotEmpty()) && !saving && (!repeatOn(d, repeat) || repeatPreview?.created?.isNotEmpty() == true), ::save, refused)
     }
     }
@@ -555,7 +553,7 @@ private fun saveLabel(d: EntryDraft, changed: Boolean) = if (d.editing) (if (cha
 
 private fun isWithinWeek(day: Long): Boolean {
     val today = EntryDraft.startOfDay(System.currentTimeMillis())
-    return (-3..3).any { offset -> Calendar.getInstance().apply { timeInMillis = today; add(Calendar.DAY_OF_MONTH, offset) }.timeInMillis == day }
+    return (-3..2).any { offset -> Calendar.getInstance().apply { timeInMillis = today; add(Calendar.DAY_OF_MONTH, offset) }.timeInMillis == day }
 }
 
 // ======================================================================= pieces
@@ -782,7 +780,7 @@ private fun DayStrip(day: Long, more: Set<Long> = emptySet(), onDay: (Long) -> U
     val c = Kis.colors
     val today = EntryDraft.startOfDay(System.currentTimeMillis())
     Row(Modifier.fillMaxWidth().testTag("day_strip"), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        for (i in -3..3) {
+        for (i in -3..2) { // six days: three before, today, two after (owner, Dec 27 2026, same as the website)
             val millis = Calendar.getInstance().apply { timeInMillis = today; add(Calendar.DAY_OF_MONTH, i) }.timeInMillis
             val cal = Calendar.getInstance().apply { timeInMillis = millis }
             val on = millis == day || millis in more
@@ -921,31 +919,6 @@ private fun GroupBlock(d: EntryDraft, directory: List<WorkerDirectory>, onForget
 private fun SmallNumberField(value: String, label: String, modifier: Modifier, duration: Boolean = false, onValue: (String) -> Unit) {
     KisTextField(value, { v -> val f = v.filter { it.isDigit() || it == '.' || duration && (it == ':' || it == ',') }; if (f.count { it == '.' || it == ':' || it == ',' } <= 1) onValue(f) }, label, modifier,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
-}
-
-private fun keyLabel(t: KeyTarget, currency: String) = when (t) {
-    KeyTarget.START -> "שעת התחלה"; KeyTarget.END -> "שעת סיום"; KeyTarget.HOURS -> "שעות ודקות"; KeyTarget.RATE -> "תעריף לשעה ($currency)"
-    KeyTarget.BONUS -> "בונוס ($currency)"; KeyTarget.PASS -> "החזר הוצאות ($currency)"; KeyTarget.AMOUNT -> "הסכום שלך ($currency)"; KeyTarget.BREAK -> "הפסקה (דקות)"
-}
-
-/**
- * The slim bar above the phone's keyboard while a value is typed: what is being typed (and, for an amount, its value),
- * "לשעת הסיום" after a start time, and "אישור" that only closes the keyboard (never saves).
- */
-@Composable
-private fun TypingBar(label: String, value: String?, typing: Boolean, next: String?, onNext: () -> Unit, onDone: () -> Unit) {
-    val c = Kis.colors
-    Row(Modifier.fillMaxWidth().background(c.surface).drawBehind { drawRect(c.line, size = androidx.compose.ui.geometry.Size(size.width, 1.dp.toPx())) }
-        .navigationBarsPadding().padding(horizontal = 14.dp, vertical = 8.dp).testTag("entry_bar"),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(Modifier.weight(1f).semantics(mergeDescendants = true) {}.testTag("entry_label"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(label, style = KisType.label, color = c.muted, maxLines = 1)
-            if (value != null) Text(value.ifEmpty { "—" }, style = KisType.amount.copy(fontSize = 22.sp, textDirection = TextDirection.Ltr, fontFeatureSettings = "tnum"),
-                color = if (typing) c.ink else c.muted, maxLines = 1, modifier = Modifier.testTag("entry_value"))
-        }
-        if (next != null) KisButton(next, onNext, kind = KisButtonKind.GHOST, height = KisMinTouch, haptic = KisSettings.Haptic.TICK, tag = "entry_next")
-        KisButton("אישור", onDone, height = KisMinTouch, tag = "entry_done")
-    }
 }
 
 /** What the hidden field holds: the keyboard always has something to delete, so Backspace always arrives. */

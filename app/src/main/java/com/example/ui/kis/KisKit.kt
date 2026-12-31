@@ -227,7 +227,7 @@ fun KisButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
         kind == KisButtonKind.DANGER -> c.danger to c.onDangerFill
         else -> Color.Transparent to c.ink
     }
-    val shape = RoundedCornerShape(if (height < KisButtonHeight.large) KisRadius.small else KisRadius.medium)
+    val shape = RoundedCornerShape(KisRadius.pill) // 2.5.1: round buttons, as on the website's phone look
     Row(modifier.heightIn(min = maxOf(height, KisMinTouch)).clip(shape).background(bg)
         .then(if (kind == KisButtonKind.OUTLINE) Modifier.border(1.5.dp, c.lineStrong, shape) else Modifier)
         .kisClick(enabled = enabled, haptic = haptic, onClick = onClick)

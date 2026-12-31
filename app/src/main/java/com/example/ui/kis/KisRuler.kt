@@ -72,8 +72,8 @@ fun rulerLayout(start: String?, end: String, keepOrigin: Int? = null): RulerLayo
 }
 
 /**
- * A 24-hour ruler, right to left (00 on the right; 12 on the right for a night shift, see [rulerLayout]). Only the handles move, only after a deliberate
- * 8dp drag, and always in 15-minute steps with a tick haptic — a stray touch never changes a time.
+ * A 24-hour ruler, right to left (00 on the right; 12 on the right for a night shift, see [rulerLayout]). A handle moves under the finger,
+ * and a press on the track brings the nearer handle to it, always in 15-minute steps with a tick haptic.
  * Start sits above the track and end below it, so the two never cover each other.
  */
 @Composable
@@ -118,9 +118,10 @@ fun TimeRuler(start: String?, end: String, selected: TimeHandle, ink: Color, sur
             Text(label, Modifier.absoluteOffset(x = x, y = 70.dp).width(20.dp), color = ink.copy(alpha = 0.75f),
                 fontSize = 10.sp, fontFamily = Rubik, textAlign = TextAlign.Center)
         }
-        // Gesture layer: pick the nearest handle under the finger; ignore touches on the bare track.
+        // Gesture layer (owner, Dec 31 2026: "it does not drag well"): a handle grabbed stays under the finger, and a press on
+        // the bare track takes the nearer handle to the finger. The time, span and total follow live, in 15-minute steps.
         Box(Modifier.matchParentSize().pointerInput(widthPx) {
-            val slop = 8.dp.toPx()
+            val slop = 3.dp.toPx()
             val half = handleW.toPx() / 2 + 6.dp.toPx()
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false)
@@ -128,15 +129,24 @@ fun TimeRuler(start: String?, end: String, selected: TimeHandle, ink: Color, sur
                 val sMin = currentStart?.let(V2Rules::toMinutes)
                 val eMin = V2Rules.toMinutes(currentEnd)
                 val window = rulerLayout(currentStart, currentEnd)
-                val target = when {
-                    sMin != null && y < trackTop.toPx() + 6.dp.toPx() && abs(down.position.x - xOf(window.at(sMin))) <= half -> TimeHandle.START
-                    y >= trackTop.toPx() && abs(down.position.x - xOf(window.at(eMin))) <= half -> TimeHandle.END
+                val sX = sMin?.let { xOf(window.at(it)) }; val eX = xOf(window.at(eMin))
+                val onHandle = when {
+                    sX != null && y < trackTop.toPx() + 6.dp.toPx() && abs(down.position.x - sX) <= half -> TimeHandle.START
+                    y >= trackTop.toPx() && abs(down.position.x - eX) <= half -> TimeHandle.END
                     else -> null
-                } ?: return@awaitEachGesture
+                }
+                val target = onHandle ?: if (sX != null && abs(down.position.x - sX) < abs(down.position.x - eX)) TimeHandle.START else TimeHandle.END
+                val offset = if (onHandle != null) (if (target == TimeHandle.START) sX!! else eX) - down.position.x else 0f
                 down.consume()
                 dragOrigin = window.origin
-                var live = false
+                emitSelect(target)
+                var live = onHandle == null
                 var last = if (target == TimeHandle.START) sMin!! else eMin
+                fun moveTo(x: Float) {
+                    val m = window.fromWindow(minutesAt(x + offset))
+                    if (m != last) { last = m; settings.haptic(KisSettings.Haptic.TICK); emitChange(target, V2Rules.fromMinutes(m)) }
+                }
+                if (live) moveTo(down.position.x)
                 try { while (true) {
                     val event = awaitPointerEvent()
                     val pointer = event.changes.firstOrNull { it.id == down.id } ?: break
@@ -144,12 +154,7 @@ fun TimeRuler(start: String?, end: String, selected: TimeHandle, ink: Color, sur
                     if (!live && abs(pointer.position.x - down.position.x) < slop) continue
                     live = true
                     pointer.consume()
-                    val m = window.fromWindow(minutesAt(pointer.position.x))
-                    if (m != last) {
-                        last = m
-                        settings.haptic(KisSettings.Haptic.TICK)
-                        emitChange(target, V2Rules.fromMinutes(m))
-                    }
+                    moveTo(pointer.position.x)
                 } } finally { dragOrigin = null }
                 emitSelect(target)
             }

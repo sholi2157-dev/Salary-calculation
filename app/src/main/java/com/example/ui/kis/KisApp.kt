@@ -120,6 +120,15 @@ fun KisApp(
     val live = liveStart?.let { LiveShift(it, liveCategory, liveRate, liveCurrency) }
     val plans by viewModel.occurrences.collectAsStateWithLifecycle()
     val defaultCategory = prefs["defaultCategory"]?.takeIf { n -> categories.any { it.name == n } } ?: categories.minByOrNull { it.id }?.name ?: ""
+    // 2.5.1: the light look takes this week's main workplace colour (most hours so far; none yet: the default place; no
+    // places at all: a calm blue). Same rule as the website's phone look.
+    LaunchedEffect(entries, categories, defaultCategory, settings.colorVersion) {
+        val now = System.currentTimeMillis(); val from = KisHistoryLogic.weekStart(now)
+        val hours = entries.filter { it.date in from..now }.groupBy { it.category }.mapValues { (_, list) -> list.sumOf { it.hours } }
+        val name = hours.maxByOrNull { it.value }?.key ?: defaultCategory
+        val known = name.isNotEmpty() && (categories.any { it.name == name } || name in hours)
+        settings.updateLookJob(if (known) Workplaces[settings.workplaceIndex(name, categories)].from else KisDefaultJob)
+    }
 
     // Home, history and settings are one swipeable pager (RTL swipe = next tab).
     val pager = rememberPagerState(pageCount = { 3 })
