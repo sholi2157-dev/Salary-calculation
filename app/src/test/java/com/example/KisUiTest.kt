@@ -148,7 +148,7 @@ class KisUiTest {
         shot("editor-empty-$suffix")
         // The phone's keyboard: 0900 sets the start. The bar above the keyboard says what is typed and has no Save of its own.
         ui.onNodeWithTag("clock_start").performClick()
-        ui.onNodeWithTag("save_shift_button").assertExists() // nothing above the keyboard (owner, Dec 31 2026)
+        ui.onNodeWithTag("entry_bar").assertDoesNotExist() // nothing above the keyboard (owner, Dec 31 2026)
         ui.onNodeWithTag("entry_time_next").assertIsFocused()
         ui.onNodeWithTag("save_shift_button").assertDoesNotExist()
         type("0900")
@@ -908,7 +908,8 @@ class KisUiTest {
         val scope = com.example.domain.V2Summary.monthScope(HistoryFilter.monthKey(mid))
         val open = com.example.domain.V2Summary.recapDay(scope)
         if (scope >= com.example.domain.V2Summary.FIRST_RECAP) {
-            assertEquals(listOf(scope), freshRecaps(rows(), open))
+            // On Dec 31 the year's recap opens on the same day as December's; only the month recaps are checked here.
+            assertEquals(listOf(scope), freshRecaps(rows(), open).filter { it.contains('-') })
             assertEquals(emptyList<String>(), freshRecaps(rows(), "$scope-15"))
         }
         assertEquals(emptyList<String>(), freshRecaps(rows(), "2026-09-30"))
