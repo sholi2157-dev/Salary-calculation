@@ -7,6 +7,8 @@ Three things together: the iPhone look and motion, the currency fix (below) and 
 - Motion: `web/kis/ios-motion.js`, iPhone only. What a press opens grows from the button. `browser-tests/ios-motion.cjs`
   presses every button in Chromium and WebKit (`ios-motion.yml`).
 - The start button reads "התחלת משמרת עכשיו" everywhere (owner, Dec 31). Android and the computer keep their look.
+- Kept copy (`sw.js`): it now holds the whole iPhone site (glass, motion), and a redirect or sign-in answer of the server goes to
+  the browser; before, a preview link could keep showing an old copy with a blank chosen tab. `browser-tests/offline-shell.cjs`.
 - Not checked on a real iPhone. The "2.5 פנקס" draft (#122) is not part of this.
 
 # Web currency fix — 2026-12-31 (part of 2.5.0, not live)

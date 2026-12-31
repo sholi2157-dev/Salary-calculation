@@ -9,10 +9,10 @@ html.ios { --job: #3A6EA5; --job-deep: #325F8E; --text: -apple-system, BlinkMacS
   --nav-on: var(--accent); --nav-on-ink: #FFFFFF; --nav-ink: var(--ink); --lg-tint: color-mix(in srgb, var(--surface) 55%, transparent); --lg-lens: var(--accent); --lg-active: #FFFFFF;
   --recap-bg: var(--surface); --recap-ink: var(--ink); --brand-line: var(--accent); --glow: var(--accent); --live-bg: var(--surface); }
 @media (prefers-color-scheme: dark) { html.ios:not([data-theme="light"]) { --bg: #000000; --surface: #1C1C1E; --sunk: #2C2C2E; --ink: #FFFFFF; --ink-fill: #FFFFFF; --on-ink: #000000; --muted: #A2A2A9; --line: #38383A;
-  --accent: #4BA3FF; --accent-ink: #00152E; --control-on: #30B653; --control-knob: #FFFFFF; --nav-on: #3A3A3E; --nav-on-ink: #4BA3FF; --nav-ink: #EDEDF0; --lg-tint: rgb(30 30 32 / .6); --lg-lens: rgb(255 255 255 / .14); --lg-active: #4BA3FF;
+  --accent: #4BA3FF; --accent-ink: #00152E; --control-on: #30B653; --control-knob: #FFFFFF; --nav-on: #3A3A3E; --nav-on-ink: #6DB5FF; --nav-ink: #EDEDF0; --lg-tint: rgb(30 30 32 / .6); --lg-lens: rgb(255 255 255 / .14); --lg-active: #6DB5FF;
   --recap-bg: var(--surface); --recap-ink: var(--ink); --brand-line: var(--accent); --glow: var(--accent); --live-bg: var(--surface); } }
 html.ios[data-theme="dark"] { --bg: #000000; --surface: #1C1C1E; --sunk: #2C2C2E; --ink: #FFFFFF; --ink-fill: #FFFFFF; --on-ink: #000000; --muted: #A2A2A9; --line: #38383A;
-  --accent: #4BA3FF; --accent-ink: #00152E; --control-on: #30B653; --control-knob: #FFFFFF; --nav-on: #3A3A3E; --nav-on-ink: #4BA3FF; --nav-ink: #EDEDF0; --lg-tint: rgb(30 30 32 / .6); --lg-lens: rgb(255 255 255 / .14); --lg-active: #4BA3FF;
+  --accent: #4BA3FF; --accent-ink: #00152E; --control-on: #30B653; --control-knob: #FFFFFF; --nav-on: #3A3A3E; --nav-on-ink: #6DB5FF; --nav-ink: #EDEDF0; --lg-tint: rgb(30 30 32 / .6); --lg-lens: rgb(255 255 255 / .14); --lg-active: #6DB5FF;
   --recap-bg: var(--surface); --recap-ink: var(--ink); --brand-line: var(--accent); --glow: var(--accent); --live-bg: var(--surface); }
 
 html.ios .kis-glow { display: none; }
