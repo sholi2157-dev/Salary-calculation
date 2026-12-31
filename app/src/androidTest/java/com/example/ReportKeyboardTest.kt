@@ -53,6 +53,10 @@ class ReportKeyboardTest {
         ui.onNodeWithTag("entry_bar").assertDoesNotExist()
         ui.onNodeWithTag("clock_start_d0").assertIsDisplayed()
         snapshot("v2-time-keyboard")
+        // The keyboard's Next goes on to the end time (the keyboard stays), and its Done closes it.
+        ui.onNode(isFocused()).performImeAction()
+        ui.waitForIdle()
+        ui.onNodeWithTag("entry_time").assertIsFocused()
         ui.onNode(isFocused()).performImeAction()
         awaitIme(false)
         ui.onNodeWithTag("entry_bar").assertDoesNotExist()
