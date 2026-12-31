@@ -21,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
@@ -52,13 +53,13 @@ data class KisColors(
     /** Text on a filled danger or paid surface. */
     val onDanger: Color, val onPaid: Color,
 ) {
-    /** Text/icon colour on an ink (primary action) surface. */
-    val onInk get() = bg
-    /** Filled primary actions: ink in dark; in light a softer slate, so a filled block does not shout on white (FB23-F2). */
-    val inkFill get() = if (dark) ink else Color(0xFF232A3A)
-    /** A switch that is on is ink, not the money green; its thumb is the page colour. */
-    val controlOn get() = inkFill
-    val controlKnob get() = if (dark) bg else surface
+    /** Text/icon colour on a filled primary action. */
+    val onInk get() = accentInk
+    /** Filled primary actions (2.5.1, same as the website's phone look): the action colour in both themes. */
+    val inkFill get() = accent
+    /** A switch that is on: the system green in dark, the action colour in light; its thumb is white. */
+    val controlOn get() = if (dark) Color(0xFF30B653) else accent
+    val controlKnob get() = Color.White
 }
 
 // FB23-F2 (2.3.0): light chrome is calmer still: the chosen tab is a soft brand tint (not a navy pill), filled
@@ -78,16 +79,64 @@ val KisLight = KisColors(
     onDanger = Color.White, onPaid = Color.White,
 )
 
+// 2.5.1 (owner, Dec 31 2026: the website's new phone look in the app too): dark is the system's black with its greys, and
+// one blue for actions. Text pairs keep their contrast (muted on surface about 7:1).
 val KisDark = KisColors(
     dark = true,
-    // 2.3.0 (approved choice B): a very dark blue-black instead of neutral grey; text contrast kept (muted on surface > 9:1).
-    bg = Color(0xFF0F1216), surface = Color(0xFF181B20), sunk = Color(0xFF282C34), ink = Color(0xFFEDF0F6), muted = Color(0xFFB3B9C5), line = Color(0xFF32373F),
+    bg = Color(0xFF000000), surface = Color(0xFF1C1C1E), sunk = Color(0xFF2C2C2E), ink = Color(0xFFFFFFFF), muted = Color(0xFFA2A2A9), line = Color(0xFF38383A),
     pending = Color(0xFFF6B75C), pendingSoft = Color(0xFF3E2B0F), paid = Color(0xFF45D09E), danger = Color(0xFFFF9183),
-    edit = Color(0xFF282C34), editInk = Color(0xFFEDF0F6), nav = Color(0xEB21252B), navInk = Color(0xFFB3B9C5), navOn = Color(0xFFEDF0F6), navOnInk = Color(0xFF0F1216),
-    bar = Color(0xFF2D323A), onBar = Color(0xFFEDF0F6),
-    lineStrong = Color(0xFF717681), accent = Color(0xFF9398FF), accentInk = Color(0xFF15153A), barAction = Color(0xFFB0B7FF),
+    edit = Color(0xFF2C2C2E), editInk = Color(0xFFFFFFFF), nav = Color(0xF01E1E20), navInk = Color(0xFFEDEDF0), navOn = Color(0xFF3A3A3E), navOnInk = Color(0xFF6DB5FF),
+    bar = Color(0xFF2C2C2E), onBar = Color(0xFFFFFFFF),
+    lineStrong = Color(0xFF6E6E73), accent = Color(0xFF4BA3FF), accentInk = Color(0xFF00152E), barAction = Color(0xFF6DB5FF),
     onDanger = Color(0xFF2B0E0B), onPaid = Color(0xFF011C11),
 )
+
+/** The light look before any workplace (no places yet): a calm blue, as on the website. */
+val KisDefaultJob = Color(0xFF3A6EA5)
+
+/**
+ * 2.5.1 (same as the website's phone look): light takes the colour of this week's main workplace [job]. The page, cards
+ * and text are tinted with it, and actions use a deeper shade that white words read on (6.5:1).
+ */
+fun kisLightFor(job: Color): KisColors {
+    fun mix(p: Float, base: Long) = mixOklab(job, Color(base), p)
+    val accent = deeper(job)
+    return KisLight.copy(
+        bg = mix(0.17f, 0xFFEEF0F4), surface = mix(0.04f, 0xFFFDFDFE), sunk = mix(0.13f, 0xFFE9EBEF),
+        ink = mix(0.30f, 0xFF08090C), muted = mix(0.22f, 0xFF474B55), line = mix(0.15f, 0xFFDCDEE4),
+        nav = mix(0.04f, 0xFFFDFDFE).copy(alpha = 0.94f), navInk = mix(0.30f, 0xFF08090C), navOn = accent, navOnInk = Color.White,
+        bar = mix(0.04f, 0xFFFDFDFE).copy(alpha = 0.97f), onBar = mix(0.30f, 0xFF08090C), edit = mix(0.30f, 0xFF08090C),
+        accent = accent, accentInk = Color.White, barAction = accent,
+        // A step deeper than the plain light danger, so it still reads 4.5:1 on the deepest tinted page.
+        danger = Color(0xFF9A221E),
+    )
+}
+
+/** [a] mixed into [b] by [p] (0..1) in Oklab, like CSS color-mix(in oklab, a p%, b). */
+fun mixOklab(a: Color, b: Color, p: Float): Color {
+    fun lin(v: Float) = if (v <= 0.04045f) v / 12.92f else Math.pow(((v + 0.055f) / 1.055f).toDouble(), 2.4).toFloat()
+    fun gam(v: Float) = (if (v <= 0.0031308f) v * 12.92f else (1.055f * Math.pow(v.toDouble(), 1 / 2.4) - 0.055).toFloat()).coerceIn(0f, 1f)
+    fun lab(c: Color): FloatArray {
+        val r = lin(c.red); val g = lin(c.green); val bl = lin(c.blue)
+        val l = Math.cbrt((0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * bl)).toFloat()
+        val m = Math.cbrt((0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * bl)).toFloat()
+        val s = Math.cbrt((0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * bl)).toFloat()
+        return floatArrayOf(0.2104542553f * l + 0.7936177850f * m - 0.0040720468f * s, 1.9779984951f * l - 2.4285922050f * m + 0.4505937099f * s, 0.0259040371f * l + 0.7827717662f * m - 0.8086757660f * s)
+    }
+    val x = lab(a); val y = lab(b); val o = FloatArray(3) { x[it] * p + y[it] * (1 - p) }
+    val l = (o[0] + 0.3963377774f * o[1] + 0.2158037573f * o[2]).let { it * it * it }
+    val m = (o[0] - 0.1055613458f * o[1] - 0.0638541728f * o[2]).let { it * it * it }
+    val s = (o[0] - 0.0894841775f * o[1] - 1.2914855480f * o[2]).let { it * it * it }
+    return Color(gam(4.0767416621f * l - 3.3077115913f * m + 0.2309699292f * s), gam(-1.2684380046f * l + 2.6097574011f * m - 0.3413193965f * s), gam(-0.0041960863f * l - 0.7034186147f * m + 1.7076147010f * s))
+}
+
+/** [c] made deeper until white words on it have a contrast of at least 6.5:1 (same steps as the website's `deeper`). */
+fun deeper(c: Color): Color {
+    var rgb = floatArrayOf(c.red * 255 * 0.86f, c.green * 255 * 0.86f, c.blue * 255 * 0.86f)
+    fun light(v: FloatArray) = v.mapIndexed { i, x -> val n = x / 255f; (if (n <= 0.04045f) n / 12.92f else Math.pow(((n + 0.055f) / 1.055f).toDouble(), 2.4).toFloat()) * floatArrayOf(0.2126f, 0.7152f, 0.0722f)[i] }.sum()
+    while (1.05f / (light(rgb) + 0.05f) < 6.5f) rgb = FloatArray(3) { rgb[it] * 0.95f }
+    return Color(Math.round(rgb[0]) / 255f, Math.round(rgb[1]) / 255f, Math.round(rgb[2]) / 255f)
+}
 
 /** The 8 fixed workplace colours. Blocks run from [from] (amount side) to the darker [to] (name side). */
 @Immutable
@@ -161,6 +210,10 @@ class KisSettings internal constructor(private val context: Context?) {
         prefs?.edit()?.apply(change)?.commit() ?: true
     fun updateTheme(choice: ThemeChoice) { if (save { putString("theme", choice.key) }) theme = choice }
     fun updateHaptics(on: Boolean) { if (save { putBoolean("haptics", on) }) haptics = on }
+    /** The colour the light look takes (this week's main workplace), kept so the next open starts right. Device-only. */
+    var lookJob by mutableStateOf(prefs?.takeIf { it.contains("lookJob") }?.getInt("lookJob", 0)?.let { Color(it) } ?: KisDefaultJob)
+        private set
+    fun updateLookJob(c: Color) { if (c != lookJob && save { putInt("lookJob", c.toArgb()) }) lookJob = c }
     /** Profile: the user's own name, shown only inside the app (greeting, own line in a group report). Device-only. */
     var name by mutableStateOf(prefs?.getString("name", "") ?: "")
         private set
@@ -293,7 +346,8 @@ fun KisTheme(settings: KisSettings = rememberKisSettings(), darkOverride: Boolea
         ThemeChoice.LIGHT -> false
         ThemeChoice.DARK -> true
     }
-    val c = if (dark) KisDark else KisLight
+    val job = settings.lookJob
+    val c = if (dark) KisDark else remember(job) { kisLightFor(job) }
     val scheme = if (dark) darkColorScheme(
         primary = c.ink, onPrimary = c.bg, primaryContainer = c.sunk, onPrimaryContainer = c.ink,
         secondary = c.muted, onSecondary = c.bg, secondaryContainer = c.sunk, onSecondaryContainer = c.ink,
