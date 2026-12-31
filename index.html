@@ -13,7 +13,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <script>if (/iPhone|iPod/.test(navigator.userAgent)) document.documentElement.classList.add('ios');</script>
-  <script>try { const c = document.documentElement.classList.contains('ios') && JSON.parse(localStorage.getItem('kis_look_v1')); if (c) for (const k in c) document.documentElement.style.setProperty(k, c[k]); } catch {}</script>
+  <script>try { const d = document.documentElement, ios = d.classList.contains('ios'), c = ios && JSON.parse(localStorage.getItem('kis_look_v1')); if (c) for (const k in c) d.style.setProperty(k, c[k]);
+    /* The strip behind the clock (owner, Dec 31 2026): the phone reads its colour as the app opens, so the chosen theme and that colour are set here, before the first paint. */
+    const b = JSON.parse(localStorage.getItem('kis_bar_v1') || '{}'); if (b.theme === 'dark' || b.theme === 'light') d.dataset.theme = b.theme;
+    const dark = b.theme === 'dark' || (b.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches), m = document.querySelector('meta[name=theme-color]');
+    if (m) m.setAttribute('content', dark ? (ios ? '#000000' : '#0F1216') : (ios && b.light) || '#D9DCE2'); } catch {}</script>
   <link rel="stylesheet" href="web/kis/glass/glass.css">
   <link rel="stylesheet" href="web/kis/kis.css">
   <link rel="stylesheet" href="web/kis/ios.css">

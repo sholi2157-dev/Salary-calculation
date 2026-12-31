@@ -21,7 +21,7 @@ const app = {
   applyTextChoices() { const l = store.local, mode = root.KisHebrew.MODES.includes(l.dateMode) ? l.dateMode : 'BOTH';
     root.KisHebrew.setMode(mode); root.KisShare.setTextChoices(mode, [['payZelle', 'zelle'], ['payBit', 'bit'], ['payBank', 'bank']].filter(([k]) => String(l[k] || '').trim()).map(([, v]) => v)); },
   applyTheme() { const t = store.local.theme || 'system'; if (t === 'system') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content', U().isDark() ? '#0F1216' : '#D9DCE2'); looked = ''; look(); },
+    bar(U().isDark() ? (document.documentElement.classList.contains('ios') ? '#000000' : '#0F1216') : '#D9DCE2'); saveBar({ theme: t }); looked = ''; look(); },
   openNew() { if (!store.data.categories.length) return root.KisSettings.placeSheet(app, null, () => root.KisEditor.open(app)); root.KisEditor.open(app); },
   openDetail(id) { const e = store.data.entries.find(x => x.id === id); if (e) detail(e); },
   startLive, stopLive, cancelLive(id) {
@@ -50,8 +50,16 @@ function look() {
   try { const v = JSON.stringify(colours); if (localStorage.getItem('kis_look_v1') !== v) localStorage.setItem('kis_look_v1', v); } catch { /* a full browser: only the first moment of the next open differs */ }
   // color-mix comes back as oklab(); a pixel gives the plain colour the browser's bar understands.
   try { const c = document.createElement('canvas').getContext('2d'); c.fillStyle = getComputedStyle(document.body).backgroundColor; c.fillRect(0, 0, 1, 1);
-    const [r, g, b] = c.getImageData(0, 0, 1, 1).data; document.querySelector('meta[name=theme-color]')?.setAttribute('content', `rgb(${r}, ${g}, ${b})`); } catch { /* keeps the plain one */ }
+    const [r, g, b] = c.getImageData(0, 0, 1, 1).data, colour = `rgb(${r}, ${g}, ${b})`; bar(colour); if (!U().isDark()) saveBar({ light: colour }); } catch { /* keeps the plain one */ }
 }
+/** The strip behind the clock takes the page's colour. A fresh tag, not a changed one: the iPhone may miss a changed value (owner, Dec 31 2026). */
+function bar(colour) {
+  const old = document.querySelector('meta[name=theme-color]'); if (old?.getAttribute('content') === colour) return;
+  const m = document.createElement('meta'); m.name = 'theme-color'; m.content = colour;
+  if (old) old.replaceWith(m); else document.head.appendChild(m);
+}
+/** Kept outside the account's own keys, so index.html can read it before the first paint. */
+function saveBar(part) { try { const v = JSON.stringify({ ...JSON.parse(localStorage.getItem('kis_bar_v1') || '{}'), ...part }); if (localStorage.getItem('kis_bar_v1') !== v) localStorage.setItem('kis_bar_v1', v); } catch { /* a full browser: the next open starts with the plain colour */ } }
 function render() {
   look();
   if (app.editorOpen) return; // the editor owns the screen; the pages redraw when it closes
@@ -240,6 +248,8 @@ function start() {
   // A browser that had this site before (its 2.0 launch is done) sees this release's highlights once (FB23-F11).
   app.whatsNew = store.broken ? null : backgroundSave(() => root.KisWhatsNew.pending(store, root.KisLaunch.launched(app) >= root.KisLaunch.LAUNCH_VERSION));
   matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { app.applyTheme(); render(); });
+  // Back from the background (the phone may have turned dark meanwhile): the strip behind the clock is set again.
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) app.applyTheme(); });
   document.querySelectorAll('.nav [data-page]').forEach(b => b.onclick = () => { root.KisHistory.state.selection.clear(); app.go(b.dataset.page); });
   document.querySelector('.nav [data-a=add]').onclick = () => app.openNew();
   // On a computer the navigation is a side bar with the app's name (hidden on a phone).
