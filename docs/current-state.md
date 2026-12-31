@@ -1,4 +1,10 @@
-# Web 2.5.0 — 2026-12-31 (draft PR #123, waiting for the owner's yes; not live)
+# Web 2.5.0 — 2026-12-31 (live)
+
+Published with the owner's yes: production serves `263da78` (PR #123, merged as `2870bcb`; same files), a production build
+made with `create_deployment` from the tested preview: `dpl_H6F8W9PvzTtKHrprNqcZchoC5Uyi`. The version before it is
+`c0746bd`, `dpl_7RuAqQJzUXHTVefR6Zt5Srv34Fti`. That one was a preview build, so since Dec 27 the live `/api/config` gave
+`workshiftsapp.firebaseapp.com` as `authDomain`; now it is the site's own address again, as set up on Dec 18. To go back, rebuild
+`c0746bd` with target production rather than pointing the address at the preview. A real Google sign-in was not tried.
 
 Three things together: the iPhone look and motion, the currency fix (below) and the storage warning (#124, already in
 `release/2.4-web`). Website only; Android stays 2.4.3.
@@ -11,7 +17,7 @@ Three things together: the iPhone look and motion, the currency fix (below) and 
   the browser; before, a preview link could keep showing an old copy with a blank chosen tab. `browser-tests/offline-shell.cjs`.
 - Not checked on a real iPhone. The "2.5 פנקס" draft (#122) is not part of this.
 
-# Web currency fix — 2026-12-31 (part of 2.5.0, not live)
+# Web currency fix — 2026-12-31 (part of 2.5.0, live)
 
 One rule on every screen: a workplace's own currency, else the default. Fixed: the "start now" sheet had a locked ₪/$; a running
 shift's currency could not be changed (Android could); changing the default left every existing place behind without saying so
