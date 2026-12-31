@@ -66,8 +66,8 @@ test('2.4.3: two highlights, the same lines as Android', () => {
   if (fs.existsSync(kt)) { const src = fs.readFileSync(kt, 'utf8'); for (const line of W.NOTES['2.4.3']) assert.ok(src.includes(line), 'Android has: ' + line); }
 });
 
-test('2.5.0: this site is 2.5.0 (website only) with three feature lines', () => {
-  assert.equal(W.VERSION, '2.5.0');
+test('2.5.0 keeps its three feature lines; this site is 2.5.1', () => {
+  assert.equal(W.VERSION, '2.5.1'); assert.equal(W.NOTES['2.5.1'].length, 3);
   assert.equal(W.NOTES['2.5.0'].length, 3);
   for (const line of W.NOTES['2.5.0']) assert.doesNotMatch(line, /תקלה|באג|תיקון/);
 });

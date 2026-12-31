@@ -7,7 +7,7 @@
 (function (root) {
 'use strict';
 /** This site's release (bump at publish, with the Android versionName). */
-const VERSION = '2.5.0';
+const VERSION = '2.5.1';
 // 2.3.0: placeholder draft; the final wording may be replaced at publish time. 3–5 short lines, features only.
 const NOTES = {
   '2.3.0': [
@@ -57,6 +57,12 @@ const NOTES = {
     'עיצוב חדש באייפון: במצב בהיר הצבע מתחלף לפי מקום העבודה שלך השבוע, וכל חלון נפתח מתוך הכפתור שלחצת עליו.',
     'בוחרים ₪ או $ גם כשמתחילים משמרת, גם באמצע משמרת פעילה וגם במשמרות קבועות.',
     'החלפת מטבע ברירת המחדל יכולה להעביר בבת אחת את כל מקומות העבודה.',
+  ],
+  // 2.5.1: website and the Android app together (Dec 31 2026). Draft lines; the owner approves the wording at publish.
+  '2.5.1': [
+    'העיצוב החדש עכשיו גם בגלקסי ובכל טלפון אנדרואיד.',
+    'גוררים את שעת ההתחלה או הסיום בסרגל, והשעה והסכום זזים יחד עם האצבע.',
+    'המסך מלא עד למעלה, גם בבהיר וגם בכהה.',
   ],
 };
 const KEY = 'whatsNewSeen';
