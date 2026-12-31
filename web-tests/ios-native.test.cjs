@@ -4,10 +4,10 @@
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 const root = path.join(__dirname, '..'), read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 
-test('html.ios is set for iPhone only, before the stylesheets', () => {
+test('html.ios is set for phones (iPhone and Android phones, owner Dec 31 2026), before the stylesheets', () => {
   const html = read('index.html'), at = html.indexOf("classList.add('ios')");
   assert.ok(at > 0 && at < html.indexOf('web/kis/kis.css'));
-  assert.match(html, /\/iPhone\|iPod\/\.test\(navigator\.userAgent\)/);
+  assert.match(html, /\/iPhone\|iPod\|Android\.\+Mobile\/\.test\(navigator\.userAgent\)/);
   assert.match(html, /<link rel="stylesheet" href="web\/kis\/ios\.css">/);
   assert.match(html, /<script type="module" src="web\/kis\/ios\.js"><\/script>/);
 });

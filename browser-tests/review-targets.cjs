@@ -80,7 +80,7 @@ const tid = t => `[data-testid="${t}"]`;
       await fit(); await shot('editor-targets');
       await hit(tid('ruler-start')); await hit(tid('ruler-end'));
       // The enlarged last digit still selects just that digit and keeps the native keyboard path.
-      await page.click(tid('clock-end-d3')); await page.keyboard.type('5'); await page.click(tid('entry-done'));
+      await page.click(tid('clock-end-d3')); await page.keyboard.type('5'); await page.keyboard.press('Enter');
       assert.match(await page.textContent(tid('clock-end')), /5$/);
       await page.click(tid('mode-hours')); await digits(); await fit();
       await page.click(tid('mode-job')); await digits(); await fit(); await shot('job-targets');

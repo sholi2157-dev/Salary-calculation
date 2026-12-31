@@ -6,16 +6,22 @@
   <meta name="description" content="שכר עבודות אישי - מעקב משמרות ושעות עבודה">
   <meta name="theme-color" content="#D9DCE2">
   <title>שכר עבודות אישי</title>
-  <link rel="manifest" href="web/manifest.webmanifest?v=4eea09834c05b20ef4969bdde1b72236cb8d036b-74bd118035b9981a">
-  <link rel="apple-touch-icon" href="web/icons/apple-touch-icon.png?v=4eea09834c05b20ef4969bdde1b72236cb8d036b-74bd118035b9981a">
+  <link rel="manifest" href="web/manifest.webmanifest?v=78177727260262ba7b9fa29110e53596f5f24569-bf03ad7123ec6d6b">
+  <link rel="apple-touch-icon" href="web/icons/apple-touch-icon.png?v=78177727260262ba7b9fa29110e53596f5f24569-bf03ad7123ec6d6b">
   <meta name="apple-mobile-web-app-title" content="כיס">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <script>if (/iPhone|iPod/.test(navigator.userAgent)) document.documentElement.classList.add('ios');</script>
-  <link rel="stylesheet" href="web/kis/glass/glass.css?v=4eea09834c05b20ef4969bdde1b72236cb8d036b-74bd118035b9981a">
-  <link rel="stylesheet" href="web/kis/kis.css?v=4eea09834c05b20ef4969bdde1b72236cb8d036b-74bd118035b9981a">
-  <link rel="stylesheet" href="web/kis/ios.css?v=4eea09834c05b20ef4969bdde1b72236cb8d036b-74bd118035b9981a">
+  <script>/* The new look on every phone (owner, Dec 31 2026): iPhone and Android phones; tablets and computers keep theirs. */ if (/iPhone|iPod|Android.+Mobile/.test(navigator.userAgent)) document.documentElement.classList.add('ios');</script>
+  <script>try { const d = document.documentElement, ios = d.classList.contains('ios'), c = ios && JSON.parse(localStorage.getItem('kis_look_v1')); if (c) for (const k in c) d.style.setProperty(k, c[k]);
+    /* The strip behind the clock (owner, Dec 31 2026): the phone reads its colour as the app opens, so the chosen theme and that colour are set here, before the first paint. */
+    const b = JSON.parse(localStorage.getItem('kis_bar_v1') || '{}'); if (b.theme === 'dark' || b.theme === 'light') d.dataset.theme = b.theme;
+    const dark = b.theme === 'dark' || (b.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches), m = document.querySelector('meta[name=theme-color]');
+    if (m) m.setAttribute('content', dark ? (ios ? '#000000' : '#0F1216') : (ios && b.light) || '#D9DCE2'); } catch {}</script>
+  <link rel="stylesheet" href="web/kis/glass/glass.css?v=78177727260262ba7b9fa29110e53596f5f24569-bf03ad7123ec6d6b">
+  <link rel="stylesheet" href="web/kis/kis.css?v=78177727260262ba7b9fa29110e53596f5f24569-bf03ad7123ec6d6b">
+  <link rel="stylesheet" href="web/kis/ios.css?v=78177727260262ba7b9fa29110e53596f5f24569-bf03ad7123ec6d6b">
+  <link rel="stylesheet" href="web/kis/ios-look.css?v=78177727260262ba7b9fa29110e53596f5f24569-bf03ad7123ec6d6b">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2219%22 fill=%22%230D1015%22/%3E%3Cg stroke-width=%227%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M19 44V30%22 stroke=%22%237C8CFF%22/%3E%3Cpath d=%22M32 44V20%22 stroke=%22%23FFC54D%22/%3E%3Cpath d=%22M45 44V25%22 stroke=%22%2334C79A%22/%3E%3Cpath d=%22M19 44h26%22 stroke=%22%23EDF0F5%22/%3E%3C/g%3E%3C/svg%3E">
 </head>
 <body>
@@ -30,37 +36,38 @@
   <button class="add" data-a="add" aria-label="משמרת חדשה" data-testid="add-shift">+</button>
 </nav></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-<script src="web/features.js?v=4eea09834c05b20ef4969bdde1b72236cb8d036b-74bd118035b9981a"></script>
-<script src="web/build.js?v=4eea09834c05b20ef4969bdde1b72236cb8d036b-74bd118035b9981a"></script>
-<script src="web/transfer.js?v=4eea09834c05b20ef4969bdde1b72236cb8d036b-74bd118035b9981a"></script>
-<script src="web/categories.js?v=4eea09834c05b20ef4969bdde1b72236cb8d036b-74bd118035b9981a"></script>
-<script src="web/runtime.js?v=4eea09834c05b20ef4969bdde1b72236cb8d036b-74bd118035b9981a"></script>
-<script src="web/v2/rules.js?v=4eea09834c05b20ef4969bdde1b72236cb8d036b-74bd118035b9981a"></script>
-<script src="web/v2/pay.js?v=4eea09834c05b20ef4969bdde1b72236cb8d036b-74bd118035b9981a"></script>
-<script src="web/v2/plan.js?v=4eea09834c05b20ef4969bdde1b72236cb8d036b-74bd118035b9981a"></script>
-<script src="web/v2/share.js?v=4eea09834c05b20ef4969bdde1b72236cb8d036b-74bd118035b9981a"></script>
-<script src="web/v2/hebdate.js?v=4eea09834c05b20ef4969bdde1b72236cb8d036b-74bd118035b9981a"></script>
-<script src="web/v2/summary.js?v=4eea09834c05b20ef4969bdde1b72236cb8d036b-74bd118035b9981a"></script>
-<script src="web/sync/protocol.js?v=4eea09834c05b20ef4969bdde1b72236cb8d036b-74bd118035b9981a"></script>
-<script src="web/sync/engine.js?v=4eea09834c05b20ef4969bdde1b72236cb8d036b-74bd118035b9981a"></script>
-<script src="web/sync/firestore.js?v=4eea09834c05b20ef4969bdde1b72236cb8d036b-74bd118035b9981a"></script>
-<script src="web/sync/erase.js?v=4eea09834c05b20ef4969bdde1b72236cb8d036b-74bd118035b9981a"></script>
-<script src="web/kis/ui.js?v=4eea09834c05b20ef4969bdde1b72236cb8d036b-74bd118035b9981a"></script>
-<script src="web/kis/store.js?v=4eea09834c05b20ef4969bdde1b72236cb8d036b-74bd118035b9981a"></script>
-<script src="web/kis/plans.js?v=4eea09834c05b20ef4969bdde1b72236cb8d036b-74bd118035b9981a"></script>
-<script src="web/kis/download.js?v=4eea09834c05b20ef4969bdde1b72236cb8d036b-74bd118035b9981a"></script>
-<script src="web/kis/home.js?v=4eea09834c05b20ef4969bdde1b72236cb8d036b-74bd118035b9981a"></script>
-<script src="web/kis/history.js?v=4eea09834c05b20ef4969bdde1b72236cb8d036b-74bd118035b9981a"></script>
-<script src="web/kis/editor.js?v=4eea09834c05b20ef4969bdde1b72236cb8d036b-74bd118035b9981a"></script>
-<script src="web/kis/settings.js?v=4eea09834c05b20ef4969bdde1b72236cb8d036b-74bd118035b9981a"></script>
-<script src="web/kis/summary.js?v=4eea09834c05b20ef4969bdde1b72236cb8d036b-74bd118035b9981a"></script>
-<script src="web/kis/launch.js?v=4eea09834c05b20ef4969bdde1b72236cb8d036b-74bd118035b9981a"></script>
-<script src="web/kis/whatsnew.js?v=4eea09834c05b20ef4969bdde1b72236cb8d036b-74bd118035b9981a"></script>
-<script src="web/kis/account.js?v=4eea09834c05b20ef4969bdde1b72236cb8d036b-74bd118035b9981a"></script>
-<script src="web/kis/app.js?v=4eea09834c05b20ef4969bdde1b72236cb8d036b-74bd118035b9981a"></script>
-<script type="module" src="web/kis/glass/nav-glass.js?v=4eea09834c05b20ef4969bdde1b72236cb8d036b-74bd118035b9981a"></script>
-<script type="module" src="web/kis/ios.js?v=4eea09834c05b20ef4969bdde1b72236cb8d036b-74bd118035b9981a"></script>
-<script src="web/updates.js?v=4eea09834c05b20ef4969bdde1b72236cb8d036b-74bd118035b9981a"></script>
+<script src="web/features.js?v=78177727260262ba7b9fa29110e53596f5f24569-bf03ad7123ec6d6b"></script>
+<script src="web/build.js?v=78177727260262ba7b9fa29110e53596f5f24569-bf03ad7123ec6d6b"></script>
+<script src="web/transfer.js?v=78177727260262ba7b9fa29110e53596f5f24569-bf03ad7123ec6d6b"></script>
+<script src="web/categories.js?v=78177727260262ba7b9fa29110e53596f5f24569-bf03ad7123ec6d6b"></script>
+<script src="web/runtime.js?v=78177727260262ba7b9fa29110e53596f5f24569-bf03ad7123ec6d6b"></script>
+<script src="web/v2/rules.js?v=78177727260262ba7b9fa29110e53596f5f24569-bf03ad7123ec6d6b"></script>
+<script src="web/v2/pay.js?v=78177727260262ba7b9fa29110e53596f5f24569-bf03ad7123ec6d6b"></script>
+<script src="web/v2/plan.js?v=78177727260262ba7b9fa29110e53596f5f24569-bf03ad7123ec6d6b"></script>
+<script src="web/v2/share.js?v=78177727260262ba7b9fa29110e53596f5f24569-bf03ad7123ec6d6b"></script>
+<script src="web/v2/hebdate.js?v=78177727260262ba7b9fa29110e53596f5f24569-bf03ad7123ec6d6b"></script>
+<script src="web/v2/summary.js?v=78177727260262ba7b9fa29110e53596f5f24569-bf03ad7123ec6d6b"></script>
+<script src="web/sync/protocol.js?v=78177727260262ba7b9fa29110e53596f5f24569-bf03ad7123ec6d6b"></script>
+<script src="web/sync/engine.js?v=78177727260262ba7b9fa29110e53596f5f24569-bf03ad7123ec6d6b"></script>
+<script src="web/sync/firestore.js?v=78177727260262ba7b9fa29110e53596f5f24569-bf03ad7123ec6d6b"></script>
+<script src="web/sync/erase.js?v=78177727260262ba7b9fa29110e53596f5f24569-bf03ad7123ec6d6b"></script>
+<script src="web/kis/ui.js?v=78177727260262ba7b9fa29110e53596f5f24569-bf03ad7123ec6d6b"></script>
+<script src="web/kis/store.js?v=78177727260262ba7b9fa29110e53596f5f24569-bf03ad7123ec6d6b"></script>
+<script src="web/kis/plans.js?v=78177727260262ba7b9fa29110e53596f5f24569-bf03ad7123ec6d6b"></script>
+<script src="web/kis/download.js?v=78177727260262ba7b9fa29110e53596f5f24569-bf03ad7123ec6d6b"></script>
+<script src="web/kis/home.js?v=78177727260262ba7b9fa29110e53596f5f24569-bf03ad7123ec6d6b"></script>
+<script src="web/kis/history.js?v=78177727260262ba7b9fa29110e53596f5f24569-bf03ad7123ec6d6b"></script>
+<script src="web/kis/editor.js?v=78177727260262ba7b9fa29110e53596f5f24569-bf03ad7123ec6d6b"></script>
+<script src="web/kis/settings.js?v=78177727260262ba7b9fa29110e53596f5f24569-bf03ad7123ec6d6b"></script>
+<script src="web/kis/summary.js?v=78177727260262ba7b9fa29110e53596f5f24569-bf03ad7123ec6d6b"></script>
+<script src="web/kis/launch.js?v=78177727260262ba7b9fa29110e53596f5f24569-bf03ad7123ec6d6b"></script>
+<script src="web/kis/whatsnew.js?v=78177727260262ba7b9fa29110e53596f5f24569-bf03ad7123ec6d6b"></script>
+<script src="web/kis/account.js?v=78177727260262ba7b9fa29110e53596f5f24569-bf03ad7123ec6d6b"></script>
+<script src="web/kis/ios-motion.js?v=78177727260262ba7b9fa29110e53596f5f24569-bf03ad7123ec6d6b"></script>
+<script src="web/kis/app.js?v=78177727260262ba7b9fa29110e53596f5f24569-bf03ad7123ec6d6b"></script>
+<script type="module" src="web/kis/glass/nav-glass.js?v=78177727260262ba7b9fa29110e53596f5f24569-bf03ad7123ec6d6b"></script>
+<script type="module" src="web/kis/ios.js?v=78177727260262ba7b9fa29110e53596f5f24569-bf03ad7123ec6d6b"></script>
+<script src="web/updates.js?v=78177727260262ba7b9fa29110e53596f5f24569-bf03ad7123ec6d6b"></script>
 <!-- Traffic metrics only; work records are never sent to analytics. -->
 <script>
 if (location.hostname === 'salary-calculation-eta.vercel.app') {

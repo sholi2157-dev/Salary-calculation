@@ -89,7 +89,7 @@ const seed = {
     const {ctx,page}=await open(undefined,'light',imported);
     await page.click(tid('tab-history'));await page.click(tid('shift-b'));await page.click(tid('detail-edit'));
     assert.match(await page.textContent(tid('editor-total')),/99\.91/);
-    await page.click(tid('hours-input-d2'));await page.click(tid('entry-done'));
+    await page.click(tid('hours-input-d2'));await page.keyboard.press('Enter');
     assert.ok(await page.isDisabled(tid('save-shift')), 'opening a rounded display does not change imported hours');
     await page.click(tid('editor-plus')).then(() => page.click(tid('plus-note')));await page.fill(tid('notes-input'),'הערה בלבד');
     assert.match(await page.textContent(tid('editor-total')),/99\.91/);
@@ -129,7 +129,7 @@ const seed = {
   {
     const { ctx, page } = await open();
     await page.click(tid('add-shift')); await page.click('.time-box[data-t=START] > .caption');
-    assert.match(await page.textContent(tid('entry-label')), /שעת התחלה/);
+    assert.equal(await page.locator('.time-box.on[data-t=START]').count(), 1);
     assert.equal(await page.locator(tid('save-shift')).count(), 0, 'the typing bar never saves');
     const endBefore = await page.textContent(tid('clock-end'));
     await page.keyboard.type('0900'); assert.equal(await page.textContent(tid('clock-start')), '09:00');
@@ -137,12 +137,13 @@ const seed = {
     await page.keyboard.type('5'); assert.equal(await page.textContent(tid('clock-start')), '09:05');
     assert.equal(await page.textContent(tid('clock-end')), endBefore);
     await page.click(tid('clock-start-d3')); await page.keyboard.type('0'); assert.equal(await page.textContent(tid('clock-start')), '09:00');
-    await page.click(tid('entry-next')); assert.match(await page.textContent(tid('entry-label')), /שעת סיום/);
+    await page.keyboard.press('Enter'); assert.equal(await page.locator('.time-box.on[data-t=END]').count(), 1, 'Enter on the start moves on to the end');
+    assert.equal(await page.locator('[data-testid=entry-bar]').count(), 0, 'nothing above the keyboard');
     await page.keyboard.type('1730');
     assert.match(await page.textContent(tid('editor-meta')), /8:30 שעות/);
     assert.match(await page.textContent(tid('editor-total')), /₪425/);
     await shot(page, 'editor-typing-light-390');
-    await page.click(tid('entry-done'));
+    await page.keyboard.press('Enter');
     await page.click(tid('nudge-end-15')); assert.match(await page.textContent(tid('editor-total')), /₪437\.50/);
     // Each time has its own ±15.
     await page.click(tid('nudge-start--15')); assert.equal(await page.textContent(tid('clock-start')), '08:45');
@@ -173,12 +174,12 @@ const seed = {
     await page.click('.time-box[data-t=START] > .caption');
     await page.keyboard.type('0530');
     assert.equal(await t('start'), '05:30');
-    assert.match(await page.textContent(tid('entry-label')), /שעת התחלה/, 'a full start time does not jump to the end');
+    assert.equal(await page.locator('.time-box.on[data-t=START]').count(), 1, 'a full start time does not jump to the end');
     await page.click(tid('clock-start-d3'));
     assert.equal(await page.getAttribute(tid('clock-start-d3'), 'aria-pressed'), 'true');
     await page.keyboard.type('5');
     assert.equal(await t('start'), '05:35');
-    await page.click(tid('clock-end-d0')); assert.match(await page.textContent(tid('entry-label')), /שעת סיום/);
+    await page.click(tid('clock-end-d0')); assert.equal(await page.locator('.time-box.on[data-t=END]').count(), 1);
     await page.keyboard.type('10');
     // An hour that cannot be (2 then 5) is refused; the digit stays as it was.
     await page.click(tid('clock-end-d0')); await page.keyboard.type('25'); assert.equal((await t('end')).slice(0, 2), '20');

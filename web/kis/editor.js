@@ -369,9 +369,9 @@ function open(app, { entry = null, restore = null, onSaved = null } = {}) {
   }
   function bottomHtml(c) {
     const { esc } = U();
-    // While a time is typed, a slim bar above the keyboard names it and closes it (it never saves).
-    return pad ? `<div class="type-bar" data-testid="entry-bar"><span class="label grow" data-testid="entry-label">${target === 'HOURS' ? 'שעות ודקות' : target === 'START' ? 'שעת התחלה' : 'שעת סיום'}</span>
-        ${target === 'START' && hasEnd() ? '<button class="btn ghost" data-a="next" data-testid="entry-next">לשעת הסיום</button>' : ''}<button class="btn primary" data-a="done" data-testid="entry-done">אישור</button></div>`
+    // While a time is typed nothing sits above the keyboard (owner, Dec 31 2026): the keyboard's own ✓ or Enter, or a tap
+    // anywhere else, ends the typing and keeps the time. Enter on the start moves on to the end.
+    return pad ? ''
       : `<div class="save-bar">${c.canSave ? '' : `<p data-testid="save-hint">${esc(c.errors[0])}</p>`}<button class="btn primary" data-a="save" data-testid="save-shift" ${c.canSave && (!base || changed()) && !lastRepeatBlocked ? '' : 'disabled'}>${saveLabel()}</button></div>`;
   }
   function monthCard(chosen) {
@@ -472,6 +472,7 @@ function open(app, { entry = null, restore = null, onSaved = null } = {}) {
     const bottom = host.querySelector('[data-bottom]');
     lastRepeatBlocked = repeatOn && !(preview && created > 0); lastRepeatOn = repeatOn;
     bottom.innerHTML = bottomHtml(c);
+    host.classList.toggle('typing', pad); // the page behind never shows around the keyboard
     // Keep the keyboard where it was: the same control is focused again after a redraw.
     if (focusKey) { const el = host.querySelector(focusKey); if (el) { el.focus({ preventScroll: true }); if (caret != null && el.setSelectionRange) try { el.setSelectionRange(caret, caret); } catch {} } }
     host.querySelector('.days [aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -561,7 +562,11 @@ function open(app, { entry = null, restore = null, onSaved = null } = {}) {
     q('[data-a=job-add-worker]')?.addEventListener('click', () => addJob(q('[data-testid=job-worker-name]')?.value, true));
     q('[data-testid=job-worker-name]')?.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); if (!addJob(ev.target.value, true)) ev.target.blur(); } });
     all('[data-bt]').forEach(b => b.onclick = () => set(withBonusTarget(d, b.dataset.bt)));
-    rulerBind(host, d, t => { target = t; }, (h, v) => { d = h === 'START' ? { ...d, start: v } : { ...d, end: v }; persist(); draw(); });
+    rulerBind(host, d, t => { target = t; }, (h, v) => { d = h === 'START' ? { ...d, start: v } : { ...d, end: v }; persist(); draw(); },
+      // While a handle is dragged, its time and the total follow it; the page is drawn once, when the finger lifts.
+      (h, v) => { d = h === 'START' ? { ...d, start: v } : { ...d, end: v };
+        host.querySelectorAll(`.time-box[data-t="${h}"] .digits-row button[data-at]`).forEach(b => { b.textContent = v.padStart(5, '0')[+b.dataset.at < 2 ? +b.dataset.at : +b.dataset.at + 1]; });
+        refreshMeta(); });
   }
   function refreshMeta() {
     const c = evaluate(d);
@@ -744,23 +749,52 @@ function ruler(d, target) {
     ${d.start ? handle('START', d.start, 0, 'התחלה', target, L) : ''}${handle('END', d.end, 46, 'סיום', target, L)}<div class="ticks">${L.ticks.map(t => `<span style="left:${x(t.at)}%">${t.label}</span>`).join('')}</div></div>`;
 }
 const handle = (h, v, top, label, target, L) => `<div class="handle${target === h ? ' on' : ''}" data-h="${h}" data-testid="ruler-${h.toLowerCase()}" role="slider" aria-label="${label}" aria-valuemin="0" aria-valuemax="1439" aria-valuenow="${R().toMinutes(v)}" aria-valuetext="${v}" tabindex="0" style="top:${top}px;left:${(1 - L.at(R().toMinutes(v)) / 1440) * 100}%">${label}</div>`;
-/** Handles move only after a deliberate 8px drag, in 15-minute steps (00 on the right, as in RTL). Arrow keys move by 15. */
-function rulerBind(host, d, select, change) {
+/**
+ * Dragging a time on the ruler (owner, Dec 31 2026: "it does not drag well"). The handle stays under the finger and the span,
+ * the time and the total follow it live, in 15-minute steps (00 on the right, as in RTL). A press on the track takes the
+ * nearer handle. Lifting the finger, or the browser taking the touch away, keeps where it was. Arrow keys move by 15.
+ */
+function rulerBind(host, d, select, change, preview = () => {}) {
   const box = host.querySelector('[data-ruler]'); if (!box) return;
-  const L = rulerLayout(d.start || null, d.end);
-  box.querySelectorAll('[data-h]').forEach(h => {
-    h.addEventListener('keydown', e => { const step = e.key === 'ArrowLeft' ? 15 : e.key === 'ArrowRight' ? -15 : 0; if (!step) return; e.preventDefault();
-      const v = h.dataset.h === 'START' ? d.start : d.end; select(h.dataset.h); change(h.dataset.h, R().fromMinutes(R().toMinutes(v) + step)); });
-    h.addEventListener('pointerdown', e => {
-      const rect = box.getBoundingClientRect(), x0 = e.clientX; let live = false, last = null;
-      h.setPointerCapture(e.pointerId);
-      const move = ev => { if (!live && Math.abs(ev.clientX - x0) < 8) return; live = true;
-        const w = Math.min(1425, Math.max(0, Math.round((1 - (ev.clientX - rect.left) / rect.width) * 96) * 15)), m = L.fromWindow(w);
-        if (m !== last) { last = m; h.style.left = (1 - w / 1440) * 100 + '%'; h.setAttribute('aria-valuetext', R().fromMinutes(m)); U().haptic('tick'); } };
-      const up = () => { h.removeEventListener('pointermove', move); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up);
-        select(h.dataset.h); if (live && last != null) change(h.dataset.h, R().fromMinutes(last)); else change(h.dataset.h, h.dataset.h === 'START' ? d.start : d.end); };
-      h.addEventListener('pointermove', move); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
-    });
+  const L = rulerLayout(d.start || null, d.end), now = { START: d.start, END: d.end };
+  const spans = () => {
+    box.querySelectorAll('.span').forEach(s => s.remove());
+    if (!now.START || !now.END) return;
+    const a = L.at(R().toMinutes(now.START)), b = L.at(R().toMinutes(now.END)), x = m => (1 - m / 1440) * 100;
+    const parts = b > a ? [[a, b]] : [[a, 1440], [0, b]].filter(([p, q]) => q > p);
+    box.querySelector('.track').insertAdjacentHTML('afterend', parts.map(([p, q]) => `<div class="span" style="left:${x(q)}%;width:${(q - p) / 1440 * 100}%"></div>`).join(''));
+  };
+  box.querySelectorAll('[data-h]').forEach(h => h.addEventListener('keydown', e => {
+    const step = e.key === 'ArrowLeft' ? 15 : e.key === 'ArrowRight' ? -15 : 0; if (!step) return; e.preventDefault();
+    select(h.dataset.h); change(h.dataset.h, R().fromMinutes(R().toMinutes(now[h.dataset.h]) + step)); }));
+  box.addEventListener('pointerdown', e => {
+    if (e.button > 0) return;
+    const handles = [...box.querySelectorAll('[data-h]')]; if (!handles.length) return;
+    const centre = el => { const r = el.getBoundingClientRect(); return r.left + r.width / 2; };
+    const h = e.target.closest?.('[data-h]') || handles.reduce((a, b) => Math.abs(centre(b) - e.clientX) < Math.abs(centre(a) - e.clientX) ? b : a);
+    const which = h.dataset.h, rect = box.getBoundingClientRect(), x0 = e.clientX;
+    // Grabbed on the handle: it keeps its place under the finger. Pressed on the track: it comes to the finger.
+    const offset = e.target.closest?.('[data-h]') ? centre(h) - e.clientX : 0;
+    let live = !!offset || !e.target.closest?.('[data-h]'), last = null, ended = false;
+    e.preventDefault(); try { box.setPointerCapture(e.pointerId); } catch {}
+    h.classList.add('on', 'dragging'); select(which);
+    const to = clientX => {
+      const w = Math.min(1425, Math.max(0, Math.round((1 - (clientX + offset - rect.left) / rect.width) * 96) * 15)), m = L.fromWindow(w);
+      if (m === last) return; last = m; now[which] = R().fromMinutes(m);
+      h.style.left = (1 - w / 1440) * 100 + '%'; h.setAttribute('aria-valuenow', m); h.setAttribute('aria-valuetext', now[which]);
+      spans(); preview(which, now[which]); U().haptic('tick');
+    };
+    const move = ev => { if (ev.pointerId !== e.pointerId) return; if (!live && Math.abs(ev.clientX - x0) < 3) return; live = true; to(ev.clientX); };
+    const up = ev => {
+      if (ended || (ev.pointerId != null && ev.pointerId !== e.pointerId)) return; ended = true;
+      box.removeEventListener('pointermove', move); ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => box.removeEventListener(t, up));
+      h.classList.remove('dragging');
+      if (!live && !offset && e.target.closest?.('[data-h]')) return change(which, now[which]); // a tap on a handle only selects it
+      if (last == null && ev.type === 'pointerup') to(ev.clientX);
+      change(which, now[which]);
+    };
+    if (live) to(e.clientX);
+    box.addEventListener('pointermove', move); ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => box.addEventListener(t, up));
   });
 }
 function pendingDraft(storage) { try { const d = JSON.parse(storage.getItem(DRAFT) || 'null'); return d && typeof d === 'object' && d.mode ? d : null; } catch { return null; } }
