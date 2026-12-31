@@ -482,9 +482,7 @@ fun KisEditorPage(
     // Several days: a month to tap days on; the shift is saved with the same times and details on each one.
     if (daysSheet) KisSheet(onDismiss = { daysSheet = false }, tag = "days_sheet") {
         Text("באילו ימים?", style = KisType.title.copy(fontSize = 20.sp), color = c.ink)
-        Text(if (d.editing) "אפשר לבחור יום אחד או כמה. המשמרת הזאת נשארת ביום שלה, ובכל יום נוסף שבוחרים תיווצר עוד משמרת באותן שעות ובאותם פרטים."
-            else "אפשר לבחור יום אחד או כמה. המשמרת תישמר באותן שעות ובאותם פרטים בכל יום שבוחרים.", style = KisType.body, color = c.muted,
-            modifier = Modifier.testTag("days_explain"))
+        if (d.editing) Text("כל יום נוסף יהיה משמרת חדשה", style = KisType.body, color = c.muted, modifier = Modifier.testTag("days_explain"))
         val chosen = (extraDays(moreDays, d.day) + d.day)
         MonthPicker(chosen) { day ->
             val next = if (day in chosen) (chosen - day).ifEmpty { chosen } else chosen + day
@@ -507,8 +505,6 @@ fun KisEditorPage(
                 Text("חוזרת כל שבוע", style = KisType.title.copy(fontSize = 20.sp), color = c.ink, modifier = Modifier.weight(1f))
                 KisSwitch(repeat, { repeat = it }, Modifier.testTag("repeat_switch"), label = "חוזרת כל שבוע")
             }
-            Text("עובד באותן שעות כל שבוע? מגדירים פעם אחת, והמשמרת תופיע מראש ב\"מתוכנן\" ותירשם לבד כשהיא נגמרת. אפשר לבטל בכל רגע.",
-                style = KisType.body, color = c.muted, modifier = Modifier.testTag("repeat_explain"))
             if (repeat) {
                 RepeatBlock(repeatSet, repeatUntil, repeatPreview, onDays = { set -> repeatDays = set.sorted().joinToString(",") }, onUntil = { repeatUntil = it })
                 val left = listOfNotNull("הפסקה".takeIf { d.breakMin > 0 }, "בונוס".takeIf { d.bonusValue() > 0 }, "הערה".takeIf { d.notes.isNotBlank() },
@@ -839,9 +835,6 @@ private fun PayBreakdown(d: EntryDraft, check: EntryDraft.Check) {
             val due = if (solo) d.employerDue(total, 0.0) else null
             if (due != null) line("לקבל מהמעסיק", KisFormat.money(due, cur), strong = true, tag = "breakdown_due")
         }
-        if (pass > 0 || d.passThroughValue() == 0.0 && bonus == 0.0)
-            Text("ההחזר לא נספר בהכנסה שלך, רק במה שהמעסיק צריך לשלם", Modifier.fillMaxWidth().testTag("pass_through_note"), color = c.muted,
-                style = KisType.caption.copy(textDirection = TextDirection.Rtl))
     }
 }
 

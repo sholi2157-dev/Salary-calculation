@@ -645,7 +645,7 @@ class KisUiTest {
         }
         // "חוזרת כל שבוע" is a square on the date/rate row; it opens a sheet that explains it and holds the switch and days.
         ui.onNodeWithTag("editor_repeat").performScrollTo().performClick()
-        ui.onNodeWithTag("repeat_explain").assertExists()
+        ui.onNodeWithTag("repeat_explain").assertDoesNotExist()
         ui.onNodeWithTag("repeat_switch").performScrollTo().performClick()
         val weekday = weekdayOf(day)
         ui.onNodeWithTag("repeat_day_$weekday").performScrollTo().assertIsSelected()
@@ -1135,7 +1135,7 @@ class KisUiTest {
         ui.onNodeWithTag("plus_pass").performClick()
         type("20")
         ui.onNode(isFocused()).performImeAction()
-        ui.onNodeWithTag("pass_through_note").assertExists()
+        ui.onNodeWithTag("pass_through_note").assertDoesNotExist()
         ui.onNodeWithTag("job_mine", useUnmergedTree = true).assertTextEquals("$75")
         ui.onNodeWithTag("job_team_pay", useUnmergedTree = true).assertTextEquals("$100")
         ui.onNodeWithTag("job_employer_due", useUnmergedTree = true).performScrollTo().assertTextEquals("$195")
@@ -1570,7 +1570,7 @@ class KisUiTest {
         val dom = java.util.Calendar.getInstance().apply { timeInMillis = day }.get(java.util.Calendar.DAY_OF_MONTH)
         val others = if (dom <= 26) listOf(dom + 1, dom + 2) else listOf(dom - 1, dom - 2)
         ui.onNodeWithTag("editor_other_date").performScrollTo().performClick()
-        ui.onNodeWithTag("days_explain").assertExists()
+        ui.onNodeWithTag("days_explain").assertDoesNotExist()
         ui.onNodeWithTag("month_day_$dom").assertIsSelected()
         others.forEach { ui.onNodeWithTag("month_day_$it").performScrollTo().performClick() }
         others.forEach { ui.onNodeWithTag("month_day_$it").assertIsSelected() }
@@ -1606,7 +1606,7 @@ class KisUiTest {
         val others = if (dom <= 26) listOf(dom + 1, dom + 2) else listOf(dom - 1, dom - 2)
         ui.onNodeWithTag("editor_other_date").performScrollTo().performClick()
         ui.onNodeWithTag("days_sheet").assertExists()
-        ui.onNodeWithTag("days_explain").assertTextContains("נשארת ביום שלה", substring = true)
+        ui.onNodeWithTag("days_explain").assertTextEquals("כל יום נוסף יהיה משמרת חדשה")
         ui.onNodeWithTag("month_day_$dom").assertIsSelected()
         others.forEach { ui.onNodeWithTag("month_day_$it").performScrollTo().performClick() }
         shot("edit-several-days-sheet")

@@ -83,7 +83,7 @@ class WorkWhatsNewTest {
     @Test fun release251HasItsHighlightsAndShowsOnceAfterTheUpdate() {
         val lines = WhatsNew.NOTES.getValue("2.5.1")
         assertEquals(3, lines.size)
-        assertEquals(lines, WhatsNew.decide(58, 59, updated = true, versionName = "2.5.1"))
-        assertNull(WhatsNew.decide(59, 59, updated = true, versionName = "2.5.1"))
+        assertEquals(lines, WhatsNew.decide(58, 60, updated = true, versionName = "2.5.1"))
+        assertNull(WhatsNew.decide(60, 60, updated = true, versionName = "2.5.1"))
     }
 }

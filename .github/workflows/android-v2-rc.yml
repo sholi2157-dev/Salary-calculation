@@ -13,7 +13,7 @@ concurrency:
   group: android-v2-rc-${{ github.ref }}
   cancel-in-progress: true
 env:
-  RC_CODE: '59'
+  RC_CODE: '60'
   RC_NAME: '2.5.1'
   # Exact previous public APK, independent of expiring candidate artifacts.
   PREV_URL: 'https://github.com/sholi2157-dev/Salary-calculation/releases/download/android-v2.4.3-code58/Salary2.4.3.apk'
