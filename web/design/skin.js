@@ -47,13 +47,14 @@
   const SPRING = 'linear(0, .009, .037, .083, .146, .224, .314, .412, .514, .616, .714, .804, .884, .951, 1.004, 1.043, 1.069, 1.082, 1.084, 1.077, 1.064, 1.047, 1.028, 1.011, .997, .987, .981, .979, .981, .985, .99, .996, 1)';
   const spring = CSS.supports('animation-timing-function', SPRING) ? SPRING : 'cubic-bezier(.3,1.3,.5,1)';
 
-  let tap = null; // what was pressed last, so a menu can grow out of it
+  let tap = null; // what was pressed last, so whatever opens can grow out of it
+  const WINDOWS = '.scrim, .editor, .story, .signin';
   const PRESS = '.btn, .chip, .round-btn, .icon-btn, .history-tool, .nav .add, .now, .days button, .places button, .seg button, .pill';
   let pressed = null;
   addEventListener('pointerdown', e => {
     const b = e.target.closest?.('button, a, [role=button]');
     if (!b) return;
-    tap = { el: b, rect: b.getBoundingClientRect(), t: Date.now() };
+    tap = { el: b, rect: b.getBoundingClientRect(), t: Date.now(), colour: colourOf(b), had: INLINE.filter(s => document.querySelector(s)) };
     pressed = b.matches(PRESS) && !b.disabled && doc.dataset.skin ? b : null;
     if (pressed) { const r = tap.rect; pressed.style.setProperty('--px', e.clientX - r.left + 'px'); pressed.style.setProperty('--py', e.clientY - r.top + 'px'); pressed.classList.add('kd-press'); }
   }, true);
@@ -68,31 +69,67 @@
     const h = el.offsetHeight, top = r.bottom + 8 + h < vh - 12 ? r.bottom + 8 : Math.max(12, r.top - 8 - h);
     el.style.top = top + 'px';
   }
-  function open(scrim) {
-    const el = scrim.querySelector('.sheet');
-    if (!el || !doc.dataset.skin || !tap || Date.now() - tap.t > 700) return;
-    const r = tap.rect;
-    // Small choice sheets become glass menus beside their button; anything with typing stays a sheet.
-    if (!el.matches('.popover, .ios-alert') && !el.querySelector('input, textarea') && el.offsetHeight < innerHeight * .62) {
-      scrim.classList.add('pop'); el.classList.add('popover'); place(el, r);
-    }
-    if (!el.classList.contains('popover')) return;
-    scrim._kd = r;
-    el.getAnimations().forEach(a => a.cancel());
+  const fresh = () => !!(doc.dataset.skin && tap && Date.now() - tap.t < 1500);
+  const contents = (el, delay) => [...el.children].forEach(c => c.animate([{ opacity: 0, filter: 'blur(8px)' }, { opacity: 0, filter: 'blur(8px)', offset: delay }, { opacity: 1, filter: 'blur(0)' }], { duration: 340, easing: 'ease-out' }));
+  const colourOf = el => { const c = getComputedStyle(el).backgroundColor; return c === 'rgba(0, 0, 0, 0)' ? 'var(--surface)' : c; };
+  // A panel (menu, sheet, card) starts as the pressed element and springs to its place.
+  function grow(el, r) {
+    el.getAnimations().forEach(a => a.cancel()); // the site's own entrance
     el.style.transformOrigin = '0 0';
     if (reduce()) return;
     el.animate([{ ...from(r, el), borderRadius: '99px', opacity: .5 }, { opacity: 1, offset: .25 }, { transform: 'none', opacity: 1 }], { duration: 460, easing: spring });
-    [...el.children].forEach(c => c.animate([{ opacity: 0, filter: 'blur(8px)' }, { opacity: 0, filter: 'blur(8px)', offset: .15 }, { opacity: 1, filter: 'blur(0)' }], { duration: 300, easing: 'ease-out' }));
+    contents(el, .15);
   }
-  // Closing: a copy of the menu flows back into its button.
-  function shut(scrim) {
-    const r = scrim._kd;
-    if (!r || reduce() || scrim.dataset.kdGhost) return;
-    scrim.dataset.kdGhost = '1'; scrim.inert = true; scrim.style.pointerEvents = 'none'; scrim.style.background = 'transparent';
-    document.body.append(scrim);
-    const el = scrim.querySelector('.sheet'); el.removeAttribute('data-testid');
-    const a = el.animate([{ transform: 'none', opacity: 1 }, { ...from(r, el), borderRadius: '99px', opacity: 0 }], { duration: 240, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
-    a.onfinish = a.oncancel = () => scrim.remove();
+  // A full screen (new shift, summary) opens out of the element like a window, so its content is never squashed.
+  function hole(r, el) { const s = el.getBoundingClientRect(); return `inset(${r.top - s.top}px ${s.right - r.right}px ${s.bottom - r.bottom}px ${r.left - s.left}px round ${Math.min(r.height / 2, 30)}px)`; }
+  function unfold(el) {
+    const r = tap.rect; el._kd = r; el._kdColour = tap.colour;
+    el.getAnimations().forEach(a => a.cancel());
+    if (reduce()) return;
+    el.animate([{ clipPath: hole(r, el) }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], { duration: 440, easing: 'cubic-bezier(.32,.72,0,1)' });
+    contents(el, .2);
+    const veil = document.createElement('div');
+    veil.style.cssText = `position:fixed;inset:0;z-index:99;pointer-events:none;background:${tap.colour}`;
+    el.append(veil);
+    veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-out', fill: 'forwards' }).onfinish = () => veil.remove();
+  }
+  function open(node) {
+    if (!fresh()) return;
+    if (!node.classList.contains('scrim')) return unfold(node);
+    const el = node.querySelector('.sheet');
+    if (!el) return;
+    // Small choice sheets become glass menus beside their button; anything with typing stays a sheet.
+    if (!el.matches('.popover, .ios-alert') && !el.querySelector('input, textarea') && el.offsetHeight < innerHeight * .62) {
+      node.classList.add('pop'); el.classList.add('popover'); place(el, tap.rect);
+    }
+    node._kd = tap.rect;
+    grow(el, tap.rect);
+  }
+  // Closing: a copy flows back into the element it came from.
+  function shut(node) {
+    const r = node._kd;
+    if (!r || reduce()) return;
+    const ghost = node.cloneNode(true);
+    ghost.dataset.kdGhost = '1'; ghost.inert = true; ghost.setAttribute('aria-hidden', 'true'); ghost.style.pointerEvents = 'none';
+    for (const n of [ghost, ...ghost.querySelectorAll('[data-testid], [role], [aria-modal], [id]')]) for (const a of ['data-testid', 'role', 'aria-modal', 'id']) n.removeAttribute(a);
+    document.body.append(ghost);
+    ghost.getAnimations({ subtree: true }).forEach(a => a.cancel());
+    const sheet = ghost.classList.contains('scrim');
+    if (sheet) ghost.style.background = 'transparent';
+    const el = sheet ? ghost.querySelector('.sheet') : ghost;
+    const end = sheet ? [{ transform: 'none', opacity: 1 }, { ...from(r, el), borderRadius: '99px', opacity: 0 }]
+      : [{ clipPath: 'inset(0px 0px 0px 0px round 0px)', opacity: 1 }, { opacity: 1, offset: .7 }, { clipPath: hole(r, el), opacity: 0 }];
+    if (sheet) el.style.transformOrigin = '0 0';
+    const a = el.animate(end, { duration: sheet ? 240 : 320, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+    a.onfinish = a.oncancel = () => ghost.remove();
+  }
+  // Things that appear inside the page itself grow from what was pressed, too.
+  const INLINE = ['[data-testid=live-card]', '[data-testid=live-start]', '[data-testid=history-search-input]', '[data-testid=selection-bar]'];
+  function inline() {
+    for (const s of INLINE) {
+      const el = document.querySelector(s);
+      if (el && fresh() && !tap.had.includes(s)) { tap.had.push(s); grow(el, tap.rect); }
+    }
   }
   function tint() {
     const bar = [...document.querySelectorAll('[data-testid=home-hero] .progress span')].sort((a, b) => b.offsetWidth - a.offsetWidth)[0];
@@ -104,11 +141,11 @@
     apply();
     new MutationObserver(list => {
       for (const m of list) {
-        m.addedNodes.forEach(n => n.classList?.contains('scrim') && !n.dataset.kdGhost && open(n));
-        m.removedNodes.forEach(n => n.classList?.contains('scrim') && shut(n));
+        m.addedNodes.forEach(n => n.matches?.(WINDOWS) && !n.dataset.kdGhost && open(n));
+        m.removedNodes.forEach(n => n.matches?.(WINDOWS) && !n.dataset.kdGhost && shut(n));
       }
     }).observe(document.body, { childList: true });
-    new MutationObserver(tint).observe(document.getElementById('page'), { childList: true, subtree: true });
+    new MutationObserver(() => { tint(); inline(); }).observe(document.getElementById('page'), { childList: true, subtree: true });
     tint();
 
     const b = document.createElement('button'); b.className = 'kd-tab'; b.textContent = 'עיצוב'; document.body.append(b);
