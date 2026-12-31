@@ -7,7 +7,7 @@
 (function (root) {
 'use strict';
 /** This site's release (bump at publish, with the Android versionName). */
-const VERSION = '2.4.4';
+const VERSION = '2.5.0';
 // 2.3.0: placeholder draft; the final wording may be replaced at publish time. 3–5 short lines, features only.
 const NOTES = {
   '2.3.0': [
@@ -51,6 +51,12 @@ const NOTES = {
   '2.4.4': [
     'גם בעריכת משמרת אפשר לבחור עוד ימים בלוח, וכל יום נוסף נשמר כמשמרת חדשה.',
     'מסך ההגדרות באייפון נקי ומסודר יותר: החשבון במקום אחד, והשם הפרטי ושם המשפחה בשורה אחת.',
+  ],
+  // 2.5.0: website only (Dec 31 2026). Draft lines; the owner approves the wording at publish.
+  '2.5.0': [
+    'עיצוב חדש באייפון: במצב בהיר הצבע מתחלף לפי מקום העבודה שלך השבוע, וכל חלון נפתח מתוך הכפתור שלחצת עליו.',
+    'בוחרים ₪ או $ גם כשמתחילים משמרת, גם באמצע משמרת פעילה וגם במשמרות קבועות.',
+    'החלפת מטבע ברירת המחדל יכולה להעביר בבת אחת את כל מקומות העבודה.',
   ],
 };
 const KEY = 'whatsNewSeen';

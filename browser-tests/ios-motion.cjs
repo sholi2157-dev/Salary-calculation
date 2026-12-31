@@ -1,5 +1,5 @@
 /*
- * Design preview (web/design): presses every button of every page and checks the motion, in Chromium or, with
+ * The iPhone's motion (web/kis/ios-motion.js): presses every button of every page and checks the motion, in Chromium or, with
  * BROWSER=webkit, in Safari's engine. Whatever opens must start on the pressed button and end inside the screen; nothing
  * else may move; closing must leave nothing behind. Synthetic data only. Several phones work side by side (WORKERS).
  */
@@ -16,7 +16,7 @@ const server = http.createServer((q, r) => {
 });
 const problems = []; let pressed = 0, windows = 0;
 const PAGES = (process.env.PAGES || 'home,history,settings,new').split(','); // a part of the check, so parts can run side by side
-const BUTTONS = 'button:not([disabled]):not(.kd-tab):not([data-page])';
+const BUTTONS = 'button:not([disabled]):not([data-page])';
 
 (async () => {
   await new Promise(r => server.listen(0, '127.0.0.1', r));
@@ -39,7 +39,7 @@ const BUTTONS = 'button:not([disabled]):not(.kd-tab):not([data-page])';
   const fresh = async where => {
     await page?.close(); page = await ctx.newPage(); errors = [];
     page.on('pageerror', e => errors.push(e.message)); page.on('dialog', d => d.dismiss()); page.on('popup', p => p.close());
-    await page.goto(base + '?design'); await page.waitForSelector('[data-testid=home-hero]');
+    await page.goto(base ); await page.waitForSelector('[data-testid=home-hero]');
     await page.evaluate(() => { document.querySelector('[data-testid=whats-new-ok]')?.click(); document.getElementById('toast').style.visibility = 'hidden'; });
     if (where !== 'home') await page.click(`[data-testid=tab-${where}]`);
     await settle(350);
@@ -49,16 +49,16 @@ const BUTTONS = 'button:not([disabled]):not(.kd-tab):not([data-page])';
     window.__seen = []; window.__at = null; addEventListener('click', e => { const r = e.target.closest?.('button, a, [role=button]')?.getBoundingClientRect(); window.__at ||= r && { x: r.left, y: r.top }; }, { capture: true, once: true }); const real = window.__animate ||= Element.prototype.animate;
     Element.prototype.animate = function (k, o) {
       const a = real.call(this, k, o), first = Array.isArray(k) && k[0];
-      if (first && (first.transform || first.clipPath) && !this.closest('[data-kd-ghost]')) {
+      if (first && (first.transform || first.clipPath) && !this.closest('[data-ios-ghost]')) {
         a.pause(); a.currentTime = 0; const r = this.getBoundingClientRect(); a.play();
         window.__seen.push({ what: this.dataset.testid || this.className, x: r.left, y: r.top, w: r.width, h: r.height });
       } return a; };
   });
   const state = () => page.evaluate(() => {
-    const top = [...document.querySelectorAll('.scrim, .editor, .story, .signin')].filter(n => !n.dataset.kdGhost).at(-1), el = top?.classList.contains('scrim') ? top.querySelector('.sheet') : top;
+    const top = [...document.querySelectorAll('.scrim, .editor, .story, .signin')].filter(n => !n.dataset.iosGhost).at(-1), el = top?.classList.contains('scrim') ? top.querySelector('.sheet') : top;
     const r = el?.getBoundingClientRect();
     return { open: top ? el.dataset.testid || el.className : null, box: r && [r.left, r.top, r.right, r.bottom].map(Math.round), wide: el ? el.scrollWidth - el.clientWidth : 0, menu: !!el?.matches('.popover'),
-      ghosts: document.querySelectorAll('[data-kd-ghost]').length, seen: window.__seen || [], vw: innerWidth, vh: innerHeight, page: document.documentElement.scrollWidth - innerWidth };
+      ghosts: document.querySelectorAll('[data-ios-ghost]').length, seen: window.__seen || [], vw: innerWidth, vh: innerHeight, page: document.documentElement.scrollWidth - innerWidth };
   });
   const label = b => b.evaluate(n => (n.dataset.testid || n.getAttribute('aria-label') || n.textContent.trim()).slice(0, 34));
   /** Presses button number i inside [root] and checks what happened. Returns what opened. */
@@ -70,7 +70,7 @@ const BUTTONS = 'button:not([disabled]):not(.kd-tab):not([data-page])';
     const before = (await state()).open;
     try { await b.click({ timeout: 1500 }); } catch { return null; } // covered by another control
     pressed++; await settle(520);
-    await page.waitForFunction(() => !document.getAnimations().some(a => a.playState === 'running' && a.effect.getComputedTiming().endTime !== Infinity) && !document.querySelector('[data-kd-ghost]'), null, { timeout: 1500 }).catch(() => {});
+    await page.waitForFunction(() => !document.getAnimations().some(a => a.playState === 'running' && a.effect.getComputedTiming().endTime !== Infinity) && !document.querySelector('[data-ios-ghost]'), null, { timeout: 1500 }).catch(() => {});
     const s = await state(), from = await page.evaluate(() => window.__at);
     for (const m of s.seen) if (from && (Math.abs(m.x - from.x) > 6 || Math.abs(m.y - from.y) > 6)) bad(`${m.what} starts at ${Math.round(m.x)},${Math.round(m.y)} and not on the button at ${Math.round(from.x)},${Math.round(from.y)}`);
     if (s.seen.length > 1) bad('more than one thing moves: ' + s.seen.map(m => m.what).join(', '));
@@ -92,7 +92,7 @@ const BUTTONS = 'button:not([disabled]):not(.kd-tab):not([data-page])';
       if (s.open === 'confirm-sheet') await page.locator('.ios-alert .btn').last().click(); else if (s.menu) await page.mouse.click(4, s.vh - 4); else await page.keyboard.press('Escape');
       await settle(480);
     }
-    await page.waitForFunction(() => !document.querySelector('[data-kd-ghost]'), null, { timeout: 1000 }).catch(() => {}); // a busy computer draws slowly
+    await page.waitForFunction(() => !document.querySelector('[data-ios-ghost]'), null, { timeout: 1000 }).catch(() => {}); // a busy computer draws slowly
     const s = await state(), inert = await page.evaluate(() => [...document.querySelectorAll('#page, .nav-wrap')].some(n => n.inert));
     if (s.open) problems.push(`${name}: ${s.open} did not close`); if (s.ghosts) problems.push(`${name}: a copy stayed after closing`); if (inert) problems.push(`${name}: the page stayed locked`);
     return !s.open;

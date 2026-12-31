@@ -51,6 +51,13 @@ function orderedPlaces(store) {
   return store.data.categories.map((c, i) => [c, i]).sort((a, b) => (at.get(a[0].name) ?? 1e9) - (at.get(b[0].name) ?? 1e9) || a[1] - b[1]).map(x => x[0]);
 }
 const accent = p => isDark() ? p.accentDark : p.from;
+/** #RRGGBB made deeper until white words on it have a contrast of at least 6.5:1 (so it also reads on the tinted page). */
+function deeper(hex) {
+  let rgb = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) * .86);
+  const light = c => c.map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0);
+  while (1.05 / (light(rgb) + .05) < 6.5) rgb = rgb.map(v => v * .95);
+  return '#' + rgb.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+}
 const accentInk = p => isDark() ? p.accentDarkInk : p.on;
 function avatar(name, store, planned = false, size = 44) {
   const p = placeOf(name, store);
@@ -352,6 +359,6 @@ function followKeyboard() {
 if (root.document) followKeyboard();
 
 root.KisUi = { isIOS, focusMark, focusRestore, topDialog, actionSheet, orderedPlaces, DAY_SHORT, MONTHS, PLACES, esc, number, money, moneyHtml, hours, hm, duration, startOfDay, shortDate, dayLabel, dayLabelLong, monthKey, monthName,
-  isDark, placeOf, accent, accentInk, avatar, timeLabel, subtitle, upcoming, shiftCard, toast, currencySeg, bindCurrency, sheet, closeTopSheet, anySheet, confirmSheet, copy, shareOrCopy, owedShare,
+  isDark, deeper, placeOf, accent, accentInk, avatar, timeLabel, subtitle, upcoming, shiftCard, toast, currencySeg, bindCurrency, sheet, closeTopSheet, anySheet, confirmSheet, copy, shareOrCopy, owedShare,
   showText, haptic, canVibrate, ICON, logo, infoDot };
 })(globalThis);

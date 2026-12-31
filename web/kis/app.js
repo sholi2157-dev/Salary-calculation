@@ -21,7 +21,7 @@ const app = {
   applyTextChoices() { const l = store.local, mode = root.KisHebrew.MODES.includes(l.dateMode) ? l.dateMode : 'BOTH';
     root.KisHebrew.setMode(mode); root.KisShare.setTextChoices(mode, [['payZelle', 'zelle'], ['payBit', 'bit'], ['payBank', 'bank']].filter(([k]) => String(l[k] || '').trim()).map(([, v]) => v)); },
   applyTheme() { const t = store.local.theme || 'system'; if (t === 'system') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content', U().isDark() ? '#0F1216' : '#D9DCE2'); },
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', U().isDark() ? '#0F1216' : '#D9DCE2'); looked = ''; look(); },
   openNew() { if (!store.data.categories.length) return root.KisSettings.placeSheet(app, null, () => root.KisEditor.open(app)); root.KisEditor.open(app); },
   openDetail(id) { const e = store.data.entries.find(x => x.id === id); if (e) detail(e); },
   startLive, stopLive, cancelLive(id) {
@@ -33,7 +33,27 @@ const app = {
 };
 root.Kis = app;
 
+/**
+ * iPhone: the light look takes the colour of the week's main workplace (none yet: the default one; no workplaces at all: a calm blue), and a deeper one that
+ * white words are readable on. The browser's own bar takes the page's colour. Kept for the next open, so it starts right.
+ */
+let looked = '';
+function look() {
+  const doc = document.documentElement; if (!doc?.classList?.contains('ios')) return;
+  const now = Date.now(), hours = {};
+  for (const e of store.data?.entries || []) if (e.date <= now && e.date >= root.KisHome.weekStart(now)) hours[e.category] = (hours[e.category] || 0) + (Number(e.hours) || 0);
+  const name = Object.entries(hours).sort((a, b) => b[1] - a[1])[0]?.[0] || root.WorkCategories.defaultName(store.data?.categories || [], store.data?.webPreferences || {});
+  const known = (store.data?.categories || []).some(c => c.name === name) || name in hours;
+  const job = known ? U().placeOf(name, store).from : '#3A6EA5', key = job + U().isDark(); if (key === looked) return; looked = key;
+  const colours = { '--job': job, '--job-deep': U().deeper(job) };
+  for (const [k, v] of Object.entries(colours)) doc.style.setProperty(k, v);
+  try { const v = JSON.stringify(colours); if (localStorage.getItem('kis_look_v1') !== v) localStorage.setItem('kis_look_v1', v); } catch { /* a full browser: only the first moment of the next open differs */ }
+  // color-mix comes back as oklab(); a pixel gives the plain colour the browser's bar understands.
+  try { const c = document.createElement('canvas').getContext('2d'); c.fillStyle = getComputedStyle(document.body).backgroundColor; c.fillRect(0, 0, 1, 1);
+    const [r, g, b] = c.getImageData(0, 0, 1, 1).data; document.querySelector('meta[name=theme-color]')?.setAttribute('content', `rgb(${r}, ${g}, ${b})`); } catch { /* keeps the plain one */ }
+}
 function render() {
+  look();
   if (app.editorOpen) return; // the editor owns the screen; the pages redraw when it closes
   const main = document.getElementById('page');
   const opts = app.pageOpts || {}; app.pageOpts = {};

@@ -1,4 +1,15 @@
-# Web currency fix — 2026-12-31 (draft PR #123, not live)
+# Web 2.5.0 — 2026-12-31 (draft PR #123, waiting for the owner's yes; not live)
+
+Three things together: the iPhone look and motion, the currency fix (below) and the storage warning (#124, already in
+`release/2.4-web`). Website only; Android stays 2.4.3.
+- Look: `web/kis/ios-look.css`, iPhone only (`html.ios`). Apple's system font; light takes the colour of this week's main
+  workplace (`--job`, `--job-deep`, set by `look()` in app.js, kept in `kis_look_v1`), dark is black. Same order and texts.
+- Motion: `web/kis/ios-motion.js`, iPhone only. What a press opens grows from the button. `browser-tests/ios-motion.cjs`
+  presses every button in Chromium and WebKit (`ios-motion.yml`).
+- The start button reads "התחלת משמרת עכשיו" everywhere (owner, Dec 31). Android and the computer keep their look.
+- Not checked on a real iPhone. The "2.5 פנקס" draft (#122) is not part of this.
+
+# Web currency fix — 2026-12-31 (part of 2.5.0, not live)
 
 One rule on every screen: a workplace's own currency, else the default. Fixed: the "start now" sheet had a locked ₪/$; a running
 shift's currency could not be changed (Android could); changing the default left every existing place behind without saying so
