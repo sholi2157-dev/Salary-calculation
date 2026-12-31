@@ -46,14 +46,18 @@ class ReportKeyboardTest {
         val dao = WorkDatabase.getDatabase(context, CoroutineScope(Dispatchers.IO)).workDao()
         val original = runBlocking { dao.getEntriesList() }
         openAdd()
-        // A time is typed with the phone's own keyboard; the bar above it names the time and closes it.
+        // A time is typed with the phone's own keyboard; nothing sits above it; its own Done key closes it.
         ui.onNodeWithTag("clock_start").performClick()
         awaitIme(true)
         ui.onNode(isFocused()).performTextInput("0900")
-        ui.onNodeWithTag("entry_bar").assertIsDisplayed()
+        ui.onNodeWithTag("entry_bar").assertDoesNotExist()
         ui.onNodeWithTag("clock_start_d0").assertIsDisplayed()
         snapshot("v2-time-keyboard")
-        ui.onNodeWithTag("entry_done").performClick()
+        // The keyboard's Next goes on to the end time (the keyboard stays), and its Done closes it.
+        ui.onNode(isFocused()).performImeAction()
+        ui.waitForIdle()
+        ui.onNodeWithTag("entry_time").assertIsFocused()
+        ui.onNode(isFocused()).performImeAction()
         awaitIme(false)
         ui.onNodeWithTag("entry_bar").assertDoesNotExist()
         ui.onNodeWithTag("editor_plus").performScrollTo().performClick(); ui.onNodeWithTag("plus_note").performScrollTo().performClick()
@@ -78,7 +82,7 @@ class ReportKeyboardTest {
         ui.onNodeWithTag("hours_display").performScrollTo().performClick()
         awaitIme(true)
         ui.onNode(isFocused()).performTextInput("0400")
-        ui.onNodeWithTag("entry_done").performClick()
+        ui.onNode(isFocused()).performImeAction()
         awaitIme(false)
         // "קבוצה" at the top: the same tab, now with the people who worked.
         ui.onNodeWithTag("editor_team").performClick()

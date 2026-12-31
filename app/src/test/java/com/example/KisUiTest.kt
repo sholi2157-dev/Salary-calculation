@@ -95,7 +95,8 @@ class KisUiTest {
         ui.onNodeWithTag("day_0").assertExists()
         ui.onNodeWithText("היום").assertExists()
         ui.onNodeWithTag("day_-3").assertExists()
-        ui.onNodeWithTag("day_3").assertExists()
+        ui.onNodeWithTag("day_2").assertExists()
+        ui.onNodeWithTag("day_3").assertDoesNotExist()
         ui.onNodeWithTag("mode_hours").performScrollTo().performClick()
         // The phone's keyboard types into the page; there is no keypad of the app's own.
         // The label selects the whole duration; the enlarged digits remain independent touch targets.
@@ -110,12 +111,12 @@ class KisUiTest {
         ui.onNodeWithTag("duration_d2").assertIsSelected()
         type("5")
         ui.onNodeWithTag("editor_meta").assertTextContains("1:50 שעות", substring = true)
-        ui.onNodeWithTag("entry_done").performClick()
-        ui.onNodeWithTag("entry_bar").assertDoesNotExist()
+        ui.onNode(isFocused()).performImeAction()
+        ui.onNodeWithTag("save_shift_button").assertExists()
         ui.onNodeWithTag("duration_d2").performClick()
         ui.onNodeWithTag("duration_d2").assertIsSelected()
         type("4")
-        ui.onNodeWithTag("entry_done").performClick()
+        ui.onNode(isFocused()).performImeAction()
         ui.onNodeWithTag("editor_meta").assertTextContains("1:40 שעות", substring = true)
         shot("manual-100-minutes-dark")
     }
@@ -128,7 +129,7 @@ class KisUiTest {
             onClose = {}, onSaved = { _, _ -> }, onDeleted = {}) }
         ui.onNodeWithTag("save_shift_button").assertIsNotEnabled()
         ui.onNodeWithTag("hours_display").performClick()
-        ui.onNodeWithTag("entry_done").performClick()
+        ui.onNode(isFocused()).performImeAction()
         ui.onNodeWithTag("save_shift_button").assertIsNotEnabled()
     }
 
@@ -147,8 +148,8 @@ class KisUiTest {
         shot("editor-empty-$suffix")
         // The phone's keyboard: 0900 sets the start. The bar above the keyboard says what is typed and has no Save of its own.
         ui.onNodeWithTag("clock_start").performClick()
-        ui.onNodeWithTag("entry_bar").assertIsDisplayed()
-        ui.onNodeWithTag("entry_label").assertTextContains("שעת התחלה", substring = true)
+        ui.onNodeWithTag("entry_bar").assertDoesNotExist() // nothing above the keyboard (owner, Dec 31 2026)
+        ui.onNodeWithTag("entry_time_next").assertIsFocused()
         ui.onNodeWithTag("save_shift_button").assertDoesNotExist()
         type("0900")
         assertTime("start", "09:00")
@@ -160,15 +161,15 @@ class KisUiTest {
         type("0")
         assertTime("start", "09:00")
         // "לשעת הסיום" goes on to the end time, which starts over when typed.
-        ui.onNodeWithTag("entry_next").performClick()
-        ui.onNodeWithTag("entry_label").assertTextContains("שעת סיום", substring = true)
+        ui.onNode(isFocused()).performImeAction()
+        ui.onNodeWithTag("entry_time").assertIsFocused()
         type("1730")
         assertTime("end", "17:30")
         ui.onNodeWithTag("editor_meta").assertTextContains("8:30 שעות", substring = true)
         ui.onNodeWithTag("editor_total", useUnmergedTree = true).assertTextEquals("₪425")
         shot("editor-typing-$suffix")
-        ui.onNodeWithTag("entry_done").performClick()
-        ui.onNodeWithTag("entry_bar").assertDoesNotExist()
+        ui.onNode(isFocused()).performImeAction()
+        ui.onNodeWithTag("save_shift_button").assertExists()
         // Both handles are on the ruler, and each time has its own ±15.
         ui.onNodeWithTag("ruler_start").assertExists()
         ui.onNodeWithTag("ruler_end").assertExists()
@@ -245,7 +246,7 @@ class KisUiTest {
         ui.onNodeWithTag("day_-1").performClick()
         ui.onNodeWithTag("editor_rate").performScrollTo().performClick()
         type("60")
-        ui.onNodeWithTag("entry_done").performClick()
+        ui.onNode(isFocused()).performImeAction()
         ui.onNodeWithTag("save_shift_button").performClick()
         waitFor(10_000) { ui.onAllNodesWithTag("shift_detail").fetchSemanticsNodes().isNotEmpty() }
         ui.onNodeWithTag("detail_amount", useUnmergedTree = true).assertTextEquals("₪120")
@@ -283,12 +284,12 @@ class KisUiTest {
         // Now change the rate: the amount follows hours × rate.
         ui.runOnIdle { base = kept; open = true }
         ui.onNodeWithTag("editor_rate").performScrollTo().performClick()
-        ui.onNodeWithTag("entry_label").assertTextContains("תעריף לשעה", substring = true)
-        ui.onNodeWithTag("entry_value", useUnmergedTree = true).assertTextEquals("52")
+        ui.onNodeWithTag("entry_amount").assertIsFocused()
+        ui.onNodeWithTag("editor_rate").assertTextContains("52", substring = true)
         // Typing replaces the amount (it is not added to the end of 52).
         type("60")
-        ui.onNodeWithTag("entry_value", useUnmergedTree = true).assertTextEquals("60")
-        ui.onNodeWithTag("entry_done").performClick()
+        ui.onNodeWithTag("editor_rate").assertTextContains("60", substring = true)
+        ui.onNode(isFocused()).performImeAction()
         ui.onNodeWithTag("save_shift_button").performClick()
         waitFor(5_000) { rows().single().hourlyRate == 60.0 }
         assertEquals(330.0, rows().single().totalEarnings, 0.0)
@@ -544,13 +545,13 @@ class KisUiTest {
             KisEditorPage(vm, fresh.copy(start = "05:30", end = "09:30"), null, categories, emptyList(), emptyList(), onClose = {}, onSaved = { _, _ -> }, onDeleted = {})
         }
         ui.onNodeWithTag("clock_start_d3").performClick()
-        ui.onNodeWithTag("entry_label").assertTextContains("שעת התחלה", substring = true)
+        ui.onNodeWithTag("entry_time_next").assertIsFocused()
         ui.onNodeWithTag("clock_start_d3").assertIsSelected()
         ui.onNodeWithTag("clock_start_d2").assertIsNotSelected()
         type("5")
         assertTime("start", "05:35")
         // It stays on the start time; the end time is a tap on its first digit: "1", "0" makes 10:30.
-        ui.onNodeWithTag("entry_label").assertTextContains("שעת התחלה", substring = true)
+        ui.onNodeWithTag("entry_time_next").assertIsFocused()
         ui.onNodeWithTag("clock_end_d0").performClick()
         ui.onNodeWithTag("clock_end_d0").assertIsSelected()
         type("10")
@@ -561,7 +562,7 @@ class KisUiTest {
         type("25")
         assertTime("end", "20:30")
         shot("editor-digit-typing")
-        ui.onNodeWithTag("entry_done").performClick()
+        ui.onNode(isFocused()).performImeAction()
         ui.onNodeWithTag("nudge_start_15").assertIsDisplayed()
         shot("editor-both-times")
     }
@@ -644,7 +645,7 @@ class KisUiTest {
         }
         // "חוזרת כל שבוע" is a square on the date/rate row; it opens a sheet that explains it and holds the switch and days.
         ui.onNodeWithTag("editor_repeat").performScrollTo().performClick()
-        ui.onNodeWithTag("repeat_explain").assertExists()
+        ui.onNodeWithTag("repeat_explain").assertDoesNotExist()
         ui.onNodeWithTag("repeat_switch").performScrollTo().performClick()
         val weekday = weekdayOf(day)
         ui.onNodeWithTag("repeat_day_$weekday").performScrollTo().assertIsSelected()
@@ -907,7 +908,8 @@ class KisUiTest {
         val scope = com.example.domain.V2Summary.monthScope(HistoryFilter.monthKey(mid))
         val open = com.example.domain.V2Summary.recapDay(scope)
         if (scope >= com.example.domain.V2Summary.FIRST_RECAP) {
-            assertEquals(listOf(scope), freshRecaps(rows(), open))
+            // On Dec 31 the year's recap opens on the same day as December's; only the month recaps are checked here.
+            assertEquals(listOf(scope), freshRecaps(rows(), open).filter { it.contains('-') })
             assertEquals(emptyList<String>(), freshRecaps(rows(), "$scope-15"))
         }
         assertEquals(emptyList<String>(), freshRecaps(rows(), "2026-09-30"))
@@ -1112,7 +1114,7 @@ class KisUiTest {
         }
         ui.onNodeWithTag("job_amount").performClick()
         type("75")
-        ui.onNodeWithTag("entry_done").performClick()
+        ui.onNode(isFocused()).performImeAction()
         ui.onNodeWithTag("editor_team").performClick()
         ui.onNodeWithTag("job_rate_mine_more").performScrollTo().performClick()
         ui.onNodeWithTag("job_worker_name_input").performScrollTo().performTextInput("דני")
@@ -1132,8 +1134,8 @@ class KisUiTest {
         ui.onNodeWithTag("plus_bonus").assertDoesNotExist()
         ui.onNodeWithTag("plus_pass").performClick()
         type("20")
-        ui.onNodeWithTag("entry_done").performClick()
-        ui.onNodeWithTag("pass_through_note").assertExists()
+        ui.onNode(isFocused()).performImeAction()
+        ui.onNodeWithTag("pass_through_note").assertDoesNotExist()
         ui.onNodeWithTag("job_mine", useUnmergedTree = true).assertTextEquals("$75")
         ui.onNodeWithTag("job_team_pay", useUnmergedTree = true).assertTextEquals("$100")
         ui.onNodeWithTag("job_employer_due", useUnmergedTree = true).performScrollTo().assertTextEquals("$195")
@@ -1568,7 +1570,7 @@ class KisUiTest {
         val dom = java.util.Calendar.getInstance().apply { timeInMillis = day }.get(java.util.Calendar.DAY_OF_MONTH)
         val others = if (dom <= 26) listOf(dom + 1, dom + 2) else listOf(dom - 1, dom - 2)
         ui.onNodeWithTag("editor_other_date").performScrollTo().performClick()
-        ui.onNodeWithTag("days_explain").assertExists()
+        ui.onNodeWithTag("days_explain").assertDoesNotExist()
         ui.onNodeWithTag("month_day_$dom").assertIsSelected()
         others.forEach { ui.onNodeWithTag("month_day_$it").performScrollTo().performClick() }
         others.forEach { ui.onNodeWithTag("month_day_$it").assertIsSelected() }
@@ -1588,6 +1590,35 @@ class KisUiTest {
             assertEquals("09:00", e.startTime); assertEquals("13:00", e.endTime); assertEquals(4.0, e.hours, 1e-9)
             assertEquals(50.0, e.hourlyRate, 0.0); assertEquals(200.0, e.totalEarnings, 0.0); assertEquals(categories.first().name, e.category)
         }
+        waitFor(10_000) { closed }
+    }
+
+    /** Owner 2026-11-29: editing uses the same days calendar; extra days add copies and the edited shift keeps its own row. */
+    @Test fun editCanAddTheShiftOnMoreDays() {
+        val vm = model()
+        val id = runBlocking { dao.insertEntry(WorkEntry(category = "מסעדה", date = day + 17 * 3_600_000L, isTimeRange = true, startTime = "17:00", endTime = "22:30",
+            hours = 5.5, hourlyRate = 52.0, totalEarnings = 299.97, notes = "סכום שהוזן ידנית")).toInt() }
+        val base = rows().single()
+        var closed = false
+        host { KisEditorPage(vm, EntryDraft.from(base), base, categories, listOf(base), emptyList(), onClose = { closed = true }, onSaved = { _, _ -> }, onDeleted = {}) }
+        ui.onNodeWithTag("save_shift_button").assertIsNotEnabled()
+        val dom = java.util.Calendar.getInstance().apply { timeInMillis = day }.get(java.util.Calendar.DAY_OF_MONTH)
+        val others = if (dom <= 26) listOf(dom + 1, dom + 2) else listOf(dom - 1, dom - 2)
+        ui.onNodeWithTag("editor_other_date").performScrollTo().performClick()
+        ui.onNodeWithTag("days_sheet").assertExists()
+        ui.onNodeWithTag("days_explain").assertTextEquals("כל יום נוסף יהיה משמרת חדשה")
+        ui.onNodeWithTag("month_day_$dom").assertIsSelected()
+        others.forEach { ui.onNodeWithTag("month_day_$it").performScrollTo().performClick() }
+        shot("edit-several-days-sheet")
+        ui.onNodeWithTag("days_done").performScrollTo().performClick()
+        ui.onNodeWithTag("save_shift_button").assertIsEnabled().assertTextContains("שמירת 3 משמרות", substring = true)
+        ui.onNodeWithTag("save_shift_button").performClick()
+        waitFor(5_000) { rows().size == 3 }
+        val saved = rows()
+        assertEquals(299.97, saved.single { it.id == id }.totalEarnings, 0.0)
+        assertEquals("the edited shift stays on its own day", base.date, saved.single { it.id == id }.date)
+        assertEquals((others + dom).toSet(), saved.map { java.util.Calendar.getInstance().apply { timeInMillis = it.date }.get(java.util.Calendar.DAY_OF_MONTH) }.toSet())
+        saved.forEach { assertEquals("17:00", it.startTime); assertEquals("22:30", it.endTime); assertEquals("מסעדה", it.category) }
         waitFor(10_000) { closed }
     }
 

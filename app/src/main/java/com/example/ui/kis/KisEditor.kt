@@ -1,6 +1,5 @@
 package com.example.ui.kis
 
-import android.app.DatePickerDialog
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -234,7 +233,7 @@ fun KisEditorPage(
         if (saving || !commitBuf()) return
         val now = d.check()
         if (!now.canSave) { settings.haptic(KisSettings.Haptic.WARN); return }
-        if (d.editing && !changed) return
+        if (d.editing && !changed && extraDays(moreDays, d.day).isEmpty()) return
         saving = true
         if (repeatOn(d, repeat)) {
             if (repeatPreview?.created.isNullOrEmpty()) { saving = false; return }
@@ -260,8 +259,14 @@ fun KisEditorPage(
         }
         val entry = d.toEntry(base)
         if (d.editing && base != null) {
+            // Owner 2026-11-29: an edit can also pick more days; this shift keeps its edit and a copy is added on each extra day.
             viewModel.saveEditedEntry(base.id, entry, onSaved = {
-                settings.haptic(KisSettings.Haptic.SUCCESS); onSaved("השינויים נשמרו", null); onClose()
+                if (more.isEmpty()) { settings.haptic(KisSettings.Haptic.SUCCESS); onSaved("השינויים נשמרו", null); onClose(); return@saveEditedEntry }
+                viewModel.saveNewEntries(more.sorted().map { day -> d.copy(day = day).toEntry(null) }, onSaved = { n ->
+                    settings.haptic(KisSettings.Haptic.SUCCESS)
+                    onSaved(if (n == 1) "נשמר, ונוספה עוד משמרת אחת ✓" else "נשמר, ונוספו עוד $n משמרות ✓") { viewModel.undoLastAddedEntry() }
+                    onClose()
+                }, onFailed = { saving = false; settings.haptic(KisSettings.Haptic.WARN) })
             }, onFailed = { saving = false })
         } else {
             viewModel.saveNewEntry(entry, onSaved = {
@@ -399,11 +404,7 @@ fun KisEditorPage(
                     selected = dayCount > 1, leading = Icons.Outlined.CalendarMonth, tag = "editor_other_date", padX = 10.dp,
                     modifier = Modifier.weight(if (dayCount > 1) 1.6f else 1f).semantics { contentDescription = when { dayCount > 1 -> "$dayCount ימים נבחרו"; otherDay -> "תאריך: ${dayLabelLong(d.day)}"; else -> "בחירת יום או כמה ימים" } }, onClick = {
                     if (pad) done()
-                    if (d.editing) {
-                        val cal = Calendar.getInstance().apply { timeInMillis = d.day }
-                        DatePickerDialog(context, { _, y, m, day -> d = d.copy(day = Calendar.getInstance().apply { clear(); set(y, m, day) }.timeInMillis) },
-                            cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show()
-                    } else daysSheet = true
+                    daysSheet = true
                 })
                 if (d.mode != EntryMode.JOB) {
                     if (d.rateUnknown) KisChip("תעריף חסר", warn = true, tag = "editor_rate_known", padX = 10.dp, onClick = { d = d.copy(rateUnknown = false); open(KeyTarget.RATE) })
@@ -470,25 +471,23 @@ fun KisEditorPage(
             }
             Spacer(Modifier.height(8.dp))
         }
-        // ---------------- typing bar or save bar ----------------
-        // While a value is typed, a slim bar above the keyboard names it and closes it; the shift is saved from the save bar alone.
-        if (pad) TypingBar(label = keyLabel(target, d.currency), value = if (isDigits(target)) null else shown(target),
-            typing = buf.isNotEmpty(), next = if (target == KeyTarget.START && d.mode != EntryMode.HOURS && !d.groupByHours) "לשעת הסיום" else null,
-            onNext = { open(KeyTarget.END) }, onDone = ::done)
-        else SaveBar(check, if (repeatOn(d, repeat)) "יצירת הסדרה" else if (!d.editing && extraDays(moreDays, d.day).isNotEmpty()) "שמירת ${1 + extraDays(moreDays, d.day).size} משמרות" else saveLabel(d, changed),
-            check.canSave && (!d.editing || changed) && !saving && (!repeatOn(d, repeat) || repeatPreview?.created?.isNotEmpty() == true), ::save, refused)
+        // ---------------- save bar ----------------
+        // While a value is typed nothing sits above the keyboard (owner, Dec 31 2026, same as the website): the keyboard's own
+        // Next goes from the start time to the end time, and its Done (or closing it) ends the typing and keeps the value.
+        if (!pad) SaveBar(check, if (repeatOn(d, repeat)) "יצירת הסדרה" else if (extraDays(moreDays, d.day).isNotEmpty()) "שמירת ${1 + extraDays(moreDays, d.day).size} משמרות" else saveLabel(d, changed),
+            check.canSave && (!d.editing || changed || extraDays(moreDays, d.day).isNotEmpty()) && !saving && (!repeatOn(d, repeat) || repeatPreview?.created?.isNotEmpty() == true), ::save, refused)
     }
     }
 
     // Several days: a month to tap days on; the shift is saved with the same times and details on each one.
     if (daysSheet) KisSheet(onDismiss = { daysSheet = false }, tag = "days_sheet") {
         Text("באילו ימים?", style = KisType.title.copy(fontSize = 20.sp), color = c.ink)
-        Text("אפשר לבחור יום אחד או כמה. המשמרת תישמר באותן שעות ובאותם פרטים בכל יום שבוחרים.", style = KisType.body, color = c.muted,
-            modifier = Modifier.testTag("days_explain"))
+        if (d.editing) Text("כל יום נוסף יהיה משמרת חדשה", style = KisType.body, color = c.muted, modifier = Modifier.testTag("days_explain"))
         val chosen = (extraDays(moreDays, d.day) + d.day)
         MonthPicker(chosen) { day ->
             val next = if (day in chosen) (chosen - day).ifEmpty { chosen } else chosen + day
-            val first = next.min()
+            // The shift keeps its own day while that day stays chosen (an edit is not moved); otherwise the earliest day.
+            val first = if (d.day in next) d.day else next.min()
             d = d.copy(day = first)
             moreDays = (next - first).sorted().joinToString(",")
             if (next.size > 1) repeat = false
@@ -506,8 +505,6 @@ fun KisEditorPage(
                 Text("חוזרת כל שבוע", style = KisType.title.copy(fontSize = 20.sp), color = c.ink, modifier = Modifier.weight(1f))
                 KisSwitch(repeat, { repeat = it }, Modifier.testTag("repeat_switch"), label = "חוזרת כל שבוע")
             }
-            Text("עובד באותן שעות כל שבוע? מגדירים פעם אחת, והמשמרת תופיע מראש ב\"מתוכנן\" ותירשם לבד כשהיא נגמרת. אפשר לבטל בכל רגע.",
-                style = KisType.body, color = c.muted, modifier = Modifier.testTag("repeat_explain"))
             if (repeat) {
                 RepeatBlock(repeatSet, repeatUntil, repeatPreview, onDays = { set -> repeatDays = set.sorted().joinToString(",") }, onUntil = { repeatUntil = it })
                 val left = listOfNotNull("הפסקה".takeIf { d.breakMin > 0 }, "בונוס".takeIf { d.bonusValue() > 0 }, "הערה".takeIf { d.notes.isNotBlank() },
@@ -552,7 +549,7 @@ private fun saveLabel(d: EntryDraft, changed: Boolean) = if (d.editing) (if (cha
 
 private fun isWithinWeek(day: Long): Boolean {
     val today = EntryDraft.startOfDay(System.currentTimeMillis())
-    return (-3..3).any { offset -> Calendar.getInstance().apply { timeInMillis = today; add(Calendar.DAY_OF_MONTH, offset) }.timeInMillis == day }
+    return (-3..2).any { offset -> Calendar.getInstance().apply { timeInMillis = today; add(Calendar.DAY_OF_MONTH, offset) }.timeInMillis == day }
 }
 
 // ======================================================================= pieces
@@ -779,7 +776,7 @@ private fun DayStrip(day: Long, more: Set<Long> = emptySet(), onDay: (Long) -> U
     val c = Kis.colors
     val today = EntryDraft.startOfDay(System.currentTimeMillis())
     Row(Modifier.fillMaxWidth().testTag("day_strip"), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        for (i in -3..3) {
+        for (i in -3..2) { // six days: three before, today, two after (owner, Dec 27 2026, same as the website)
             val millis = Calendar.getInstance().apply { timeInMillis = today; add(Calendar.DAY_OF_MONTH, i) }.timeInMillis
             val cal = Calendar.getInstance().apply { timeInMillis = millis }
             val on = millis == day || millis in more
@@ -838,9 +835,6 @@ private fun PayBreakdown(d: EntryDraft, check: EntryDraft.Check) {
             val due = if (solo) d.employerDue(total, 0.0) else null
             if (due != null) line("לקבל מהמעסיק", KisFormat.money(due, cur), strong = true, tag = "breakdown_due")
         }
-        if (pass > 0 || d.passThroughValue() == 0.0 && bonus == 0.0)
-            Text("ההחזר לא נספר בהכנסה שלך, רק במה שהמעסיק צריך לשלם", Modifier.fillMaxWidth().testTag("pass_through_note"), color = c.muted,
-                style = KisType.caption.copy(textDirection = TextDirection.Rtl))
     }
 }
 
@@ -918,31 +912,6 @@ private fun GroupBlock(d: EntryDraft, directory: List<WorkerDirectory>, onForget
 private fun SmallNumberField(value: String, label: String, modifier: Modifier, duration: Boolean = false, onValue: (String) -> Unit) {
     KisTextField(value, { v -> val f = v.filter { it.isDigit() || it == '.' || duration && (it == ':' || it == ',') }; if (f.count { it == '.' || it == ':' || it == ',' } <= 1) onValue(f) }, label, modifier,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
-}
-
-private fun keyLabel(t: KeyTarget, currency: String) = when (t) {
-    KeyTarget.START -> "שעת התחלה"; KeyTarget.END -> "שעת סיום"; KeyTarget.HOURS -> "שעות ודקות"; KeyTarget.RATE -> "תעריף לשעה ($currency)"
-    KeyTarget.BONUS -> "בונוס ($currency)"; KeyTarget.PASS -> "החזר הוצאות ($currency)"; KeyTarget.AMOUNT -> "הסכום שלך ($currency)"; KeyTarget.BREAK -> "הפסקה (דקות)"
-}
-
-/**
- * The slim bar above the phone's keyboard while a value is typed: what is being typed (and, for an amount, its value),
- * "לשעת הסיום" after a start time, and "אישור" that only closes the keyboard (never saves).
- */
-@Composable
-private fun TypingBar(label: String, value: String?, typing: Boolean, next: String?, onNext: () -> Unit, onDone: () -> Unit) {
-    val c = Kis.colors
-    Row(Modifier.fillMaxWidth().background(c.surface).drawBehind { drawRect(c.line, size = androidx.compose.ui.geometry.Size(size.width, 1.dp.toPx())) }
-        .navigationBarsPadding().padding(horizontal = 14.dp, vertical = 8.dp).testTag("entry_bar"),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(Modifier.weight(1f).semantics(mergeDescendants = true) {}.testTag("entry_label"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(label, style = KisType.label, color = c.muted, maxLines = 1)
-            if (value != null) Text(value.ifEmpty { "—" }, style = KisType.amount.copy(fontSize = 22.sp, textDirection = TextDirection.Ltr, fontFeatureSettings = "tnum"),
-                color = if (typing) c.ink else c.muted, maxLines = 1, modifier = Modifier.testTag("entry_value"))
-        }
-        if (next != null) KisButton(next, onNext, kind = KisButtonKind.GHOST, height = KisMinTouch, haptic = KisSettings.Haptic.TICK, tag = "entry_next")
-        KisButton("אישור", onDone, height = KisMinTouch, tag = "entry_done")
-    }
 }
 
 /** What the hidden field holds: the keyboard always has something to delete, so Backspace always arrives. */
