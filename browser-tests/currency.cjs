@@ -22,7 +22,9 @@ async function phone(browser, device) {
       categories: [{ name: 'מסעדה', defaultRate: 50 }, { name: 'אירועים', defaultRate: 70 }], workers: [], webPreferences: { mainCurrency: '₪', defaultCategory: 'מסעדה', categoryCurrencies: { מסעדה: '₪' } } });
     localStorage.kis_web_v1 = JSON.stringify({ launched: 2, tourDone: true, whatsNewSeen: '9.9.9' }); localStorage.kis_signin_skip_v1 = '1'; localStorage.kis_ai_invited_v1 = '1';
   });
-  const page = await ctx.newPage(), errors = []; page.setDefaultTimeout(8000); page.on('pageerror', e => errors.push(e.message));
+  const page = await ctx.newPage(), errors = []; page.setDefaultTimeout(8000);
+  // At a person's pace: a window lands before the next press (two presses on one spot within 300ms count as one).
+  const click = page.click.bind(page); page.click = async (...a) => { await page.waitForTimeout(320); await page.waitForFunction(() => !document.getAnimations().some(x => x.playState === 'running' && x.effect.getComputedTiming().endTime !== Infinity)); return click(...a); }; page.on('pageerror', e => errors.push(e.message));
   await page.goto(`http://127.0.0.1:${server.address().port}`); await page.waitForSelector(tid('home-hero'));
   const at = `${engine} ${device}: `, wait = ms => page.waitForTimeout(ms), saved = () => page.evaluate(() => JSON.parse(localStorage.work_complete_backup));
   const pick = async t => { await page.waitForSelector(tid(t)); await wait(550); await page.click(tid(t)); await closed('main-currency-sheet'); }; // a person presses once the menu has landed
