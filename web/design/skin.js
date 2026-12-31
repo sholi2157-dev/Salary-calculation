@@ -27,7 +27,7 @@
 
   function apply() {
     localStorage.setItem('kd_skin', skin); localStorage.setItem('kd_mode', mode);
-    if (skin === 'now') { delete doc.dataset.skin; }
+    if (skin === 'now') { if (doc.dataset.skin) { delete doc.dataset.skin; window.Kis?.applyTheme?.(); } }
     else {
       doc.dataset.skin = skin;
       let site; try { site = JSON.parse(localStorage.getItem('kis_web_v1')).theme; } catch {}
@@ -47,82 +47,113 @@
   const SPRING = 'linear(0, .009, .037, .083, .146, .224, .314, .412, .514, .616, .714, .804, .884, .951, 1.004, 1.043, 1.069, 1.082, 1.084, 1.077, 1.064, 1.047, 1.028, 1.011, .997, .987, .981, .979, .981, .985, .99, .996, 1)';
   const spring = CSS.supports('animation-timing-function', SPRING) ? SPRING : 'cubic-bezier(.3,1.3,.5,1)';
 
-  let tap = null; // what was pressed last, so whatever opens can grow out of it
   const WINDOWS = '.scrim, .editor, .story, .signin';
   const PRESS = '.btn, .chip, .round-btn, .icon-btn, .history-tool, .nav .add, .now, .days button, .places button, .seg button, .pill';
-  let pressed = null;
+  const buttonOf = e => e.target.closest?.('button, a, [role=button]');
+  const record = el => ({ el, rect: el.getBoundingClientRect(), t: Date.now(), had: Object.keys(INLINE).filter(s => document.querySelector(s)) });
+
+  // [tap]: the button whose click is being handled. Only what that click opens grows out of it, so something that shows up
+  // later by itself (a loaded message, a page that was entered) never moves. [hold]: the row under a long press.
+  let tap = null, hold = null, pressed = null, openedAt = 0;
   addEventListener('pointerdown', e => {
-    const b = e.target.closest?.('button, a, [role=button]');
-    if (!b) return;
-    tap = { el: b, rect: b.getBoundingClientRect(), t: Date.now(), had: Object.keys(INLINE).filter(s => document.querySelector(s)) };
-    pressed = b.matches(PRESS) && !b.disabled && doc.dataset.skin ? b : null;
-    if (pressed) { const r = tap.rect; pressed.style.setProperty('--px', e.clientX - r.left + 'px'); pressed.style.setProperty('--py', e.clientY - r.top + 'px'); pressed.classList.add('kd-press'); }
+    const b = buttonOf(e); hold = b ? record(b) : null;
+    pressed = b && b.matches(PRESS) && !b.disabled && doc.dataset.skin ? b : null;
+    if (pressed) { const r = hold.rect; pressed.style.setProperty('--px', e.clientX - r.left + 'px'); pressed.style.setProperty('--py', e.clientY - r.top + 'px'); pressed.classList.add('kd-press'); }
   }, true);
   const release = () => { pressed?.classList.remove('kd-press'); pressed = null; };
   addEventListener('pointerup', release, true); addEventListener('pointercancel', release, true);
+  addEventListener('click', e => {
+    // A quick second tap must not land on whatever has just slid under the finger (the save button opens where + was).
+    if (e.isTrusted && e.detail > 0 && doc.dataset.skin && Date.now() - openedAt < 250) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+    const b = buttonOf(e); tap = b ? record(b) : null;
+  }, true);
+  const fresh = (o = tap, ms = 300) => !!(doc.dataset.skin && o && Date.now() - o.t < ms);
 
-  const from = (r, el) => { const s = el.getBoundingClientRect(); return { transform: `translate(${r.left - s.left}px, ${r.top - s.top}px) scale(${r.width / s.width}, ${r.height / s.height})` }; };
-  function place(el, r) {
-    const vw = innerWidth, vh = visualViewport?.height || innerHeight, w = Math.min(330, vw - 24);
-    const left = Math.min(Math.max(12, r.left + r.width / 2 < vw / 2 ? r.left : r.right - w), vw - 12 - w);
-    Object.assign(el.style, { left: left + 'px', width: w + 'px', top: 'auto', bottom: 'auto', maxHeight: vh - 24 + 'px' });
-    const h = el.offsetHeight, top = r.bottom + 8 + h < vh - 12 ? r.bottom + 8 : Math.max(12, r.top - 8 - h);
-    el.style.top = top + 'px';
+  // Where a window came from, as the screen is now. The page may have been redrawn, scrolled, or the row deleted.
+  function home(o) {
+    let el = o.el;
+    if (!el.isConnected) {
+      const key = ['data-testid', 'data-id', 'data-act', 'data-a'].filter(k => el.hasAttribute(k)).map(k => `[${k}="${CSS.escape(el.getAttribute(k))}"]`).join('');
+      el = key ? document.querySelector(key) : null;
+    }
+    const r = el?.getBoundingClientRect();
+    return r && r.width && r.height && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth ? r : null;
   }
-  const fresh = () => !!(doc.dataset.skin && tap && Date.now() - tap.t < 1500);
-  const contents = (el, delay) => [...el.children].forEach(c => c.animate([{ opacity: 0, filter: 'blur(8px)' }, { opacity: 0, filter: 'blur(8px)', offset: delay }, { opacity: 1, filter: 'blur(0)' }], { duration: 340, easing: 'ease-out' }));
+  const from = (r, el) => { const s = el.getBoundingClientRect(); return { transform: `translate(${r.left - s.left}px, ${r.top - s.top}px) scale(${r.width / s.width}, ${r.height / s.height})` }; };
+
+  // A menu sits under its button, or above it when there is more room there. It is held at that edge, so it can grow while
+  // it is open and scrolls inside before it would leave the screen.
+  function place(el, r) {
+    const vw = innerWidth, vh = visualViewport?.height || innerHeight, w = Math.min(330, vw - 24), roof = parseFloat(getComputedStyle(document.getElementById('page')).paddingTop) || 12;
+    const left = Math.min(Math.max(12, r.left + r.width / 2 < vw / 2 ? r.left : r.right - w), vw - 12 - w);
+    Object.assign(el.style, { left: left + 'px', width: w + 'px', right: 'auto', top: 'auto', bottom: 'auto', maxHeight: 'none' });
+    const h = el.offsetHeight, below = vh - r.bottom - 20, above = r.top - 8 - roof;
+    if (h <= below || (h > above && below >= above && below > 260)) Object.assign(el.style, { top: r.bottom + 8 + 'px', maxHeight: below + 'px' });
+    else if (h <= above || above > 260) Object.assign(el.style, { bottom: innerHeight - r.top + 8 + 'px', maxHeight: above + 'px' });
+    else Object.assign(el.style, { top: roof + 'px', maxHeight: vh - roof - 12 + 'px' });
+  }
   // A panel (menu, sheet, card) starts as the pressed element and springs to its place.
   function grow(el, r) {
+    const wide = el.matches('.sheet:not(.popover):not(.ios-alert)'); // a sheet fills the width: an overshoot would push it off the screen
     el.getAnimations().forEach(a => a.cancel()); // the site's own entrance
-    el.style.transformOrigin = '0 0';
     if (reduce()) return;
-    el.animate([{ ...from(r, el), borderRadius: '99px', opacity: .5 }, { opacity: 1, offset: .25 }, { transform: 'none', opacity: 1 }], { duration: 460, easing: spring });
-    contents(el, .15);
+    el.style.transformOrigin = '0 0';
+    el.animate([{ ...from(r, el), borderRadius: '99px', opacity: .5 }, { opacity: 1, offset: .25 }, { transform: 'none', opacity: 1 }], { duration: wide ? 420 : 460, easing: wide ? 'cubic-bezier(.32,.72,0,1)' : spring });
+    [...el.children].forEach(c => c.animate([{ opacity: 0 }, { opacity: 0, offset: .15 }, { opacity: 1 }], { duration: 300, easing: 'ease-out' }));
   }
   // A full screen (new shift, summary) moves the same way as a menu, only without the overshoot (it would show its edges).
-  // No clipping and no blur here: on a whole screen they stutter.
-  function unfold(el) {
-    el._kd = tap.rect;
+  function unfold(el, r) {
     el.getAnimations().forEach(a => a.cancel());
-    el.style.transformOrigin = '0 0';
     if (reduce()) return;
-    el.animate([{ ...from(tap.rect, el), borderRadius: '99px', opacity: 0 }, { opacity: 1, offset: .3 }, { transform: 'none', borderRadius: '0px', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.32,.72,0,1)' });
+    el.style.transformOrigin = '0 0';
+    el.animate([{ ...from(r, el), borderRadius: '99px', opacity: 0 }, { opacity: 1, offset: .3 }, { transform: 'none', borderRadius: '0px', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.32,.72,0,1)' });
   }
+  // Only lists to pick from become a glass menu beside their button. The rest keep their place at the bottom.
+  const MENUS = '[data-testid=notifications-sheet], [data-testid=places-sheet], [data-testid=reports-sheet], [data-testid=pay-prompt], [data-testid=recaps-sheet], [data-testid=action-sheet]';
   function open(node) {
     if (!fresh()) return;
-    if (!node.classList.contains('scrim')) return unfold(node);
+    openedAt = Date.now(); node._kd = tap;
+    if (!node.classList.contains('scrim')) return unfold(node, tap.rect);
     const el = node.querySelector('.sheet');
     if (!el) return;
-    // Small choice sheets become glass menus beside their button; anything with typing stays a sheet.
-    if (!el.matches('.popover, .ios-alert') && !el.querySelector('input, textarea') && el.offsetHeight < innerHeight * .62) {
-      node.classList.add('pop'); el.classList.add('popover'); place(el, tap.rect);
-    }
-    node._kd = tap.rect;
+    if (el.matches(MENUS) && !el.matches('.popover') && !el.querySelector('input, textarea')) { node.classList.add('pop'); el.classList.add('popover'); }
+    if (el.matches('.popover')) { place(el, tap.rect); el.dataset.noDrag = '1'; } // a menu is not dragged closed like a sheet
     grow(el, tap.rect);
   }
-  // Closing: a copy flows back into the element it came from.
-  function shut(node) {
-    const r = node._kd;
-    if (!r || reduce()) return;
-    const ghost = node.cloneNode(true);
+
+  // Closing: a copy flows back into the element it came from. Scrolling and typed text are not part of a copy, so they are kept.
+  const scrolled = new WeakMap();
+  addEventListener('scroll', e => { if (e.target.nodeType === 1) scrolled.set(e.target, [e.target.scrollLeft, e.target.scrollTop]); }, { capture: true, passive: true });
+  function copyOf(node) {
+    const ghost = node.cloneNode(true), a = [node, ...node.querySelectorAll('*')], b = [ghost, ...ghost.querySelectorAll('*')];
     ghost.dataset.kdGhost = '1'; ghost.inert = true; ghost.setAttribute('aria-hidden', 'true'); ghost.style.pointerEvents = 'none';
-    for (const n of [ghost, ...ghost.querySelectorAll('[data-testid], [role], [aria-modal], [id]')]) for (const a of ['data-testid', 'role', 'aria-modal', 'id']) n.removeAttribute(a);
+    for (const n of b) for (const k of ['data-testid', 'role', 'aria-modal', 'id']) n.removeAttribute(k);
     document.body.append(ghost);
-    ghost.getAnimations({ subtree: true }).forEach(a => a.cancel());
-    const sheet = ghost.classList.contains('scrim');
-    if (sheet) ghost.style.background = 'transparent';
-    const el = sheet ? ghost.querySelector('.sheet') : ghost;
-    el.style.transformOrigin = '0 0';
-    const a = el.animate([{ transform: 'none', opacity: 1 }, { ...from(r, el), borderRadius: '99px', opacity: 0 }], { duration: sheet ? 240 : 300, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
-    a.onfinish = a.oncancel = () => ghost.remove();
+    ghost.getAnimations({ subtree: true }).forEach(x => x.cancel());
+    a.forEach((n, i) => { if ('value' in n && 'value' in b[i] && n.type !== 'file' && b[i].value !== n.value) b[i].value = n.value; const at = scrolled.get(n); if (at) [b[i].scrollLeft, b[i].scrollTop] = at; });
+    return ghost;
   }
-  // Things that appear inside the page itself grow from what was pressed, too.
+  function shut(node) {
+    if (!node._kd || !doc.dataset.skin || reduce()) return;
+    const sheet = node.classList.contains('scrim'), was = sheet ? node.querySelector('.sheet') : node;
+    if (!was || was.style.transform) return; // pulled down by a finger: it is already off the screen
+    const r = home(node._kd), ghost = copyOf(node), el = sheet ? ghost.querySelector('.sheet') : ghost;
+    if (sheet) ghost.style.background = 'transparent';
+    el.style.transformOrigin = r ? '0 0' : '50% 50%';
+    const small = el.matches('.popover, .ios-alert');
+    const end = r ? { ...from(r, el), borderRadius: '99px', opacity: 0 } : small ? { transform: 'scale(.9)', opacity: 0 } : { transform: 'translateY(100%)', opacity: 1 };
+    const a = el.animate([{ transform: 'none', opacity: 1 }, end], { duration: sheet ? 240 : 300, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+    a.onfinish = a.oncancel = () => ghost.remove();
+    setTimeout(() => ghost.remove(), 700); // whatever happens, a copy never stays
+  }
+  // Things that appear inside the page itself grow only after the button that opens them.
   const INLINE = { '[data-testid=live-card]': '[data-testid=live-go], [data-testid=live-start]',
     '[data-testid=history-search-input]': '[data-testid=history-search]', '[data-testid=selection-bar]': '[data-testid^=shift-]' };
   function inline() {
     for (const [s, opener] of Object.entries(INLINE)) {
-      const el = document.querySelector(s);
-      if (el && fresh() && tap.el.matches(opener) && !tap.had.includes(s)) { tap.had.push(s); grow(el, tap.rect); }
+      const o = s.includes('selection-bar') ? hold : tap;
+      if (!fresh(o, o === hold ? 1500 : 300) || !o.el.matches(opener) || o.had.includes(s)) continue;
+      const el = document.querySelector(s); if (el) { o.had.push(s); grow(el, o.rect); }
     }
   }
   // Clearer words on the start button (preview; the owner approves the wording).
@@ -130,10 +161,13 @@
     const t = doc.dataset.skin && document.querySelector('[data-testid=live-start]')?.lastChild;
     if (t && t.nodeType === 3 && t.data !== 'התחלת משמרת עכשיו') t.data = 'התחלת משמרת עכשיו';
   }
+  // The colour of the week's main workplace (the first in Home's legend), the same one in light and dark.
+  let job = localStorage.getItem('kd_job');
   function tint() {
-    const bar = [...document.querySelectorAll('[data-testid=home-hero] .progress span')].sort((a, b) => b.offsetWidth - a.offsetWidth)[0];
-    if (!bar) return;
-    const job = getComputedStyle(bar).backgroundColor; localStorage.setItem('kd_job', job); doc.style.setProperty('--job', job);
+    const name = document.querySelector('[data-testid=home-hero] .legend i')?.parentElement.textContent.trim(), U = window.KisUi;
+    if (!name || !U || !window.Kis?.store) return;
+    const c = U.placeOf(name, window.Kis.store).from;
+    if (c && c !== job) { job = c; localStorage.setItem('kd_job', c); doc.style.setProperty('--job', c); }
   }
 
   document.addEventListener('DOMContentLoaded', () => {

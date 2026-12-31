@@ -43,3 +43,5 @@ html[data-skin="a"][data-theme="dark"] { --bg: #000000; --surface: #1C1C1E; --su
 
 /* The recap banner and brand lines follow the chosen direction instead of the old purple. */
 html[data-skin][data-theme] { --recap-bg: var(--surface); --recap-ink: var(--ink); --brand-line: var(--accent); --live-bg: var(--surface); }
+body:has(> .editor, > .story, > .launch) .kd-tab { display: none; }
+html.ios[data-skin] .scrim.pop > .sheet.popover { padding-inline: 16px; } /* rows of chips reach 16px to each side; less than that made the menu scroll sideways */
