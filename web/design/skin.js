@@ -54,7 +54,7 @@
   addEventListener('pointerdown', e => {
     const b = e.target.closest?.('button, a, [role=button]');
     if (!b) return;
-    tap = { el: b, rect: b.getBoundingClientRect(), t: Date.now(), colour: colourOf(b), had: INLINE.filter(s => document.querySelector(s)) };
+    tap = { el: b, rect: b.getBoundingClientRect(), t: Date.now(), had: Object.keys(INLINE).filter(s => document.querySelector(s)) };
     pressed = b.matches(PRESS) && !b.disabled && doc.dataset.skin ? b : null;
     if (pressed) { const r = tap.rect; pressed.style.setProperty('--px', e.clientX - r.left + 'px'); pressed.style.setProperty('--py', e.clientY - r.top + 'px'); pressed.classList.add('kd-press'); }
   }, true);
@@ -71,7 +71,6 @@
   }
   const fresh = () => !!(doc.dataset.skin && tap && Date.now() - tap.t < 1500);
   const contents = (el, delay) => [...el.children].forEach(c => c.animate([{ opacity: 0, filter: 'blur(8px)' }, { opacity: 0, filter: 'blur(8px)', offset: delay }, { opacity: 1, filter: 'blur(0)' }], { duration: 340, easing: 'ease-out' }));
-  const colourOf = el => { const c = getComputedStyle(el).backgroundColor; return c === 'rgba(0, 0, 0, 0)' ? 'var(--surface)' : c; };
   // A panel (menu, sheet, card) starts as the pressed element and springs to its place.
   function grow(el, r) {
     el.getAnimations().forEach(a => a.cancel()); // the site's own entrance
@@ -80,18 +79,14 @@
     el.animate([{ ...from(r, el), borderRadius: '99px', opacity: .5 }, { opacity: 1, offset: .25 }, { transform: 'none', opacity: 1 }], { duration: 460, easing: spring });
     contents(el, .15);
   }
-  // A full screen (new shift, summary) opens out of the element like a window, so its content is never squashed.
-  function hole(r, el) { const s = el.getBoundingClientRect(); return `inset(${r.top - s.top}px ${s.right - r.right}px ${s.bottom - r.bottom}px ${r.left - s.left}px round ${Math.min(r.height / 2, 30)}px)`; }
+  // A full screen (new shift, summary) moves the same way as a menu, only without the overshoot (it would show its edges).
+  // No clipping and no blur here: on a whole screen they stutter.
   function unfold(el) {
-    const r = tap.rect; el._kd = r; el._kdColour = tap.colour;
+    el._kd = tap.rect;
     el.getAnimations().forEach(a => a.cancel());
+    el.style.transformOrigin = '0 0';
     if (reduce()) return;
-    el.animate([{ clipPath: hole(r, el) }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], { duration: 440, easing: 'cubic-bezier(.32,.72,0,1)' });
-    contents(el, .2);
-    const veil = document.createElement('div');
-    veil.style.cssText = `position:fixed;inset:0;z-index:99;pointer-events:none;background:${tap.colour}`;
-    el.append(veil);
-    veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-out', fill: 'forwards' }).onfinish = () => veil.remove();
+    el.animate([{ ...from(tap.rect, el), borderRadius: '99px', opacity: 0 }, { opacity: 1, offset: .3 }, { transform: 'none', borderRadius: '0px', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.32,.72,0,1)' });
   }
   function open(node) {
     if (!fresh()) return;
@@ -117,19 +112,23 @@
     const sheet = ghost.classList.contains('scrim');
     if (sheet) ghost.style.background = 'transparent';
     const el = sheet ? ghost.querySelector('.sheet') : ghost;
-    const end = sheet ? [{ transform: 'none', opacity: 1 }, { ...from(r, el), borderRadius: '99px', opacity: 0 }]
-      : [{ clipPath: 'inset(0px 0px 0px 0px round 0px)', opacity: 1 }, { opacity: 1, offset: .7 }, { clipPath: hole(r, el), opacity: 0 }];
-    if (sheet) el.style.transformOrigin = '0 0';
-    const a = el.animate(end, { duration: sheet ? 240 : 320, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+    el.style.transformOrigin = '0 0';
+    const a = el.animate([{ transform: 'none', opacity: 1 }, { ...from(r, el), borderRadius: '99px', opacity: 0 }], { duration: sheet ? 240 : 300, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
     a.onfinish = a.oncancel = () => ghost.remove();
   }
   // Things that appear inside the page itself grow from what was pressed, too.
-  const INLINE = ['[data-testid=live-card]', '[data-testid=live-start]', '[data-testid=history-search-input]', '[data-testid=selection-bar]'];
+  const INLINE = { '[data-testid=live-card]': '[data-testid=live-go], [data-testid=live-start]',
+    '[data-testid=history-search-input]': '[data-testid=history-search]', '[data-testid=selection-bar]': '[data-testid^=shift-]' };
   function inline() {
-    for (const s of INLINE) {
+    for (const [s, opener] of Object.entries(INLINE)) {
       const el = document.querySelector(s);
-      if (el && fresh() && !tap.had.includes(s)) { tap.had.push(s); grow(el, tap.rect); }
+      if (el && fresh() && tap.el.matches(opener) && !tap.had.includes(s)) { tap.had.push(s); grow(el, tap.rect); }
     }
+  }
+  // Clearer words on the start button (preview; the owner approves the wording).
+  function words() {
+    const t = doc.dataset.skin && document.querySelector('[data-testid=live-start]')?.lastChild;
+    if (t && t.nodeType === 3 && t.data !== 'התחלת משמרת עכשיו') t.data = 'התחלת משמרת עכשיו';
   }
   function tint() {
     const bar = [...document.querySelectorAll('[data-testid=home-hero] .progress span')].sort((a, b) => b.offsetWidth - a.offsetWidth)[0];
@@ -145,8 +144,8 @@
         m.removedNodes.forEach(n => n.matches?.(WINDOWS) && !n.dataset.kdGhost && shut(n));
       }
     }).observe(document.body, { childList: true });
-    new MutationObserver(() => { tint(); inline(); }).observe(document.getElementById('page'), { childList: true, subtree: true });
-    tint();
+    new MutationObserver(() => { tint(); words(); inline(); }).observe(document.getElementById('page'), { childList: true, subtree: true });
+    tint(); words();
 
     const b = document.createElement('button'); b.className = 'kd-tab'; b.textContent = 'עיצוב'; document.body.append(b);
     b.onclick = () => window.KisUi.actionSheet('איזה עיצוב?', [
