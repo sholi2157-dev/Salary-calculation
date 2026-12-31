@@ -19,8 +19,8 @@
     localStorage.setItem('kis_ai_invited_v1', '1'); localStorage.setItem('kis_signin_skip_v1', '1');
   }
 
-  const names = { now: 'העיצוב של היום', a: 'א׳ · מערכת', b: 'ב׳ · גרפיט', c: 'ג׳ · צבע העבודה' };
-  let skin = q.get('skin') || localStorage.getItem('kd_skin') || 'a', mode = q.get('mode') || localStorage.getItem('kd_mode') || 'auto';
+  const names = { a: 'העיצוב החדש', now: 'העיצוב של היום' };
+  let skin = (q.get('skin') || localStorage.getItem('kd_skin')) === 'now' ? 'now' : 'a', mode = q.get('mode') || localStorage.getItem('kd_mode') || 'auto';
   const dark = matchMedia('(prefers-color-scheme: dark)');
   const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'web/design/skin.css';
   document.addEventListener('DOMContentLoaded', () => document.head.append(link)); // after the site's own styles
@@ -40,7 +40,7 @@
   apply(); dark.addEventListener('change', apply);
   // The app writes data-theme itself on every redraw; put ours back.
   new MutationObserver(() => apply()).observe(doc, { attributes: true, attributeFilter: ['data-theme'] });
-  doc.style.setProperty('--job', '#3A6EA5');
+  doc.style.setProperty('--job', localStorage.getItem('kd_job') || '#3A6EA5'); // kept, so every page has it from the start
 
   const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   // A spring with one soft overshoot, the shape of the iPhone's own menus.
@@ -96,7 +96,8 @@
   }
   function tint() {
     const bar = [...document.querySelectorAll('[data-testid=home-hero] .progress span')].sort((a, b) => b.offsetWidth - a.offsetWidth)[0];
-    if (bar) doc.style.setProperty('--job', getComputedStyle(bar).backgroundColor);
+    if (!bar) return;
+    const job = getComputedStyle(bar).backgroundColor; localStorage.setItem('kd_job', job); doc.style.setProperty('--job', job);
   }
 
   document.addEventListener('DOMContentLoaded', () => {
