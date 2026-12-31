@@ -1,12 +1,12 @@
 {
-  "runId": 46068089937,
-  "sourceSha": "41866b7acca315ca33aa26d5976b16761674e955",
-  "artifactName": "salary-2.4.3-code58-candidate",
-  "tag": "android-v2.4.3-code58",
-  "fileName": "Salary2.4.3.apk",
-  "versionCode": 58,
-  "versionName": "2.4.3",
-  "sha256": "53abaa2d83a05b1b217338037727678e4cc01b4f7ce8e8d9fc231e5764b73a93",
+  "runId": 52956167371,
+  "sourceSha": "15f3d595a2e8adaf9404c25c38cbe452f2ad121a",
+  "artifactName": "salary-2.5.1-code60-candidate",
+  "tag": "android-v2.5.1-code60",
+  "fileName": "Salary2.5.1.apk",
+  "versionCode": 60,
+  "versionName": "2.5.1",
+  "sha256": "67c57733768a283803a2f361762f256086abbe9decd93802e62ff622dcd323af",
   "certificateSha256": "ebaacacf243e5f5411033654fa07e74aefb503e8173fdd87fc62986552e78220",
-  "releaseNotes": "אפשר לשמור משמרת אחת בכמה ימים: בוחרים ימים בלוח, והיא נשמרת באותן שעות ובאותם פרטים בכל אחד מהם. הלוח מראה תאריך עברי, לועזי או את שניהם, לפי מה שבחרת בהגדרות. כל המשמרות, הסכומים וההגדרות נשמרים."
+  "releaseNotes": "עיצוב חדש: במצב בהיר הצבע מתחלף לפי מקום העבודה שלך השבוע, ובמצב כהה הכול שחור. גוררים את שעת ההתחלה או הסיום בסרגל, והשעה והסכום זזים יחד עם האצבע. בלי פס מיותר מעל המקלדת ובלי שורות הסבר. כל המשמרות, הסכומים וההגדרות נשמרים."
 }
