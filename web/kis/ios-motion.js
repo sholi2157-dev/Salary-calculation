@@ -99,6 +99,7 @@
     return ghost;
   }
   function shut(node) {
+    openedAt = 0; // closed: the next press is a new one
     if (!node._from || reduce()) return;
     const sheet = node.classList.contains('scrim'), was = sheet ? node.querySelector('.sheet') : node;
     if (!was || was.style.transform) return; // pulled down by a finger: it is already off the screen
