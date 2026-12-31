@@ -452,6 +452,9 @@ fun KisLogo(modifier: Modifier = Modifier.size(38.dp)) {
     }
 }
 
+/** 2.5.1: the glow is off everywhere, as on the website's phone look; kept for a quick way back. */
+const val KIS_NO_GLOW = true
+
 /**
  * The app's soft purple glow from the top corner, the same on every page (Home, History, Settings, the editor).
  * It fades out completely inside the screen, so there is no visible edge anywhere.
@@ -459,6 +462,8 @@ fun KisLogo(modifier: Modifier = Modifier.size(38.dp)) {
 @Composable
 fun KisGlow(modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier, color: Color? = null) {
     val c = Kis.colors
+    // 2.5.1 (the website's phone look): no glow; the page is one plain colour.
+    if (KIS_NO_GLOW) return
     val glow = color ?: c.accent
     Canvas(modifier) {
         val radius = minOf(size.width * 1.1f, size.height * 0.75f)

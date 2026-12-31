@@ -4,7 +4,7 @@ name: Android 2.0 signed release candidate (owner testing only, never published)
 # the candidate as a private workflow artifact. It never creates a Release or touches the update feed.
 on:
   push:
-    branches: ['claude/v2-android', 'codex/sharing-android-20261021', 'codex/android-local-distribution', 'claude/project-thread-4wsd3v']
+    branches: ['claude/v2-android', 'codex/sharing-android-20261021', 'codex/android-local-distribution', 'claude/project-thread-4wsd3v', 'claude/project-thread-hxfi5x-android']
   workflow_dispatch:
 permissions:
   contents: read
