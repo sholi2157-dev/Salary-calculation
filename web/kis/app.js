@@ -21,7 +21,7 @@ const app = {
   applyTextChoices() { const l = store.local, mode = root.KisHebrew.MODES.includes(l.dateMode) ? l.dateMode : 'BOTH';
     root.KisHebrew.setMode(mode); root.KisShare.setTextChoices(mode, [['payZelle', 'zelle'], ['payBit', 'bit'], ['payBank', 'bank']].filter(([k]) => String(l[k] || '').trim()).map(([, v]) => v)); },
   applyTheme() { const t = store.local.theme || 'system'; if (t === 'system') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
-    bar(U().isDark() ? (document.documentElement.classList.contains('ios') ? '#000000' : '#0F1216') : '#D9DCE2'); saveBar({ theme: t }); looked = ''; look(); },
+    bar(U().isDark() ? (document.documentElement.classList.contains('ios') ? '#000000' : '#0F1216') : '#D9DCE2'); scheme(t); saveBar({ theme: t }); looked = ''; look(); },
   openNew() { if (!store.data.categories.length) return root.KisSettings.placeSheet(app, null, () => root.KisEditor.open(app)); root.KisEditor.open(app); },
   openDetail(id) { const e = store.data.entries.find(x => x.id === id); if (e) detail(e); },
   startLive, stopLive, cancelLive(id) {
@@ -56,6 +56,13 @@ function look() {
 function bar(colour) {
   const old = document.querySelector('meta[name=theme-color]'); if (old?.getAttribute('content') === colour) return;
   const m = document.createElement('meta'); m.name = 'theme-color'; m.content = colour;
+  if (old) old.replaceWith(m); else document.head.appendChild(m);
+}
+/** The phone's own light or dark for the clock strip follows the chosen theme, not only the phone's setting (owner, Jan 1 2027). */
+function scheme(t) {
+  const want = t === 'dark' || t === 'light' ? t : 'light dark', old = document.querySelector('meta[name=color-scheme]');
+  if (old?.getAttribute('content') === want) return;
+  const m = document.createElement('meta'); m.name = 'color-scheme'; m.content = want;
   if (old) old.replaceWith(m); else document.head.appendChild(m);
 }
 /** Kept outside the account's own keys, so index.html can read it before the first paint. */

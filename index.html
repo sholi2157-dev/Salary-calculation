@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="description" content="שכר עבודות אישי - מעקב משמרות ושעות עבודה">
   <meta name="theme-color" content="#D9DCE2">
+  <meta name="color-scheme" content="light dark">
   <title>שכר עבודות אישי</title>
   <link rel="manifest" href="web/manifest.webmanifest">
   <link rel="apple-touch-icon" href="web/icons/apple-touch-icon.png">
@@ -17,7 +18,9 @@
     /* The strip behind the clock (owner, Dec 31 2026): the phone reads its colour as the app opens, so the chosen theme and that colour are set here, before the first paint. */
     const b = JSON.parse(localStorage.getItem('kis_bar_v1') || '{}'); if (b.theme === 'dark' || b.theme === 'light') d.dataset.theme = b.theme;
     const dark = b.theme === 'dark' || (b.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches), m = document.querySelector('meta[name=theme-color]');
-    if (m) m.setAttribute('content', dark ? (ios ? '#000000' : '#0F1216') : (ios && b.light) || '#D9DCE2'); } catch {}</script>
+    if (m) m.setAttribute('content', dark ? (ios ? '#000000' : '#0F1216') : (ios && b.light) || '#D9DCE2');
+    /* The phone draws the clock strip in its own light or dark; a chosen theme tells it which one the page is (owner, Jan 1 2027). */
+    const cs = document.querySelector('meta[name=color-scheme]'); if (cs && (b.theme === 'dark' || b.theme === 'light')) cs.setAttribute('content', b.theme); } catch {}</script>
   <link rel="stylesheet" href="web/kis/glass/glass.css">
   <link rel="stylesheet" href="web/kis/kis.css">
   <link rel="stylesheet" href="web/kis/ios.css">
